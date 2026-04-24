@@ -28,6 +28,8 @@ version: "1.0.0"
 | `/dev-flow:e2e` | 全量 E2E 测试 | code-review |
 | `/dev-flow:merge-verify` | 合并 + 三轮验证 | e2e |
 | `/dev-flow:commit` | Git 提交 | merge-verify |
+| `/dev-flow:update` | 检查并安装更新 | 无（独立命令） |
+| `/dev-flow:submit-learnings` | 提交学习数据到仓库 | commit |
 
 ## 执行流程
 
@@ -137,6 +139,35 @@ Phase 10 完成时 → 执行学习汇总:
 2. 部分重叠 → 合并
 3. 全新内容 → 追加
 4. 冲突内容 → 以新替旧
+
+### 变更管理流程（全量 PR 模式）
+
+所有学习数据和模板变更通过 PR 提交到 dev-flow 仓库，团队共享。
+
+```
+Phase 10 完成后:
+  → 自动提示: "积累了 N 条新经验，是否提交到仓库？"
+  → 用户确认 → 执行 /dev-flow:submit-learnings:
+      1. 检测变更文件（learnings / metrics / prompts）
+      2. 创建分支: learning/YYYYMMDD-{flow-id}
+      3. 复制变更 + commit + push
+      4. 创建 PR 到 main
+  → 团队 review → merge
+
+团队成员获取更新:
+  → /dev-flow:update
+      1. 检查远程版本 vs 本地版本
+      2. 显示 CHANGELOG
+      3. 用户确认 → git pull + 重新安装
+      4. 保留本地 learnings/metrics 数据
+```
+
+| 变更类型 | 管理方式 | 审批人 |
+|---------|---------|--------|
+| 学习数据（learnings/metrics） | PR: `learning/` 分支 | 团队 lead |
+| 模板优化（prompts/） | PR: `learning/` 分支（同上） | 团队 lead |
+| Phase/SKILL 代码变更 | PR: `feature/` 分支 | 团队 lead |
+| 紧急修复 | 直接 push main（仅限授权人） | 授权人 |
 
 ## 上游 Skill 依赖
 

@@ -64,6 +64,12 @@ npx claude-dev-flow@latest install    # 覆盖安装最新版
 
 # Git 提交（不自动 push）
 /dev-flow:commit
+
+# 提交学习数据到仓库（Phase 10 后自动提示）
+/dev-flow:submit-learnings
+
+# 检查并安装更新
+/dev-flow:update
 ```
 
 ## 流程概览
