@@ -1,0 +1,106 @@
+---
+owner: "mes-team"
+source: "claude-dev-flow"
+name: "dev-flow"
+description: "MES 开发全流程编排：设计→评审→测试文档→计划→worktree→实现→review→e2e→合并→提交"
+version: "1.0.0"
+---
+
+# Dev-Flow: MES 开发全流程编排
+
+> 使用 `/dev-flow:{阶段名}` 触发对应阶段。支持 10 个阶段，通过 flow-state 文件追踪进度。
+
+## 触发方式
+
+用户输入 `/dev-flow:{phase}` 或 `/dev-flow:{phase} {参数}`。
+
+支持的阶段:
+
+| 命令 | 阶段 | 前置阶段 |
+|------|------|---------|
+| `/dev-flow:design {需求描述}` | 交互式产出设计文档 | 无 |
+| `/dev-flow:review` | 专家组评审 | design |
+| `/dev-flow:test-doc` | 产出测试文档 | review |
+| `/dev-flow:plan` | 产出实施计划 | test-doc |
+| `/dev-flow:worktree` | 创建隔离 worktree | plan |
+| `/dev-flow:implement` | 执行代码修改 | worktree |
+| `/dev-flow:code-review` | 专家组代码评审 | implement（自动）或任意阶段（手动） |
+| `/dev-flow:e2e` | 全量 E2E 测试 | code-review |
+| `/dev-flow:merge-verify` | 合并 + 三轮验证 | e2e |
+| `/dev-flow:commit` | Git 提交 | merge-verify |
+
+## 执行流程
+
+1. **解析参数** — 提取阶段名（第一个冒号后的词）和剩余参数
+2. **查找或创建 flow-state**:
+   - 扫描 `PLAN/` 目录下所有 `*-flow-state.md` 文件
+   - 如果找到未完成的 flow-state → 读取当前进度，继续
+   - 如果是 `design` 阶段且无活跃 flow-state → 创建新的
+   - 如果找不到且不是 `design` → 提示先执行 `/dev-flow:design`
+3. **前置检查** — 验证前置阶段状态为 `completed`（code-review 除外）
+4. **加载 phase 文件** — Read 本 skill 目录下 `phases/{NN}-{phase}.md`，按其中指令执行
+5. **加载 prompt 模板** — 根据 phase 需要，Read `prompts/` 下对应模板
+6. **执行阶段任务** — 严格按 phase 文件中的步骤执行
+7. **更新 flow-state** — 完成后更新 PLAN/ 下的 flow-state 文件
+8. **提示下一步** — 输出当前阶段完成信息和下一步建议命令
+
+## flow-state 文件命名
+
+格式: `PLAN/YYYYMMDD_NN_xxx-flow-state.md`
+
+- `YYYYMMDD`: 创建日期
+- `NN`: 当日序号
+- `xxx`: 功能简称
+
+## 特殊规则
+
+- `/dev-flow:code-review` 可在任意阶段触发（手动模式），不要求前置阶段完成
+- `/dev-flow:design` 总是创建新的 flow-state（新任务）
+- 阶段依赖不满足时，提示用户先完成前置阶段，列出缺失的阶段
+- 如果用户坚持跳过前置，经确认后可继续（标记 skipped）
+
+## 与现有 skill 的集成
+
+| dev-flow 阶段 | 复用的现有 skill/agent | 说明 |
+|--------------|----------------------|------|
+| design | brainstorming 交互模式 | 逐问题确认需求 |
+| design | prompts/design-template.md | 产出文档骨架 |
+| review | mes-architect agent | 架构 review |
+| review | mes-backend agent | 后端 review |
+| review | mes-frontend agent | 前端 review |
+| review | mes-database agent | 数据库 review |
+| test-doc | prompts/test-doc-template.md | 测试文档模板 |
+| plan | prompts/plan-template.md | 实施计划模板 |
+| plan | writing-plans skill | 计划编写方法论 |
+| worktree | using-git-worktrees skill | worktree 创建 |
+| implement | executing-plans skill | 计划执行 |
+| code-review | prompts/review-*.md | review 上下文模板 |
+| code-review | requesting-code-review skill | review 发起 |
+| e2e | e2e-test skill (Phase 0-7) | E2E 全流程 |
+| merge-verify | finishing-a-development-branch | 分支合并 |
+| commit | CLAUDE.md 提交策略 | 原子提交拆分 |
+
+## 阶段依赖关系图
+
+```
+01-design ──→ 02-review ──→ 03-test-doc ──→ 04-plan ──→ 05-worktree
+                                                               │
+                                                               ▼
+10-commit ←── 09-merge-verify ←── 08-e2e ←── 07-code-review ←── 06-implement
+                  │    │              │             │
+                  │    └── review ──→ 修复 ──→ 重跑 ─┘
+                  └── e2e 失败 ──→ 修复 ──→ 重跑 ────┘
+```
+
+## 错误处理
+
+- 阶段执行失败 → flow-state 标记 `failed`，记录错误信息
+- 编译失败 → Stop-and-replan，不硬推
+- Review 有 Critical → 自动修复最多 3 轮，仍失败则暂停等待用户决策
+- E2E 测试失败 → 自动诊断 + 修复 + 重跑最多 3 次
+- 合并冲突 → 列出冲突文件，暂停等待手动解决
+
+## 版本
+
+当前版本: 1.0.0
+安装路径: `.claude/skills/dev-flow/`

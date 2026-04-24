@@ -1,0 +1,28 @@
+{
+  "name": "claude-dev-flow",
+  "version": "1.0.0",
+  "description": "MES 开发全流程编排 skill for Claude Code — 设计→评审→测试→实现→E2E→提交",
+  "bin": {
+    "claude-dev-flow": "./install.sh"
+  },
+  "scripts": {
+    "install-skill": "bash install.sh",
+    "install-skill-win": "powershell -ExecutionPolicy Bypass -File install.ps1",
+    "version": "grep 'version:' SKILL.md | head -1"
+  },
+  "keywords": [
+    "claude-code",
+    "skill",
+    "mes",
+    "dev-flow",
+    "workflow",
+    "e2e",
+    "code-review"
+  ],
+  "author": "MES Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}
