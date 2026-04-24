@@ -13,6 +13,15 @@ Gather requirements interactively and produce a comprehensive design document fo
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 1: Initialize Flow State
 
 Create a flow-state tracking file:
@@ -70,6 +79,16 @@ brainstorming 完成后，读取产出的设计文档，执行 dev-flow 专属�
 ```
 设计文档已完成，建议下一步: /dev-flow:review
 ```
+
+### Step 7: Capture Learning
+
+Record to flow-state's learning section:
+- Design doc gaps found during gate verification
+- Anti-hallucination issues (file paths that didn't exist, wrong assumptions)
+- New business rules discovered during requirement gathering
+- Template sections that were hard to fill
+
+Format: `| {date} | {learning} | {trigger} | {prevention} |`
 
 ## Gate Conditions
 

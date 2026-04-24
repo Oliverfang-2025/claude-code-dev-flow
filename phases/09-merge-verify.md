@@ -29,6 +29,15 @@ Step 13: Round 2 E2E (final confirmation)
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 9: Merge
 
 #### 9.1 Invoke finishing-a-development-branch Skill
@@ -120,6 +129,16 @@ If fails → diagnose → fix → go back to Step 12 (max 2 additional loops).
 ```
 合并验证完成，建议下一步: /dev-flow:commit
 ```
+
+### Step 16: Capture Learning
+
+Record to flow-state's learning section:
+- Merge conflict patterns
+- Regressions found in post-merge E2E
+- Review issues specific to merged code
+- Round-to-round improvement patterns
+
+Format: `| {date} | {category} | {issue} | {round} | {prevention} |`
 
 ## Error Handling Flow
 

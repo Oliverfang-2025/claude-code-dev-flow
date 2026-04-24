@@ -13,6 +13,15 @@ Expert panel review of the design document. Dispatch 4 specialist agents in para
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 1: Load Context
 
 1. Read the flow-state file — confirm Phase 1 status is `completed`
@@ -112,6 +121,16 @@ Decision logic:
 ```
 设计评审通过，建议下一步: /dev-flow:test-doc
 ```
+
+### Step 10: Capture Learning
+
+Record to flow-state's learning section:
+- Most common review issues by category
+- Issues that required multiple fix rounds
+- Expert disagreements (experts gave conflicting advice)
+- Review gaps (issues found later that review missed)
+
+Format: `| {date} | {category} | {issue} | {rounds} | {prevention} |`
 
 ## Gate Conditions
 

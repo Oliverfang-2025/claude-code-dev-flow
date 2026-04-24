@@ -18,6 +18,15 @@ Execute all code changes from the implementation plan in the correct order, with
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 1: Invoke executing-plans Skill
 
 **调用上游 skill**，传入计划路径和 dev-flow 定制要求：
@@ -51,6 +60,17 @@ executing-plans 完成后，执行 dev-flow 专属验证：
 ### Step 4: Auto-Trigger Phase 07
 
 After implementation completes successfully, **automatically proceed to Phase 07 (code-review)**.
+
+### Step 5: Capture Learning
+
+Record to flow-state's learning section:
+- Compile errors and their root causes
+- Import path corrections
+- MyBatis mapping issues
+- Code pattern discoveries (new patterns or anti-patterns)
+- Business logic bugs found during implementation
+
+Format: `| {date} | {learning} | {trigger} | {prevention} |`
 
 ## Error Handling
 

@@ -220,6 +220,85 @@ Per CLAUDE.md, the following files must NOT be committed:
 | `REVIEW_*.md`                                    | Already gitignored, skip            |
 | `.env` / credentials                            | NEVER commit                        |
 
+### Step 7: Auto-Learning Consolidation（自动学习汇总）
+
+提交完成后，执行学习汇总（dev-flow 最重要的自我优化机制）。
+
+#### 7.1 读取 flow-state 中的学习记录
+
+扫描 flow-state 中每个 Phase 的 learning 区块，提取：
+- 编译失败及解决方式
+- Review 发现的问题模式
+- E2E 失败的根因分类
+- 业务逻辑 bug
+- 设计文档缺失项
+
+#### 7.2 合并到 state/learnings.md
+
+**增量去重规则**（严格执行）：
+
+1. **语义比对**：逐条将新经验与已有条目比对
+2. **相同语义 = 跳过**：已有条目表达了相同意思 → 不写入
+3. **部分重叠 = 合并**：将新信息合并到已有条目
+4. **全新内容 = 追加**：与所有已有条目都不重叠 → 追加
+5. **冲突内容 = 以新替旧**：新内容与已有矛盾 → 替换旧条目
+
+按 Phase 分区写入 `state/learnings.md`：
+
+```
+### Design Phase (01)
+| 日期 | 经验描述 | 触发场景 | 预防措施 |
+| {date} | {learning} | {trigger} | {prevention} |
+```
+
+#### 7.3 模板自优化检查
+
+检查 learnings.md 中的"Review 常见问题模式"和"E2E 常见失败模式"：
+
+```
+如果某一类问题累计出现 ≥ 3 次:
+  1. 将该问题固化为 design-template.md 的预检项
+  2. 将该问题写入对应 review-*.md prompt 的 Review 重点
+  3. 如果是 E2E 失败模式，写入 test-doc-template.md 的必测项
+  4. 记录到 learnings.md 的"模板优化记录"表
+  5. 输出提示: "模板已自动优化: {template} 新增预检项: {item}"
+```
+
+#### 7.4 同步业务/编码知识到 .project-knowledge/
+
+从学习记录中筛选业务/编码相关的知识点，同步到项目知识库：
+
+```
+如果发现新的业务逻辑 bug 或编码模式:
+  1. 读取 .project-knowledge/ 下的对应文件
+  2. 执行同样的增量去重规则
+  3. 写入 .project-knowledge/project-pitfalls.md 或 coding-patterns.md
+  4. 记录到 learnings.md 的"知识同步记录"表
+  5. 输出提示: "已同步知识到 {file}: {summary}"
+```
+
+#### 7.5 更新流程度量
+
+将本次流程的执行数据追加到 `state/metrics.md`：
+
+```
+| flow-id | 功能名称 | 开始日期 | 完成日期 | Phase1耗时 | ... | Review轮次 | E2E轮次 | 状态 |
+| {id} | {name} | {start} | {end} | {minutes} | ... | {rounds} | {rounds} | completed |
+```
+
+更新"阶段统计"汇总（累计平均值）。
+
+#### 7.6 输出学习摘要
+
+```
+本次 Dev-Flow 学习汇总:
+- 新增 Phase 经验: {N} 条
+- Review 问题模式: {N} 条 (累计 {M} 次)
+- E2E 失败模式: {N} 条 (累计 {M} 次)
+- 模板优化: {N} 项
+- 知识同步: {N} 条 → .project-knowledge/
+```
+
 ## Gate Conditions
 
 - All changes committed (no uncommitted staged files)
@@ -229,3 +308,5 @@ Per CLAUDE.md, the following files must NOT be committed:
 - No sensitive files committed
 - User has been presented with push command but not auto-pushed
 - Flow-state updated with all commit SHAs
+- 学习汇总已写入 state/learnings.md
+- 度量数据已写入 state/metrics.md

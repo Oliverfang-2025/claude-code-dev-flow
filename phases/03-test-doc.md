@@ -14,6 +14,15 @@ Generate a comprehensive test document with idempotent test data SQL and per-sce
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 1: Extract Design Content
 
 Read the design document and extract:
@@ -150,6 +159,16 @@ Update the flow-state file:
 ```
 测试文档已完成，建议下一步: /dev-flow:plan
 ```
+
+### Step 9: Capture Learning
+
+Record to flow-state's learning section:
+- Scenarios that were hard to generate test cases for
+- Test data preparation issues
+- Coverage gaps discovered
+- New boundary cases found during generation
+
+Format: `| {date} | {learning} | {trigger} | {prevention} |`
 
 ## Gate Conditions
 

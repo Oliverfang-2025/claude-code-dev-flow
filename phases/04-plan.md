@@ -19,6 +19,15 @@ Generate a detailed implementation plan with task-level granularity, verified fi
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 1: Anti-Hallucination Verification
 
 **Before invoking the plan skill, verify all file references from the design doc:**
@@ -75,6 +84,16 @@ writing-plans 完成后，读取产出的实施计划，执行 dev-flow 专属�
 ```
 实施计划已完成，建议下一步: /dev-flow:worktree
 ```
+
+### Step 6: Capture Learning
+
+Record to flow-state's learning section:
+- File paths that failed anti-hallucination verification
+- Dependency ordering mistakes discovered
+- Task granularity issues (too large or too small)
+- Missing DDL/migration considerations
+
+Format: `| {date} | {learning} | {trigger} | {prevention} |`
 
 ## Gate Conditions
 

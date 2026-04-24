@@ -27,6 +27,15 @@ Expert panel review of implemented code. Dispatch specialist agents to review th
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 1: Get Git Diff
 
 ```bash
@@ -93,6 +102,16 @@ Record: scope, experts, rounds, issues found/resolved, final verdict.
 ```
 代码评审完成，建议下一步: /dev-flow:e2e
 ```
+
+### Step 9: Capture Learning
+
+Record to flow-state's learning section:
+- Review issues by category (Critical/Important/Minor counts per expert)
+- Auto-fix success/failure rate
+- Issues that required multiple fix rounds
+- False positives from reviewers
+
+Format: `| {date} | {category} | {issue} | {count} | {prevention} |`
 
 ## Gate Conditions
 

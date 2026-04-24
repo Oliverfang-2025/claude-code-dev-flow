@@ -17,6 +17,15 @@ Create an isolated git worktree for development, set up the environment, and swi
 
 ## Step-by-Step Instructions
 
+### Step 0: Load Learning Context
+
+Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+- Known pitfalls for this phase
+- Historical failure patterns
+- Template optimizations already applied
+
+If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+
 ### Step 1: Generate Branch Name
 
 1. Read the implementation plan to extract feature description
@@ -73,6 +82,16 @@ Update flow-state:
 ```
 Worktree 已创建并切换，建议下一步: /dev-flow:implement
 ```
+
+### Step 7: Capture Learning
+
+Record to flow-state's learning section:
+- Worktree creation issues
+- Environment setup failures (npm, maven)
+- Port conflicts
+- Branch naming collisions
+
+Format: `| {date} | {learning} | {trigger} | {prevention} |`
 
 ## Error Handling
 
