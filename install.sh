@@ -18,11 +18,25 @@ mkdir -p "${TARGET}/phases"
 mkdir -p "${TARGET}/prompts"
 mkdir -p "${TARGET}/state"
 
-# Copy files
+# Determine commands target (commands go to .claude/commands/, not .claude/skills/)
+if [ -f "CLAUDE.md" ] || [ -f ".claude/settings.json" ]; then
+    CMD_TARGET=".claude/commands/dev-flow"
+else
+    CMD_TARGET="$HOME/.claude/commands/dev-flow"
+fi
+mkdir -p "${CMD_TARGET}"
+
+# Copy skill files
 cp "${SCRIPT_DIR}/SKILL.md" "${TARGET}/"
 cp "${SCRIPT_DIR}/phases/"*.md "${TARGET}/phases/"
 cp "${SCRIPT_DIR}/prompts/"*.md "${TARGET}/prompts/"
 cp "${SCRIPT_DIR}/state/"*.md "${TARGET}/state/"
+
+# Copy command files (for /dev-flow:* slash command registration)
+if [ -d "${SCRIPT_DIR}/commands" ]; then
+    cp "${SCRIPT_DIR}/commands/"*.md "${CMD_TARGET}/"
+    echo "  Commands -> ${CMD_TARGET}/"
+fi
 
 # Record version
 VERSION=$(grep -m1 'version:' "${SCRIPT_DIR}/SKILL.md" | sed 's/.*: *"\(.*\)".*/\1/')
@@ -32,7 +46,9 @@ EOF
 
 echo ""
 echo "✓ dev-flow v${VERSION} 安装完成 → ${TARGET}"
+echo "  Commands → ${CMD_TARGET}/"
 echo "  使用 /dev-flow:design {需求} 开始新任务"
+echo "  使用 /dev-flow 查看进度和可用命令"
 echo ""
 echo "可用命令:"
 echo "  /dev-flow:design {需求描述}    — 交互式产出设计文档"

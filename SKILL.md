@@ -14,37 +14,95 @@ version: "1.0.0"
 
 用户输入 `/dev-flow:{phase}` 或 `/dev-flow:{phase} {参数}`。
 
-支持的阶段:
+**无参调用 `/dev-flow`**：展示阶段速查表和当前进度，帮助用户选择阶段（见下方「无参调用行为」）。
 
-| 命令 | 阶段 | 前置阶段 |
-|------|------|---------|
-| `/dev-flow:design {需求描述}` | 交互式产出设计文档 | 无 |
-| `/dev-flow:review` | 专家组评审 | design |
-| `/dev-flow:test-doc` | 产出测试文档 | review |
-| `/dev-flow:plan` | 产出实施计划 | test-doc |
-| `/dev-flow:worktree` | 创建隔离 worktree | plan |
-| `/dev-flow:implement` | 执行代码修改 | worktree |
-| `/dev-flow:code-review` | 专家组代码评审 | implement（自动）或任意阶段（手动） |
-| `/dev-flow:e2e` | 全量 E2E 测试 | code-review |
-| `/dev-flow:merge-verify` | 合并 + 三轮验证 | e2e |
-| `/dev-flow:commit` | Git 提交 | merge-verify |
-| `/dev-flow:update` | 检查并安装更新 | 无（独立命令） |
-| `/dev-flow:submit-learnings` | 提交学习数据到仓库 | commit |
+## 阶段速查
+
+### 全流程阶段（按顺序执行）
+
+| # | 命令 | 做什么 | 输入 | 产出 | 独立使用 |
+|---|------|--------|------|------|---------|
+| 01 | `/dev-flow:design {需求}` | 交互式需求梳理，产出 13 章设计文档 | 用户需求描述 | `PLAN/...-design.md` + flow-state | 可。新任务起点 |
+| 02 | `/dev-flow:review` | 4 专家（架构/后端/前端/DB）并行评审设计文档 | 设计文档 | 评审报告，Critical 自动修复 | 需先完成 01 |
+| 03 | `/dev-flow:test-doc` | 从设计文档生成测试用例 + 幂等测试数据 SQL | 设计文档 | `PLAN/...-test-plan.md`（N/E/B/CHAIN 用例） | 需先完成 02 |
+| 04 | `/dev-flow:plan` | 防幻觉核实 + 产出任务级实施计划（2-5 分钟粒度） | 设计 + 测试文档 | `PLAN/...-plan.md`（DDL→Domain→Mapper→Service→Ctrl→Vue） | 需先完成 03 |
+| 05 | `/dev-flow:worktree` | 创建隔离 git worktree + 环境初始化（npm/mvn） | 实施计划 | worktree 分支 + 编译通过 | 需先完成 04 |
+| 06 | `/dev-flow:implement` | 按计划执行代码修改，每模块编译验证 | 实施计划 + 设计文档 | 代码变更（后端+前端+DDL） | 需先完成 05，自动触发 07 |
+| 07 | `/dev-flow:code-review` | 4 专家并行审查 git diff，Critical 自动修复 | git diff + 设计文档 | 评审报告 + 自动修复 | **可在任意阶段手动触发** |
+| 08 | `/dev-flow:e2e` | 测试文档 → Playwright 脚本 → 执行 → 报告 | 测试文档 + 代码 | E2E 测试报告 + 截图 | 需先完成 07 |
+| 09 | `/dev-flow:merge-verify` | worktree 合并回主工作区 + 2 轮 review + 2 轮 E2E | 合并分支 | 合并后验证通过的代码 | 需先完成 08 |
+| 10 | `/dev-flow:commit` | 原子提交拆分（gitignore→DDL→核心→前端→集成→E2E） | 所有变更 | 多个原子 commit（不自动 push） | 需先完成 09 |
+
+### 独立命令
+
+| 命令 | 做什么 | 何时使用 |
+|------|--------|---------|
+| `/dev-flow:update` | 检查并安装 dev-flow 更新 | 团队成员获取最新模板/经验 |
+| `/dev-flow:submit-learnings` | 将本次学习数据提交到仓库（PR） | Phase 10 完成后，积累新经验时 |
+
+### 典型使用场景
+
+| 场景 | 推荐命令 |
+|------|---------|
+| 新功能开发（从零开始） | `/dev-flow:design 需求描述` |
+| 只想审查当前代码质量 | `/dev-flow:code-review` |
+| 只想跑 E2E 测试 | `/dev-flow:e2e`（需有测试文档和编译通过的代码） |
+| 只想提交代码 | `/dev-flow:commit` |
+| 查看当前流程进度 | `/dev-flow`（无参） |
+| 接续上次中断的流程 | `/dev-flow:implement` 或其他未完成阶段 |
+
+## 无参调用行为
+
+当用户输入 `/dev-flow` 不带阶段参数时，Claude **必须执行以下操作**：
+
+1. **扫描活跃 flow-state**：`Glob("PLAN/*-flow-state.md")`
+2. **输出进度概览**（如果找到活跃 flow-state）：
+   ```
+   === Dev-Flow 进度 ===
+   流程: {flow name}
+   创建: {date}
+
+   01-design:       ✓ completed
+   02-review:       ✓ completed
+   03-test-doc:     ○ pending
+   04-plan:         ○ pending
+   05-worktree:     ○ pending
+   06-implement:    ○ pending
+   07-code-review:  ○ pending
+   08-e2e:          ○ pending
+   09-merge-verify: ○ pending
+   10-commit:       ○ pending
+
+   下一步: /dev-flow:test-doc
+   ```
+3. **如果无活跃 flow-state**，输出：
+   ```
+   无活跃的 dev-flow 流程。
+
+   可用操作:
+   - 新功能开发: /dev-flow:design {需求描述}
+   - 独立 code-review: /dev-flow:code-review
+   - 独立 E2E 测试: /dev-flow:e2e
+
+   输入 /dev-flow:{阶段名} 开始。
+   ```
+4. **询问用户意图**：`AskUserQuestion` 询问用户想要做什么
 
 ## 执行流程
 
 1. **解析参数** — 提取阶段名（第一个冒号后的词）和剩余参数
-2. **查找或创建 flow-state**:
+2. **无参检测** — 如果没有阶段名，执行上方「无参调用行为」后结束
+3. **查找或创建 flow-state**:
    - 扫描 `PLAN/` 目录下所有 `*-flow-state.md` 文件
    - 如果找到未完成的 flow-state → 读取当前进度，继续
    - 如果是 `design` 阶段且无活跃 flow-state → 创建新的
    - 如果找不到且不是 `design` → 提示先执行 `/dev-flow:design`
-3. **前置检查** — 验证前置阶段状态为 `completed`（code-review 除外）
-4. **加载 phase 文件** — Read 本 skill 目录下 `phases/{NN}-{phase}.md`，按其中指令执行
-5. **加载 prompt 模板** — 根据 phase 需要，Read `prompts/` 下对应模板
-6. **执行阶段任务** — 严格按 phase 文件中的步骤执行
-7. **更新 flow-state** — 完成后更新 PLAN/ 下的 flow-state 文件
-8. **提示下一步** — 输出当前阶段完成信息和下一步建议命令
+4. **前置检查** — 验证前置阶段状态为 `completed`（code-review 除外）
+5. **加载 phase 文件** — Read 本 skill 目录下 `phases/{NN}-{phase}.md`，按其中指令执行
+6. **加载 prompt 模板** — 根据 phase 需要，Read `prompts/` 下对应模板
+7. **执行阶段任务** — 严格按 phase 文件中的步骤执行
+8. **更新 flow-state** — 完成后更新 PLAN/ 下的 flow-state 文件
+9. **提示下一步** — 输出当前阶段完成信息和下一步建议命令
 
 ## flow-state 文件命名
 
