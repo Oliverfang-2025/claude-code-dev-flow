@@ -6,6 +6,11 @@
 
 Gather requirements interactively and produce a comprehensive design document following the 8-point structure with 13 chapters.
 
+## Upstream Dependency
+
+- **brainstorming** skill — 提供交互式需求梳理方法论
+- 更新策略：运行时调用，上游更新自动生效，无需同步
+
 ## Step-by-Step Instructions
 
 ### Step 1: Initialize Flow State
@@ -13,137 +18,50 @@ Gather requirements interactively and produce a comprehensive design document fo
 Create a flow-state tracking file:
 
 - **Path**: `PLAN/YYYYMMDD_NN_xxx-flow-state.md`
-- **Content**: Track all 10 phases with status (`pending` / `in_progress` / `completed`):
-
-```
-# Flow State — {feature-name}
-
-- flow-id: YYYYMMDD_NN_xxx
-- created: {timestamp}
-- branch: (pending worktree creation)
-
-## Phase Status
-
-| # | Phase         | Status    | Started | Completed |
-|---|---------------|-----------|---------|-----------|
-| 1 | design        | in_progress | ...   |           |
-| 2 | review        | pending   |         |           |
-| 3 | test-doc      | pending   |         |           |
-| 4 | plan          | pending   |         |           |
-| 5 | worktree      | pending   |         |           |
-| 6 | implement     | pending   |         |           |
-| 7 | code-review   | pending   |         |           |
-| 8 | e2e           | pending   |         |           |
-| 9 | merge-verify  | pending   |         |           |
-|10 | commit        | pending   |         |           |
-
-## Phase Details
-
-### Phase 1: Design
-- design-doc: PLAN/YYYYMMDD_NN_xxx-design.md
-- status: in_progress
-```
+- **Content**: Use the template from `state/flow-state.md`
+- Initialize all 10 phases with status `pending`
+- Set Phase 1 status to `in_progress`
 
 ### Step 2: Load Design Template
 
-Read `prompts/design-template.md` to get the output skeleton structure. Use it as the mandatory document outline.
+Read `prompts/design-template.md` to get the output skeleton structure. This template defines the mandatory 13-chapter format incorporating the 8 key points of software requirements.
 
-### Step 3: Interactive Requirement Gathering
+### Step 3: Invoke Brainstorming Skill
 
-Conduct a brainstorming-style interview, **one question at a time**:
+**调用上游 skill**，传入用户的需求描述和 dev-flow 的定制要求：
 
-1. **Background** — What problem are we solving? What is the current pain point?
-2. **Success Criteria** — How do we know this is done? (quantified: response time, throughput, error rate)
-3. **Roles** — Who uses this? (operator, admin, auditor, system)
-4. **Scope** — Which modules are involved? (wm, pro, qc, om, dv, sys, wf)
+```
+Skill("brainstorming")，附加以下约束：
+1. 产出文档必须遵循 prompts/design-template.md 的 13 章结构
+2. 产出文档保存到 PLAN/YYYYMMDD_NN_xxx-design.md
+3. 必须执行防幻觉协议（先 Read 实际代码再引用）
+4. 每个场景必须包含：主流程 ASCII 图 + 异常分支 + 边界 case
+5. 每个功能必须附带输入输出 JSON 数据样本
+6. 前端页面必须附带 ASCII 线框图 + 字段交互规则
+```
 
-**Anti-Hallucination Protocol (mandatory for each module mentioned):**
+**防幻觉协议（brainstorming 执行过程中，Claude 必须遵守）**：
 
-- **Backend**: `Read` actual Java files to confirm class signatures, import paths, package structure
-- **Database**: Query actual DB schema for field names, constraints, enums, existing data
-- **Frontend**: Read actual Vue files to confirm component names, API calls, permission directives (`v-hasPermi`)
-- **Never assume** field names, table structures, or API signatures — always verify against real code/data
+- **Backend**: `Read` 实际 Java 文件确认类签名、import 路径、包结构
+- **Database**: 查询实际 DB schema 确认字段名、约束、枚举
+- **Frontend**: Read 实际 Vue 文件确认组件名、API 调用、权限指令
+- **禁止凭记忆写代码引用** — 所有引用必须先确认
 
-### Step 4: Produce Design Document
+### Step 4: Dev-Flow Gate Verification
 
-Write the design document to `PLAN/YYYYMMDD_NN_xxx-design.md` with these 13 chapters:
+brainstorming 完成后，读取产出的设计文档，执行 dev-flow 专属的完整性校验：
 
-**Point 1: Background & Goals**
-- Problem statement with current-state metrics
-- Quantified success criteria (e.g., "reduce processing time from 5min to 30s")
-- Stakeholder roles and responsibilities
+1. **13 章完整性检查**：所有章节无空白占位符
+2. **场景完整性**：每个场景有主流程 + 至少 2 个异常分支 + 至少 2 个边界 case
+3. **数据样本完整性**：每个功能有输入输出 JSON
+4. **线框图完整性**：每个页面有列表页 + 弹窗线框图
+5. **数据闭环验证 SQL**：包含可执行的数据流转验证
+6. **引用真实性**：所有引用的文件路径已确认存在
 
-**Point 2: Business Flows**
-- Scenario overview table
-- Per scenario:
-  - Main flow (happy path) with ASCII sequence chart
-  - At least 2 exception branches (e.g., validation failure, permission denied, concurrent conflict)
-  - At least 2 boundary cases (e.g., empty result, max capacity, data type edge)
-
-**Point 3: Feature Description**
-- Per feature: purpose, trigger, actor
-- JSON input sample and JSON output sample for every feature
-- State transitions if applicable
-
-**Point 4: Data Definition**
-- Per table: field name, type, constraint, data source, data destination, example value
-- Data flow closure verification: SQL queries proving data can be traced from input to output
-- ER diagram (ASCII or mermaid)
-
-**Point 5: Rules & Constraints**
-- Business rules (validation, calculation, state machine)
-- Permission requirements (mapped to `sys_menu`)
-- Rate limits and concurrency controls
-- System constraints (file size, batch limits)
-
-**Point 6: Boundary & Scope**
-- IN SCOPE with P0/P1/P2 priority
-- OUT OF SCOPE explicitly listed
-- Future plans / Phase 2 items
-
-**Point 7: Acceptance Criteria**
-- Functional criteria (per feature, quantified)
-- Performance criteria (response time, concurrent users)
-- Security criteria (permission enforcement, data isolation)
-
-**Point 8: Priority & Version**
-- Development sequencing (which features first)
-- Team assignment (if multi-person)
-- Version plan (v1.0 scope vs v1.1 scope)
-
-**Chapter 9: API Design**
-- Endpoint path, method, request/response schema
-- Error codes and messages
-- Pagination / sorting rules
-
-**Chapter 10: Backend Layers**
-- Domain entity fields
-- Mapper XML queries
-- Service interface methods
-- Controller endpoints
-- Follow project conventions: package paths, naming patterns
-
-**Chapter 11: Frontend Pages**
-- ASCII wireframes for each page
-- Field interaction rules (visible/enabled/required conditions)
-- Button state rules (when enabled/disabled)
-- Route config and menu registration
-
-**Chapter 12: Change Impact Analysis**
-- Affected existing files (list with paths)
-- Rollback plan
-- Deployment checklist (DDL order, config changes, cache clear)
-
-**Chapter 13: DB Scripts**
-- CREATE TABLE IF NOT EXISTS (idempotent)
-- ALTER TABLE (safe, column additions only)
-- Seed data INSERT (sys_menu, sys_dict_type, sys_dict_data)
-- Index creation
-- Script path: `ktg-mes/sql/upgrade/YYYYMMDD/`
+**如果 gate 未通过**：补充缺失内容，直到全部满足。
 
 ### Step 5: Update Flow State
 
-Update the flow-state file:
 - Phase 1 status: `completed`
 - Record design-doc path
 
@@ -155,19 +73,8 @@ Update the flow-state file:
 
 ## Gate Conditions
 
-The design phase is NOT complete until ALL of the following are satisfied:
-
-1. **All 13 chapters filled** — no blank placeholders, no "TBD" sections
-2. **Each scenario has**:
-   - Main flow + at least 2 exception branches + at least 2 boundary cases
-3. **Each feature has**:
-   - JSON input sample
-   - JSON output sample
-4. **Data closure verification**:
-   - SQL included that traces data from input through processing to output
-5. **Anti-hallucination verified**:
-   - Every referenced file path confirmed to exist (via Glob/Read)
-   - Every referenced class/method confirmed via Read
-   - Every referenced DB field confirmed via query
-
-If any gate condition fails, loop back and complete the missing section before declaring Phase 1 done.
+- All 13 chapters filled (no blank placeholders)
+- Each scenario has main flow + 2+ exception branches + 2+ boundary cases
+- Each feature has JSON input/output samples
+- Data closure verification SQL included
+- All referenced file paths verified to exist

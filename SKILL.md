@@ -100,6 +100,22 @@ version: "1.0.0"
 - E2E 测试失败 → 自动诊断 + 修复 + 重跑最多 3 次
 - 合并冲突 → 列出冲突文件，暂停等待手动解决
 
+## 上游 Skill 依赖
+
+dev-flow 以下阶段在运行时调用上游 skill，**不嵌入上游逻辑**。上游 skill 更新后自动生效，无需同步。
+
+| dev-flow 阶段 | 调用的上游 skill | 调用方式 |
+|--------------|-----------------|---------|
+| 01-design | brainstorming | Skill("brainstorming") |
+| 04-plan | writing-plans | Skill("writing-plans") |
+| 05-worktree | using-git-worktrees | Skill("using-git-worktrees") |
+| 06-implement | executing-plans | Skill("executing-plans") |
+| 07-code-review | requesting-code-review | Skill("requesting-code-review") |
+| 08-e2e | e2e-test | Skill("e2e-test") |
+| 09-merge-verify | finishing-a-development-branch | Skill("finishing-a-development-branch") |
+
+**依赖要求**: 上述上游 skill 必须已安装在项目中（`.claude/skills/`）。
+
 ## 版本
 
 当前版本: 1.0.0

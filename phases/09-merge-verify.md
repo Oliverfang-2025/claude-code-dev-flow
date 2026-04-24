@@ -6,12 +6,16 @@
 
 Merge the worktree branch back to the main workspace and perform 2 rounds of code review + E2E testing to ensure integration quality.
 
+## Upstream Dependencies
+
+- **finishing-a-development-branch** skill — 提供分支合并方法论
+- **requesting-code-review** skill — 提供 code review 发起方法论
+- **e2e-test** skill — 提供 E2E 测试执行方法论
+- 更新策略：运行时调用，上游更新自动生效，无需同步
+
 ## Pre-conditions
 
-- Phase 5 (worktree) completed — worktree exists with feature branch
-- Phase 6 (implement) completed — all code changes made
-- Phase 7 (code-review) completed — code approved in worktree
-- Phase 8 (e2e) completed — E2E tests pass in worktree
+- Phase 8 (e2e) completed
 
 ## Process Overview
 
@@ -27,32 +31,18 @@ Step 13: Round 2 E2E (final confirmation)
 
 ### Step 9: Merge
 
-#### 9.1 Exit Worktree
+#### 9.1 Invoke finishing-a-development-branch Skill
 
-Use the `ExitWorktree` tool to switch back to the main workspace.
+**调用上游 skill** 执行合并：
 
-- Verify current working directory is back to the main project root
-- Verify git branch is the target merge branch (e.g., `dev01`)
-
-#### 9.2 Merge Branch Code
-
-```bash
-# Ensure main workspace is up to date
-git pull origin dev01
-
-# Merge feature branch
-git merge feature/{YYYYMMDD}-{short-description}
+```
+Skill("finishing-a-development-branch")，附加以下约束：
+1. 选择"本地合并"选项
+2. 合并前先确认 merge base
+3. 合并冲突时暂停等待手动解决
 ```
 
-#### 9.3 Handle Merge Conflicts
-
-If merge conflicts occur:
-1. List all conflicted files: `git diff --name-only --diff-filter=U`
-2. Present conflict list to user
-3. **Pause for manual resolution** — do NOT auto-resolve conflicts
-4. After user resolves: `git add . && git commit`
-
-#### 9.4 Compile Verify
+#### 9.2 Compile Verify
 
 ```bash
 # Kill old Java process first (CLAUDE.md mandatory)
@@ -61,130 +51,63 @@ tasklist //FI "IMAGENAME eq java.exe" && taskkill //F //PID <pid>
 mvn clean install -DskipTests
 ```
 
-If compilation fails after merge:
-- Diagnose: likely integration issue with code that changed in main workspace
-- Fix the conflict or adjust code
-- Recompile
-- Do NOT proceed until compilation succeeds
+#### 9.3 List Changed Files
 
-#### 9.5 List Changed Files for User Confirmation
-
-```bash
-# List all files changed in the merge
-git diff HEAD~1 --name-status
-```
-
-Present to user for confirmation before proceeding to review rounds.
+Present merged changes to user for confirmation.
 
 ### Step 10: Post-Merge Code Review (Round 1)
 
-#### 10.1 Get Full Merged Diff
-
-```bash
-git diff {base_branch}...HEAD
-```
-
-#### 10.2 Parallel 4-Expert Review
-
-Dispatch all 4 experts simultaneously:
-- `mes-architect` — cross-module impact, integration issues
-- `mes-backend` — merged code correctness, new conflicts
-- `mes-frontend` — merged UI consistency, route conflicts
-- `mes-database` — DDL conflicts, data integrity
-
-Each expert reviews the full merged diff against the design doc.
-
-#### 10.3 Fix Issues
-
-- Critical → fix immediately, recompile
-- Important → fix immediately
-- Minor → record only
-
-#### 10.4 Record in Flow-State
+**调用 Phase 07 的 review 流程**（4 专家并行 review 合并后代码）：
 
 ```
-### Phase 9: Merge & Verify
+dispatch 4 expert agents:
+- Agent(mes-architect) + prompts/review-architect.md
+- Agent(mes-backend) + prompts/review-backend.md
+- Agent(mes-frontend) + prompts/review-frontend.md
+- Agent(mes-database) + prompts/review-database.md
 
-#### Step 9: Merge
-- merged from: feature/{branch-name}
-- conflicts: {none | list of files}
-- compile: {success|failed}
-
-#### Step 10: Code Review Round 1
-- experts: architect, backend, frontend, database
-- Critical: {count} → {resolved}
-- Important: {count} → {resolved}
-- Minor: {count}
+Git diff: {merge_base}...HEAD
+Context: merged code in main workspace
 ```
+
+Fix Critical/Important issues. Record in flow-state.
 
 ### Step 11: Post-Merge E2E (Round 1)
 
-#### 11.1 Environment Check
+**调用 e2e-test skill** 重新执行全量测试：
 
-Verify services are running in the main workspace:
-- Backend on 8900
-- Frontend on 3400
-- Database on 5432
-
-#### 11.2 Re-Run Full E2E
-
-Execute all test cases from the test document:
-
-```bash
-cd ktg-mes-ui && npx playwright test --reporter=list
+```
+Skill("e2e-test")，附加以下约束：
+1. 在主工作区执行
+2. 使用同一份测试文档和测试数据
+3. 全量执行（P0 + P1 + P2）
 ```
 
-#### 11.3 Record Results
-
-- Log all results to flow-state
-- Identify any regressions (tests that passed in worktree but fail now)
-
-#### 11.4 Handle Failures
-
-If any P0 test fails:
-- Diagnose root cause (merge issue vs environment vs new bug)
-- Fix and recompile
-- Go back to Step 10 (re-review after fix)
+Record results. If P0 fails → diagnose → fix → go back to Step 10.
 
 ### Step 12: Round 2 Code Review
 
-#### 12.1 Review Fixes from Round 1
+**调用 requesting-code-review skill**，只 review Round 1 修复的代码：
 
-- Only review the diff of fixes applied in Step 10.3 and Step 11.4
-- Dispatch relevant experts (only those whose areas had changes)
+```
+dispatch relevant experts (only those whose areas had changes)
+Git diff: fixes only
+```
 
-#### 12.2 Fix Remaining Issues
-
-- Fix any issues found in the review
-- Recompile
+Fix remaining issues. Recompile.
 
 ### Step 13: Round 2 E2E (Final Confirmation)
 
-#### 13.1 Full E2E Re-Run
-
-Execute the complete test suite one final time:
-
-```bash
-cd ktg-mes-ui && npx playwright test --reporter=list
-```
-
-#### 13.2 All Must Pass
-
-**Requirement**: All P0 and P1 test cases must pass. P2 failures are acceptable but must be documented.
-
-If any P0/P1 test fails:
-- Diagnose → fix → go back to Step 12
-- Max 2 additional loops before escalating to user
-
-#### 13.3 Record Final Results
+**调用 e2e-test skill** 最终全量复跑：
 
 ```
-#### Step 13: E2E Round 2 (Final)
-- Total: {N}, Passed: {N}, Failed: {N}
-- P0: {N}/{N} passed
-- P1: {N}/{N} passed
-- Verdict: {passed|failed}
+Skill("e2e-test")
+全量执行
 ```
+
+**Requirement**: All P0 and P1 must pass.
+
+If fails → diagnose → fix → go back to Step 12 (max 2 additional loops).
 
 ### Step 14: Update Flow State
 
@@ -201,18 +124,17 @@ If any P0/P1 test fails:
 ## Error Handling Flow
 
 ```
-Merge conflict → pause for manual resolution → resume at 9.3
+Merge conflict → pause for manual resolution
 Review finds Critical → fix → go back to Step 10
 E2E failure → diagnose fix → go back to Step 11
-Round 2 still has failures → escalate to user (max loops reached)
+Round 2 still has failures → escalate to user
 ```
 
 ## Gate Conditions
 
 - Merge completed without unresolved conflicts
-- Compilation passes cleanly in main workspace
-- Round 1 code review: all Critical/Important resolved
-- Round 1 E2E: all P0 tests pass
-- Round 2 code review: no new Critical/Important issues
-- Round 2 E2E: all P0 and P1 tests pass
-- No regressions compared to worktree E2E results
+- Compilation passes in main workspace
+- Round 1 review: all Critical/Important resolved
+- Round 1 E2E: all P0 pass
+- Round 2 review: no new Critical/Important
+- Round 2 E2E: all P0 and P1 pass

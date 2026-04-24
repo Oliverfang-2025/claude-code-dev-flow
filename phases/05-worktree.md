@@ -6,89 +6,69 @@
 
 Create an isolated git worktree for development, set up the environment, and switch the session into it.
 
+## Upstream Dependency
+
+- **using-git-worktrees** skill — 提供 worktree 创建方法论
+- 更新策略：运行时调用，上游更新自动生效，无需同步
+
 ## Pre-conditions
 
 - Phase 4 (plan) completed
-- Implementation plan available at path recorded in flow-state
-- Working directory is a git repository
 
 ## Step-by-Step Instructions
 
-### Step 1: Read Plan — Extract Feature Info
+### Step 1: Generate Branch Name
 
-1. Read the implementation plan document
-2. Extract the feature name / short description
-3. Generate branch name: `feature/{YYYYMMDD}-{short-description}`
-   - Use today's date
-   - Short description: kebab-case, max 40 characters
+1. Read the implementation plan to extract feature description
+2. Generate branch name: `feature/{YYYYMMDD}-{short-description}`
+   - kebab-case, max 40 characters
    - Example: `feature/20260424-wafer-warehouse-receipt`
 
-### Step 2: Create Worktree
+### Step 2: Invoke using-git-worktrees Skill
 
-Follow the project convention from CLAUDE.md:
+**调用上游 skill**，传入分支名和项目约定：
 
-- **Branch**: `feature/{YYYYMMDD}-{short-description}`
-- **Directory**: `../yxjs-cim01-wt/{branch-name}`
-
-Use the `EnterWorktree` tool with the generated `name` parameter.
-
-Verify:
-- Branch was created from current HEAD (not stale)
-- Worktree directory exists and contains the project files
-- `.gitignore` is properly inherited
+```
+Skill("using-git-worktrees")，附加以下约束：
+1. 分支名: feature/{YYYYMMDD}-{short-description}
+2. 目录: ../yxjs-cim01-wt/{branch-name}（遵循 CLAUDE.md 约定）
+3. 使用 EnterWorktree 工具创建
+```
 
 ### Step 3: Environment Setup
 
-**Frontend dependencies**:
-```bash
-cd ktg-mes-ui && npm install
-```
+**after worktree 创建成功后**：
 
-**Backend verification** (follow CLAUDE.md mandatory rules):
-
-1. **Kill old Java process first** (mandatory per CLAUDE.md):
+1. **Kill old Java process**（CLAUDE.md 强制规则）：
    ```bash
    tasklist //FI "IMAGENAME eq java.exe"
    # If found: taskkill //F //PID <pid>
    ```
 
-2. **Compile** (mandatory: `clean install`, not just `compile`):
+2. **Frontend dependencies**：
+   ```bash
+   cd ktg-mes-ui && npm install
+   ```
+
+3. **Backend verification**（CLAUDE.md 强制用 clean install）：
    ```bash
    mvn clean install -DskipTests
    ```
 
-3. **Verify compilation succeeds** — if it fails, do NOT proceed. The worktree must start from a clean build.
+4. **Verify compilation succeeds** — if fails, do NOT proceed
 
 ### Step 4: Record Worktree Path in Flow-State
 
-Update the flow-state file:
-- Record branch name
-- Record worktree directory path
-- Record environment setup status (npm install / mvn build result)
+Update flow-state:
+- branch name
+- worktree directory path
+- environment setup status
 
-```
-### Phase 5: Worktree
-- branch: feature/{YYYYMMDD}-{short-description}
-- worktree-path: ../yxjs-cim01-wt/{branch-name}
-- npm-install: {success|failed}
-- mvn-build: {success|failed}
-```
-
-### Step 5: Switch Session to Worktree
-
-The session should now be operating inside the worktree directory. All subsequent file operations (Phase 6-10) will target the worktree.
-
-Confirm:
-- Current working directory is the worktree path
-- Git branch in worktree matches the new feature branch
-- Any files read/written go to the worktree, not the main workspace
-
-### Step 6: Update Flow State
+### Step 5: Update Flow State
 
 - Phase 5 status: `completed`
-- Record worktree path and branch name
 
-### Step 7: Prompt User
+### Step 6: Prompt User
 
 ```
 Worktree 已创建并切换，建议下一步: /dev-flow:implement
@@ -96,19 +76,9 @@ Worktree 已创建并切换，建议下一步: /dev-flow:implement
 
 ## Error Handling
 
-| Condition                     | Action                                                            |
-|-------------------------------|-------------------------------------------------------------------|
-| Branch name already exists    | Append `-v2`, `-v3`, etc. and retry                              |
-| Worktree directory occupied   | Clean up or use alternative path, confirm with user              |
-| npm install fails             | Check `package.json`, try `npm cache clean --force && npm install` |
-| Maven build fails             | Check `pom.xml`, verify Java version. Do NOT proceed until fixed  |
-| EnterWorktree tool fails      | Fall back to manual `git worktree add` command                    |
-
-## Gate Conditions
-
-- Worktree created and accessible
-- Session switched to worktree directory
-- `npm install` completed successfully
-- `mvn clean install -DskipTests` completed successfully
-- Git branch in worktree is the new feature branch
-- Flow-state updated with worktree path and branch name
+| Condition | Action |
+|-----------|--------|
+| Branch name exists | Append `-v2`, `-v3` |
+| npm install fails | `npm cache clean --force && npm install` |
+| Maven build fails | Do NOT proceed until fixed |
+| EnterWorktree fails | Fall back to `git worktree add` |
