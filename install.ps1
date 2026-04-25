@@ -20,11 +20,25 @@ New-Item -ItemType Directory -Force -Path "$Target\phases" | Out-Null
 New-Item -ItemType Directory -Force -Path "$Target\prompts" | Out-Null
 New-Item -ItemType Directory -Force -Path "$Target\state" | Out-Null
 
-# Copy files
+# Determine commands target (commands go to .claude/commands/, not .claude/skills/)
+if ((Test-Path "CLAUDE.md") -or (Test-Path ".claude\settings.json")) {
+    $CmdTarget = ".claude\commands\dev-flow"
+} else {
+    $CmdTarget = "$env:USERPROFILE\.claude\commands\dev-flow"
+}
+New-Item -ItemType Directory -Force -Path $CmdTarget | Out-Null
+
+# Copy skill files
 Copy-Item "$ScriptDir\SKILL.md" "$Target\" -Force
 Copy-Item "$ScriptDir\phases\*.md" "$Target\phases\" -Force
 Copy-Item "$ScriptDir\prompts\*.md" "$Target\prompts\" -Force
 Copy-Item "$ScriptDir\state\*.md" "$Target\state\" -Force
+
+# Copy command files (for /dev-flow:* slash command registration)
+if (Test-Path "$ScriptDir\commands") {
+    Copy-Item "$ScriptDir\commands\*.md" "$CmdTarget\" -Force
+    Write-Host "  Commands -> $CmdTarget\"
+}
 
 # Record version
 $versionLine = Select-String -Path "$ScriptDir\SKILL.md" -Pattern 'version:' | Select-Object -First 1
@@ -43,7 +57,9 @@ $versionObj = @{
 
 Write-Host ""
 Write-Host "dev-flow v$version 安装完成 -> $Target"
+Write-Host "  Commands -> $CmdTarget\"
 Write-Host "  使用 /dev-flow:design {需求} 开始新任务"
+Write-Host "  使用 /dev-flow 查看进度和可用命令"
 Write-Host ""
 Write-Host "可用命令:"
 Write-Host "  /dev-flow:design {需求描述}    — 交互式产出设计文档"

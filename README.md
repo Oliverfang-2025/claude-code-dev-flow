@@ -21,7 +21,11 @@ cd claude-dev-flow
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-安装后文件位于 `.claude/skills/dev-flow/`（项目级）或 `~/.claude/skills/dev-flow/`（全局）。
+安装后文件位于：
+- Skill 文件：`.claude/skills/dev-flow/`（项目级）或 `~/.claude/skills/dev-flow/`（全局）
+- Command 文件：`.claude/commands/dev-flow/`（项目级）或 `~/.claude/commands/dev-flow/`（全局）
+
+> **注意**：Command 文件用于注册 `/dev-flow:*` 冒号子命令。如果缺失，输入 `/dev-flow:design` 会报 "Unknown command"。
 
 ## 更新
 
@@ -33,6 +37,12 @@ npx claude-dev-flow@latest install    # 覆盖安装最新版
 
 在 Claude Code 中输入命令：
 
+```
+# 查看进度和可用命令
+/dev-flow
+
+# 开始新功能 — 交互式产出设计文档
+/dev-flow:design 晶圆仓储全量重构
 ```
 # 开始新功能 — 交互式产出设计文档
 /dev-flow:design 晶圆仓储全量重构
@@ -70,9 +80,19 @@ npx claude-dev-flow@latest install    # 覆盖安装最新版
 
 # 检查并安装更新
 /dev-flow:update
-```
-
 ## 流程概览
+
+### 快速入口
+
+| 场景 | 命令 |
+|------|------|
+| 新功能开发 | `/dev-flow:design 需求描述` |
+| 只想 code-review | `/dev-flow:code-review` |
+| 只想跑 E2E | `/dev-flow:e2e` |
+| 只想提交代码 | `/dev-flow:commit` |
+| 查看当前进度 | `/dev-flow`（无参） |
+
+### 流程图
 
 ```
 01-design ──→ 02-review ──→ 03-test-doc ──→ 04-plan ──→ 05-worktree
@@ -123,6 +143,20 @@ claude-dev-flow/
 │   ├── 08-e2e.md
 │   ├── 09-merge-verify.md
 │   └── 10-commit.md
+├── commands/               # Slash command 入口（注册 /dev-flow:* 子命令）
+│   ├── default.md          # /dev-flow 无参调用
+│   ├── design.md           # /dev-flow:design
+│   ├── review.md           # /dev-flow:review
+│   ├── test-doc.md         # /dev-flow:test-doc
+│   ├── plan.md             # /dev-flow:plan
+│   ├── worktree.md         # /dev-flow:worktree
+│   ├── implement.md        # /dev-flow:implement
+│   ├── code-review.md      # /dev-flow:code-review
+│   ├── e2e.md              # /dev-flow:e2e
+│   ├── merge-verify.md     # /dev-flow:merge-verify
+│   ├── commit.md           # /dev-flow:commit
+│   ├── update.md           # /dev-flow:update
+│   └── submit-learnings.md # /dev-flow:submit-learnings
 ├── prompts/                # 模板文件
 │   ├── design-template.md
 │   ├── test-doc-template.md
