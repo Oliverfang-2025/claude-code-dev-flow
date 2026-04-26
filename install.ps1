@@ -32,7 +32,22 @@ New-Item -ItemType Directory -Force -Path $CmdTarget | Out-Null
 Copy-Item "$ScriptDir\SKILL.md" "$Target\" -Force
 Copy-Item "$ScriptDir\phases\*.md" "$Target\phases\" -Force
 Copy-Item "$ScriptDir\prompts\*.md" "$Target\prompts\" -Force
-Copy-Item "$ScriptDir\state\*.md" "$Target\state\" -Force
+
+# Copy state files — protect local data files from overwrite
+# flow-state.md is a pure template, always overwrite
+Copy-Item "$ScriptDir\state\flow-state.md" "$Target\state\" -Force
+
+# learnings.md and metrics.md: only copy if not already present
+@("learnings.md", "metrics.md") | ForEach-Object {
+    $srcFile = Join-Path "$ScriptDir\state" $_
+    $dstFile = Join-Path "$Target\state" $_
+    if ((Test-Path $dstFile) -and ((Get-Item $dstFile).Length -gt 200)) {
+        # File exists and has real content (>200 bytes = not just template)
+        Write-Host "  [保护] 保留本地数据: state/$_"
+    } else {
+        Copy-Item $srcFile $dstFile -Force
+    }
+}
 
 # Copy command files (for /dev-flow:* slash command registration)
 if (Test-Path "$ScriptDir\commands") {

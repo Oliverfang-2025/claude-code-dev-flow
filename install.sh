@@ -30,7 +30,21 @@ mkdir -p "${CMD_TARGET}"
 cp "${SCRIPT_DIR}/SKILL.md" "${TARGET}/"
 cp "${SCRIPT_DIR}/phases/"*.md "${TARGET}/phases/"
 cp "${SCRIPT_DIR}/prompts/"*.md "${TARGET}/prompts/"
-cp "${SCRIPT_DIR}/state/"*.md "${TARGET}/state/"
+
+# Copy state files — protect local data files from overwrite
+# flow-state.md is a pure template, always overwrite
+cp "${SCRIPT_DIR}/state/flow-state.md" "${TARGET}/state/"
+
+# learnings.md and metrics.md: only copy if not already present
+for DATA_FILE in learnings.md metrics.md; do
+    DST="${TARGET}/state/${DATA_FILE}"
+    if [ -f "${DST}" ] && [ "$(wc -c < "${DST}")" -gt 200 ]; then
+        # File exists and has real content (>200 bytes = not just template)
+        echo "  [protect] 保留本地数据: state/${DATA_FILE}"
+    else
+        cp "${SCRIPT_DIR}/state/${DATA_FILE}" "${DST}"
+    fi
+done
 
 # Copy command files (for /dev-flow:* slash command registration)
 if [ -d "${SCRIPT_DIR}/commands" ]; then
