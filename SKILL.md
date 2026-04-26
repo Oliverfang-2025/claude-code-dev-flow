@@ -66,6 +66,7 @@ version: "1.0.0"
 | dev-flow 阶段 | 复用的现有 skill/agent | 说明 |
 |--------------|----------------------|------|
 | design | brainstorming 交互模式 | 逐问题确认需求 |
+| design | ui-ux-pro-max 设计智能 | UI/UX 设计系统生成（风格、配色、字体、交互模式） |
 | design | prompts/design-template.md | 产出文档骨架 |
 | review | mes-architect agent | 架构 review |
 | review | mes-backend agent | 后端 review |
@@ -176,6 +177,7 @@ dev-flow 以下阶段在运行时调用上游 skill，**不嵌入上游逻辑**�
 | dev-flow 阶段 | 调用的上游 skill | 调用方式 |
 |--------------|-----------------|---------|
 | 01-design | brainstorming | Skill("brainstorming") |
+| 01-design | ui-ux-pro-max | Skill("ui-ux-pro-max:ui-ux-pro-max") |
 | 04-plan | writing-plans | Skill("writing-plans") |
 | 05-worktree | using-git-worktrees | Skill("using-git-worktrees") |
 | 06-implement | executing-plans | Skill("executing-plans") |
@@ -183,7 +185,7 @@ dev-flow 以下阶段在运行时调用上游 skill，**不嵌入上游逻辑**�
 | 08-e2e | e2e-test | Skill("e2e-test") |
 | 09-merge-verify | finishing-a-development-branch | Skill("finishing-a-development-branch") |
 
-**依赖要求**: 上述上游 skill 必须已安装在项目中（`.claude/skills/`）。
+**依赖要求**: 上述上游 skill 必须已安装在项目中（`.claude/skills/` 或 `.claude/plugins/`）。
 
 ## 版本
 

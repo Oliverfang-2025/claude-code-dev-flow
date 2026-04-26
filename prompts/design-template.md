@@ -202,7 +202,19 @@ INSERT statements
 ### 10.3 乐观锁策略
 ### 10.4 跨模块调用
 
-## 11. 前端页面（含 ASCII 线框图）
+## 11. 前端页面（含 ASCII 线框图 + UI/UX 设计系统）
+
+### 11a. UI/UX 设计系统（由 ui-ux-pro-max 生成）
+<!-- 由 Step 2.5 自动注入，包含：
+- 推荐风格名称 + 选择理由
+- 完整色板（CSS 变量格式：--primary, --on-primary, --secondary, --accent, --background, --foreground, --card, --muted, --border, --destructive, --ring）
+- 字体方案（标题字体 + 正文字体 + mood + Google Fonts URL）
+- 交互模式建议（动画、微交互、响应式策略）
+- 反模式清单（应避免的设计模式）
+- 如果不涉及前端 UI 变更，标注: N/A（本次变更不涉及前端）
+-->
+
+### 11b. 页面线框图
 <!-- 每个页面包含：列表页线框图 + 弹窗/表单线框图 + 字段交互规则 + 按钮状态规则 -->
 
 ## 12. 变更影响分析
