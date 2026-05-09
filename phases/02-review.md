@@ -2,9 +2,16 @@
 
 > Trigger: `/dev-flow:review` or automatic after design phase.
 
+## Required Reading
+
+执行本 phase 前必须先 Read 项目级真源（避免内嵌弱版规则）：
+
+1. `.claude/rules/review-strategy.md` — 4 视角并行审查 + Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环
+2. `.claude/rules/design-plan-anti-hallucination.md` — 评审时核对引用清单是否真实
+
 ## Objective
 
-Expert panel review of the design document. Dispatch 4 specialist agents in parallel, aggregate findings, and either auto-fix or escalate.
+Expert panel review of the design document. Dispatch 4 specialist views in parallel (powered by `js-cim-verifier`), aggregate findings, and either auto-fix or escalate.
 
 ## Pre-conditions
 
@@ -33,12 +40,12 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
 
 Launch 4 expert agents simultaneously:
 
-| Expert            | Role                                                      | Review Focus                                         |
-|-------------------|-----------------------------------------------------------|------------------------------------------------------|
-| `mes-architect`   | Architecture review                                       | Cross-module consistency, flow completeness, API design, scalability |
-| `mes-backend`     | Backend review                                            | Domain model, service layer, MyBatis patterns, error handling |
-| `mes-frontend`    | Frontend review                                           | Component structure, API integration, permission directives, UX |
-| `mes-database`    | Database review                                           | Table design, indexing, data integrity, migration safety |
+| View          | Agent + Prompt                                       | Review Focus                                         |
+|---------------|------------------------------------------------------|------------------------------------------------------|
+| Architecture  | `Agent(general-purpose, prompt=review-architect.md)` | Cross-module consistency, flow completeness, API design, scalability |
+| Backend       | `Agent(general-purpose, prompt=review-backend.md)`   | Domain model, service layer, MyBatis patterns, error handling |
+| Frontend      | `Agent(general-purpose, prompt=review-frontend.md)`  | Component structure, API integration, permission directives, UX |
+| Database      | `Agent(general-purpose, prompt=review-database.md)`  | Table design, indexing, data integrity, migration safety |
 
 Each expert receives:
 - Their review context template (from `prompts/review-{role}.md`)
@@ -122,7 +129,7 @@ Decision logic:
 设计评审通过，建议下一步: /dev-flow:test-doc
 ```
 
-### Step 10: Capture Learning
+### Step 8: Capture Learning
 
 Record to flow-state's learning section:
 - Most common review issues by category

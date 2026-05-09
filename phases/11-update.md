@@ -76,12 +76,10 @@ git log {local_version}..origin/main --oneline
 # 拉取最新代码
 cd {dev-flow-repo-path}
 git pull origin main
-
-# 重新安装
-bash install.sh    # Linux/Mac
-# 或
-powershell -File install.ps1   # Windows
 ```
+
+安装方式：`git pull` 拉取后 dev-flow 文件自动更新，无需额外安装脚本。
+Phase 文件、prompts 模板、state 数据在 skill 目录内直接生效。
 
 **保留本地数据**：install 脚本不覆盖 `state/learnings.md` 和 `state/metrics.md`。
 

@@ -1,0 +1,75 @@
+# dev-flow installer (PowerShell) — Windows
+# Usage:
+#   irm https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.ps1 | iex
+# Or:
+#   git clone <url> .claude/skills/dev-flow; .\.claude\skills\dev-flow\scripts\install.ps1
+
+$ErrorActionPreference = "Stop"
+
+$REPO = "https://gitee.com/oneHealer/claude-code-dev-flow.git"
+$TARGET = ".claude/skills/dev-flow"
+$CONFIG_DIR = ".dev-flow"
+$CONFIG_FILE = "$CONFIG_DIR/config.md"
+
+Write-Host "=== Claude Code Dev-Flow Installer ===" -ForegroundColor Blue
+Write-Host ""
+
+# 1. Verify project root
+$markers = @(".git", "package.json", "pom.xml", "build.gradle", "go.mod", "Cargo.toml")
+$hasMarker = $markers | Where-Object { Test-Path $_ }
+if (-not $hasMarker) {
+    Write-Host "⚠️  Warning: not in a project root" -ForegroundColor Yellow
+    $confirm = Read-Host "Continue anyway? [y/N]"
+    if ($confirm -ne "y") { exit 1 }
+}
+
+# 2. Install / update dev-flow
+if (Test-Path $TARGET) {
+    Write-Host "⚠️  $TARGET already exists." -ForegroundColor Yellow
+    $confirm = Read-Host "Update via git pull? [Y/n]"
+    if ($confirm -ne "n") {
+        Push-Location $TARGET
+        git pull origin main
+        Pop-Location
+        Write-Host "✅ Updated dev-flow" -ForegroundColor Green
+    }
+} else {
+    Write-Host "→ Cloning dev-flow to $TARGET ..." -ForegroundColor Blue
+    New-Item -ItemType Directory -Force -Path (Split-Path $TARGET) | Out-Null
+    git clone --depth 1 $REPO $TARGET
+    Write-Host "✅ Cloned dev-flow" -ForegroundColor Green
+}
+
+# 3. Create .dev-flow/config.md
+if (Test-Path $CONFIG_FILE) {
+    Write-Host "⚠️  $CONFIG_FILE already exists. Skipping." -ForegroundColor Yellow
+} else {
+    New-Item -ItemType Directory -Force -Path $CONFIG_DIR | Out-Null
+    Copy-Item "$TARGET/.dev-flow.config.example.md" $CONFIG_FILE
+    Write-Host "✅ Created $CONFIG_FILE from template" -ForegroundColor Green
+    Write-Host "   👉 Edit $CONFIG_FILE to fill your project values" -ForegroundColor Yellow
+}
+
+# 4. .gitignore
+if (Test-Path ".gitignore") {
+    $gitignore = Get-Content ".gitignore" -Raw
+    if ($gitignore -notmatch "\.dev-flow/learnings\.md") {
+        Add-Content ".gitignore" "`n# dev-flow runtime state"
+        Add-Content ".gitignore" ".dev-flow/learnings.md"
+        Add-Content ".gitignore" ".dev-flow/flow-state/"
+        Write-Host "✅ Added dev-flow runtime files to .gitignore" -ForegroundColor Green
+    }
+}
+
+# 5. Run doctor
+Write-Host ""
+Write-Host "→ Running doctor to validate config ..." -ForegroundColor Blue
+& bash "$TARGET/scripts/doctor.sh"
+
+Write-Host ""
+Write-Host "=== Installation complete ===" -ForegroundColor Green
+Write-Host ""
+Write-Host "Next steps:"
+Write-Host "  1. Edit $CONFIG_FILE — fill in your project's build/paths/db/etc."
+Write-Host "  2. In Claude Code: /dev-flow:quick | :standard | :full"
+Write-Host "  3. See README.md for full docs"

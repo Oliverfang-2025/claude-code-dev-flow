@@ -7,6 +7,114 @@
 > plan-doc: PLAN/{YYYYMMDD_NN}_xxx-plan.md
 > worktree: {worktree路径，创建后填写}
 
+## 🤖 自驱执行规则
+
+> 无人值守模式用。每次会话开始先读本节，按规则自驱推进。
+
+### 每次会话策略
+0. **环境自检**（见下方），不通过则先修复环境
+1. 读本 flow-state → 找到**第一个非 completed 的 Phase**
+2. 读 `plan-doc` 对应 Phase 的任务清单
+3. 按顺序执行该 Phase 全部 Task
+4. 执行完毕后过 **验证门禁**（见下方）
+5. 验证通过 → commit → 更新本文件进度 → 检查下个 Phase
+6. 有下个 Phase → 更新状态指引 → **主动结束会话**（留给下次 loop）
+7. 没有下个 Phase → 标记 `COMPLETED` → 输出总结报告
+
+### 环境自检（每次会话启动第一步）
+
+| 检查项 | 命令 | 不通过时 |
+|--------|------|---------|
+| worktree 目录存在 | `ls {worktree路径}` | ❌ 标记 BLOCKED |
+| 项目环境变量 | `{{config.build.env_check}}` | `source .env` 或项目自定义 |
+| 旧构建进程 | `{{config.platform.process_list}}` | `{{config.platform.process_kill}}` |
+| 端口未被占用 | `netstat -ano \| findstr {{config.build.backend_port}} \| findstr LISTENING` | kill 占用进程 |
+| 后端可编译 | `{{config.build.backend_full}}` | 修复后继续 |
+| 前端依赖完整 | `{{config.build.deps_check}}` | `{{config.build.frontend_install}}` |
+| 缓存服务可达（如 Redis）| 项目自定义 | 启动对应服务 |
+| DB 可连通 | `{{config.build.db_health_check}}` | 检查 DB 服务 |
+
+### 验证门禁（commit 前置，三层不可跳过）
+
+**第一层：任务完整性**
+- 当前 Phase 所有 Task Done？
+- 新增/修改文件符合 Task 描述？
+- 需求条目全部覆盖？
+- 无本 Phase 外的额外改动？（精准手术）
+
+**第二层：设计一致性**
+- 字段/API 命名与设计文档一致？
+- 权限三点一致？（菜单 SQL = `{{config.permissions.backend_annotation}}` = `{{config.permissions.frontend_directive}}`）
+- 状态机/业务规则与设计状态图一致？
+- UI 交互与线框图一致？
+
+**第三层：代码正确性**
+| 改动类型 | 验证项 |
+|---------|--------|
+| 后端代码 | `{{config.build.backend_full}}` BUILD SUCCESS |
+| DDL 脚本 | `{{config.build.ddl_run}}` 零错误 + information_schema 确认列 |
+| 前端代码 | `{{config.build.frontend_lint}}` + **Playwright 真实浏览器操作** + console 无新增 error |
+| 前后端联动 | 启动后端+前端，模拟用户操作走一遍核心交互 |
+
+**commit = 三层全部通过。lint 通过 ≠ 验证通过。**
+
+### 错误恢复
+
+| 问题 | 自动处理 |
+|------|---------|
+| 编译失败 | 修→重编（3轮）→ BLOCKED |
+| subagent 代码运行时 undefined | 主进程修，不扔回 subagent |
+| API 返回结构与 plan 不一致 | 以实际后端代码为准改前端 |
+| 文件/方法不存在 | grep 找实际路径，修正 |
+| 权限 403 | 补 `{{config.permissions.role_menu_table}}` + `{{config.permissions.menu_table}}` |
+| 设计文档与实现有偏差 | 以设计为准修正代码 |
+| 需求条目缺实现 | 补实现再 commit |
+| 改动了不该动的文件 | git checkout -- 还原 |
+| 浏览器交互走不通 | 修→重验（3轮）→ BLOCKED |
+
+### 容量与提交
+- 每次会话跑 **1 个 Phase**（≤40 任务）
+- 结束前：更新 flow-state + commit + 输出断点
+- commit: `feat({模块}): Phase N — 描述`
+- 仅本地 commit，**不 push**，**不自动 merge**
+
+### 外部 API 凭证
+- `.env` → `@Value` 读取，不硬编码
+- 凭证缺失 → `@ConditionalOnProperty` 降级，不阻塞编译
+- 获取路径写入设计文档 §5.4
+
+### 代码审查
+- 不走 codex，走 `quality-gate` + 专家 agent 并行
+- 后端 → backend+database / 前端 → backend+frontend / 全栈 → 三专家
+
+## 质量门控
+
+> 每个 Phase 结束时检查。用独立门控而非加权打分——关键项不能互相补偿。
+
+### 硬门（🔴 必过，任一不过 → BLOCKED）
+
+| 门 | 检查项 | 06 | 07 | 08 | 08b |
+|----|--------|----|----|----|-----|
+| G1 | 任务覆盖：全部 Task Done + 无越界 + 需求全实现 | ✅/❌ | — | — | — |
+| G2 | 编译+Lint：mvn 0 error + lint 0 error | ✅/❌ | ✅/❌ | — | — |
+| G3 | 设计一致：字段/API/权限三点对齐，任一缺失 → ❌ | ✅/❌ | — | — | — |
+| G4 | 浏览器验证：core path 通 + console 0 error | ✅/❌ | — | — | — |
+
+### 软门（🟡 不过可放行，但记录已知风险）
+
+| 门 | 检查项 | 06 | 07 | 08 | 08b |
+|----|--------|----|----|----|-----|
+| G5 | E2E 覆盖：P0 100% + P1 100% | — | — | ✅/❌ | — |
+| G6 | 业务闭环：审计路径+动线+前后端对齐+数据闭环 | — | — | — | ✅/🟡 |
+
+**判定**：硬门全 ✅ → 🟢 放行 | 硬门有 ❌ → 🔴 阻塞 | 软门 🟡 → 放行 + 标注风险
+
+### 已知风险记录
+> 软门不通过时记录到此处
+| Phase | 风险项 | 影响范围 | 计划修复 |
+|-------|--------|---------|---------|
+|       |        |         |         |
+
 ## 阶段进度
 
 | # | 阶段 | 命令 | 状态 | 产出 | 完成时间 |
@@ -19,75 +127,58 @@
 | 6 | 代码实现 | /dev-flow:implement | pending | 代码变更 | — |
 | 7 | WT 内 review | /dev-flow:code-review | pending | review 结果 | — |
 | 8 | WT 内 e2e | /dev-flow:e2e | pending | 测试报告 | — |
+| 8b | 业务闭环验证 | /dev-flow:verify | pending | 验证报告 | — |
 | 9 | 合并+验证 | /dev-flow:merge-verify | pending | 合并结果 | — |
-| 10 | 提交 | /dev-flow:commit | pending | commit SHA | — |
+| 10 | 提交 | /dev-flow:commit | pending | commit SHA | —
 
 ## Review 记录
 
 ### Review #1: 设计文档评审
 - 时间: —
-- 触发: 自动（design 完成后）
-- 参与专家: mes-architect, mes-backend, mes-frontend, mes-database
-- Critical: —
-- Important: —
-- Minor: —
+- 参与专家: 4 (architect/backend/frontend/database)
+- Critical: — / Important: — / Minor: —
 - 结果: —
-- 修复: —
 
 ### Review #2: WT 内代码评审
 - 时间: —
-- 触发: 自动（implement 完成后）
-- 参与专家: mes-backend, mes-frontend, mes-database
-- Critical: —
-- Important: —
-- Minor: —
+- 参与专家: 3 (backend/frontend/database)
+- Critical: — / Important: — / Minor: —
 - 结果: —
-- 修复: —
 
 ### Review #3: 合并后代码评审
 - 时间: —
-- 触发: 自动（merge 完成后）
-- 参与专家: mes-architect, mes-backend, mes-frontend, mes-database
-- Critical: —
-- Important: —
-- Minor: —
+- 参与专家: 4 (architect/backend/frontend/database)
+- Critical: — / Important: — / Minor: —
 - 结果: —
-- 修复: —
 
 ### Review #4: Round 2 评审
 - 时间: —
-- 触发: 自动（Round 1 e2e 完成后）
-- 参与专家: mes-backend, mes-frontend, mes-database
-- Critical: —
-- Important: —
-- Minor: —
+- 参与专家: 3 (backend/frontend/database)
+- Critical: — / Important: — / Minor: —
 - 结果: —
-- 修复: —
 
 ## E2E 测试记录
 
-### E2E #1: WT 内测试
+### E2E #1: WT 内
 - 时间: —
-- 用例总数: —
-- 通过: — / 失败: — / 跳过: —
-- 失败详情: —
+- 用例: 通过 — / 失败 — / 跳过 —
 
-### E2E #2: 合并后测试 (Round 1)
+### E2E #2: 合并后 Round 1
 - 时间: —
-- 用例总数: —
-- 通过: — / 失败: — / 跳过: —
-- 失败详情: —
+- 用例: 通过 — / 失败 — / 跳过 —
 
-### E2E #3: 最终测试 (Round 2)
+### E2E #3: 最终 Round 2
 - 时间: —
-- 用例总数: —
-- 通过: — / 失败: — / 跳过: —
-- 失败详情: —
+- 用例: 通过 — / 失败 — / 跳过 —
 
 ## Git 信息
 
 - Base SHA: —
 - Head SHA: —
-- Commits: —
 - Branch: —
-- Push status: 待确认
+
+## Learnings
+
+| Phase | 日期 | 经验 | 触发 | 预防 |
+|-------|------|------|------|------|
+|       |      |      |      |      |

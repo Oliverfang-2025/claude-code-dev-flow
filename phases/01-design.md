@@ -6,10 +6,13 @@
 
 Gather requirements interactively and produce a comprehensive design document following the 8-point structure with 13 chapters.
 
-## Upstream Dependency
+## Required Reading
 
-- **brainstorming** skill — 提供交互式需求梳理方法论
-- 更新策略：运行时调用，上游更新自动生效，无需同步
+执行本 phase 前必须先 Read 项目级真源（M/L 级强制；quick 跳过本 phase 故不涉及）：
+
+1. `.claude/rules/design-plan-anti-hallucination.md` — Phase 0 引用清单门控；写表/字段/方法名前必须 Read/Grep 核实，禁止凭记忆
+2. `.claude/rules/design-compliance-ux-gate.md` — 合规闭环 + 操作闭环 + 对齐三 Gate；M/L 级业务模块 PLAN 必含审计应答卡片与操作动线
+3. `.claude/rules/schema-preflight.md` — 涉及表结构描述时执行 Step 1 SNAPSHOT，禁止凭记忆写字段类型/约束
 
 ## Step-by-Step Instructions
 
@@ -35,58 +38,28 @@ Create a flow-state tracking file:
 
 Read `prompts/design-template.md` to get the output skeleton structure. This template defines the mandatory 13-chapter format incorporating the 8 key points of software requirements.
 
-### Step 2.5: Generate UI/UX Design System (via ui-ux-pro-max skill)
+### Step 3: Write Design Document
 
-**调用 ui-ux-pro-max skill**，为本次需求生成专属 UI/UX 设计系统推荐：
+按照 `prompts/design-template.md` 的 13 章结构，通过交互式问答梳理需求，产出设计文档。
 
-```
-Skill("ui-ux-pro-max:ui-ux-pro-max")，附加以下约束：
-1. 产品类型: 根据需求描述确定（如 MES/工业仪表盘/仓储管理等）
-2. 技术栈: 根据项目实际情况选择 --stack 参数（如 vue）
-3. 产出格式: markdown
-4. 重点关注:
-   - 适合工业/制造场景的 UI 风格推荐（从 84 种风格中选取）
-   - 配色方案（主色、辅色、强调色、背景色、前景色等完整色板）
-   - 字体推荐（标题字体 + 正文字体 + mood）
-   - UX 交互模式（从 98 条 UX 准则中筛选适用的）
-   - 反模式警告（应避免的设计模式）
-```
+**产出要求**：
+- 保存到 `PLAN/YYYYMMDD_NN_xxx-design.md`
+- 13 章全部填充实质内容，无空白占位
+- 每个场景：主流程 + 2+ 异常分支 + 2+ 边界 case
+- 每个功能：输入输出 JSON 数据样本
+- 涉及前端时：ASCII 线框图 + 字段交互规则
 
-**运行时引用，不嵌入逻辑**。ui-ux-pro-max 更新后自动生效（新风格、新配色、新 UX 准则）。
+**防幻觉协议（编写过程中必须遵守）**：
+- Backend: Read 实际 Java 文件确认类签名、import 路径、包结构
+- Database: 查询实际 DB schema 确认字段名、约束、枚举
+- Frontend: Read 实际 Vue 文件确认组件名、API 调用、权限指令
+- 禁止凭记忆写代码引用 — 所有引用必须先确认
 
-**产出注入**：将 ui-ux-pro-max 返回的设计系统推荐写入设计文档的 `§11a UI/UX 设计系统` 章节（见 design-template.md），包含：
-- 推荐风格名称 + 选择理由
-- 完整色板（CSS 变量格式）
-- 字体方案（含 Google Fonts 链接）
-- 交互模式建议
-- 反模式清单
-
-**注意**：如果本次需求不涉及前端 UI 变更（如纯后端 API、纯 DDL 变更），跳过本步骤，在设计文档中标注 `§11a: N/A（本次变更不涉及前端）`。
-
-### Step 3: Invoke Brainstorming Skill
-
-**调用上游 skill**，传入用户的需求描述和 dev-flow 的定制要求：
-
-```
-Skill("brainstorming")，附加以下约束：
-1. 产出文档必须遵循 prompts/design-template.md 的 13 章结构
-2. 产出文档保存到 PLAN/YYYYMMDD_NN_xxx-design.md
-3. 必须执行防幻觉协议（先 Read 实际代码再引用）
-4. 每个场景必须包含：主流程 ASCII 图 + 异常分支 + 边界 case
-5. 每个功能必须附带输入输出 JSON 数据样本
-6. 前端页面必须附带 ASCII 线框图 + 字段交互规则
-```
-
-**防幻觉协议（brainstorming 执行过程中，Claude 必须遵守）**：
-
-- **Backend**: `Read` 实际 Java 文件确认类签名、import 路径、包结构
-- **Database**: 查询实际 DB schema 确认字段名、约束、枚举
-- **Frontend**: Read 实际 Vue 文件确认组件名、API 调用、权限指令
-- **禁止凭记忆写代码引用** — 所有引用必须先确认
+**UI/UX 设计系统**：涉及前端 UI 时，在 `§11a` 章节沿用项目现有 `{{config.ui_system.framework}}` + `{{config.ui_system.style}}` 约定，指定状态色（参考 `{{config.ui_system.state_colors}}`）和特性级别色。纯后端/DDL 变更标注 `§11a: N/A`。
 
 ### Step 4: Dev-Flow Gate Verification
 
-brainstorming 完成后，读取产出的设计文档，执行 dev-flow 专属的完整性校验：
+读取产出的设计文档，执行 dev-flow 专属的完整性校验：
 
 1. **13 章完整性检查**：所有章节无空白占位符
 2. **场景完整性**：每个场景有主流程 + 至少 2 个异常分支 + 至少 2 个边界 case

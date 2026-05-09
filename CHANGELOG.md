@@ -1,38 +1,48 @@
-# Changelog
+# CHANGELOG
 
-All notable changes to this project will be documented in this file.
+## [1.2.0] - 2026-05-10
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+### 通用插件化重构（Breaking Change）
 
-## [1.0.1] - 2026-04-24
+#### 新增
+- `.dev-flow.config.example.md`：230 行配置 schema 示例（项目通过此适配）
+- `verifiers/` 目录：4 个主动验证流程（build / quality-gate / schema-preflight / e2e）
+- `patterns/` 目录：6 个按 stack 启用的代码模式（mybatis / vue2-element / jdk8-compat / ruoyi-error / fullstack-module / coding-standards）
+- `helpers/` 目录：3 个工具（module-nav / db-query / e2e-playwright-patterns）
+- `references/` 目录：详细规则（auto-mode / learning-pipeline）
+- `phases/_common.md`：消除 12 个 phase 文件的 boilerplate 重复
+- `scripts/install.sh` + `install.ps1` + `doctor.sh`：一键安装 + 体检
 
-### Fixed
-- **修复 `/dev-flow:design` 报 "Unknown command" 的问题**：Skills 不支持冒号子命令注册，需要通过 `.claude/commands/dev-flow/` 下的 command 文件注册为 slash command
-- 新增 13 个 command 入口文件（`commands/` 目录），注册所有 `/dev-flow:*` 子命令
-- 安装脚本（install.sh / install.ps1）增加 commands 目录安装逻辑
+#### 变更
+- **解耦 71 处 JS-CIM 硬编码** → 配置占位符 `{{config.*}}`（11 个文件）
+- SKILL.md 384 → 138 行（瘦身 64%）
+- description 改为触发式（"Use when..." 关键词列表）
+- 13 个项目级 L1 skill **不再外部依赖**，全部内嵌到 dev-flow 内部
+- 学习机制：去除"自动修改 prompts/* 文件"行为，改为只输出建议提示
 
-### Changed
-- **SKILL.md 增强「阶段速查」**：每个阶段展示做什么/输入/产出/能否独立使用 6 列信息
-- **SKILL.md 新增「典型使用场景」**：直接告诉用户只想 review / 只想 E2E 等场景该用哪个命令
-- **SKILL.md 新增「无参调用行为」**：`/dev-flow` 不带参数时展示进度概览或可用操作提示
-- **执行流程增加「无参检测」**：无参数时执行帮助展示后结束，不报错
+#### 移除
+- Phase 10 §7.3 自动模板优化（自修改 skill 文件，安全风险）
+- learnings.md 全量加载（改为按 phase 标签 Grep 匹配）
 
-### 技术背景
+#### 修复
+- 无（无功能性 bug 修复）
 
-Claude Code 中，冒号子命令（如 `/git:commit-work`）是通过 `.claude/commands/{namespace}/{name}.md` 文件注册的，不是通过 `.claude/skills/` 目录。dev-flow 之前只注册了 skill（`.claude/skills/dev-flow/SKILL.md`），没有注册 commands，导致所有 `/dev-flow:*` 命令都无法识别。
+#### 兼容性
+- ✅ 向后兼容：现有 `/dev-flow:*` 命令路由保持
+- ✅ 向后兼容：flow-state 模板格式不变
+- ⚠️ 项目侧需新增 `.dev-flow/config.md`（不存在则 dev-flow 启动时引导用户复制）
 
-修复方案：在 `commands/` 目录下为每个阶段创建薄壳 command 文件，指向 skill 的 phase 文件执行。安装脚本同步更新，将 commands 文件安装到 `.claude/commands/dev-flow/`。
+---
 
-## [1.0.0] - 2026-04-24
+## [1.1.0] - 2026-04-XX
 
-### Added
-- 10 阶段开发全流程编排 (design → review → test-doc → plan → worktree → implement → code-review → e2e → merge-verify → commit)
-- 设计文档模板（整合软件需求文档 8 大要点 + 线框图 + 变更影响分析 + 测试验收）
-- 测试文档模板（正常/异常/边界/链路全覆盖 + DB 验证 SQL）
-- 实施计划模板（P0/P1/P2 优先级 + 2-5 分钟粒度任务）
-- 4 专家并行 Review（架构师 + 后端 + 前端 + 数据库）
-- 自动 + 手动双模式 Review 触发
-- flow-state 状态追踪文件
-- 安装脚本（install.sh + install.ps1）
-- npm 包支持 (npx claude-dev-flow install)
+### Phase 自包含化
+
+- 各 phase 自包含可执行指令，不再调用外部 skill
+- 仅 e2e-test 保留为独立上游依赖
+
+---
+
+## [1.0.0] - 2026-XX-XX
+
+初版发布。

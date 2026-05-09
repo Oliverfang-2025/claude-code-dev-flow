@@ -2,14 +2,24 @@
 
 > Trigger: `/dev-flow:code-review` (manual) or automatic after implementation completes.
 
+## Required Reading
+
+执行本 phase 前必须先 Read 项目级真源：
+
+1. `{{config.project_rules.review_strategy}}` — 4 视角并行 + Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环 + 项目专属检查点
+2. 内置 `verifiers/quality-gate.md` — 按 `{{config.stack}}` 启用对应检查（NPE / JDK 兼容 / ORM 规范 / 前端框架陷阱等）
+
+## Preset Routing
+
+| Preset    | Experts dispatched                              |
+|-----------|------------------------------------------------|
+| quick     | 1 view（按改动类型选最相关：backend / frontend / database） |
+| standard  | 2-3 views（按改动类型组合）                     |
+| full      | 4 views（architect + backend + frontend + database） |
+
 ## Objective
 
-Expert panel review of implemented code. Dispatch specialist agents to review the git diff, aggregate findings, and auto-fix or escalate.
-
-## Upstream Dependency
-
-- **requesting-code-review** skill — 提供 code review 发起方法论
-- 更新策略：运行时调用，上游更新自动生效，无需同步
+Expert panel review of implemented code. Dispatch 4 general-purpose agents in parallel with different review prompts, aggregate findings, and auto-fix or escalate.
 
 ## Pre-conditions
 
@@ -51,12 +61,37 @@ Read review context templates from `prompts/`:
 - `prompts/review-frontend.md`
 - `prompts/review-database.md`
 
+### Step 2.5: Graph-powered Risk Pre-screening（专家审查前置）
+
+**在 dispatch 专家之前**，用图谱工具快速定位高风险区域，作为专家审查的优先上下文：
+
+```
+get_minimal_context(task="code review for recent changes")
+detect_changes()
+get_impact_radius(files=["{changed files from Step 1}"])
+query_graph(pattern="tests_for", node="{high-risk functions from detect_changes}")
+```
+
+**产出**（记录到 flow-state，传入 Step 3 的专家 Agent）：
+- 高风险函数列表（risk_score > threshold）
+- 爆炸半径：本次改动波及的文件列表
+- 测试覆盖缺口：高风险函数中无测试覆盖的部分
+
+**将以上结果附加到每个专家 Agent 的 prompt 头部**：
+```
+## Graph Pre-screening Context
+High-risk functions: {list}
+Impact radius: {affected files}
+Test coverage gaps: {list}
+→ 请优先审查上述高风险区域
+```
+
 ### Step 3: Invoke requesting-code-review Skill + Parallel Expert Agents
 
 **调用上游 skill 框架**，结合 dev-flow 的并行专家调度：
 
 ```
-Skill("requesting-code-review")，附加以下约束：
+按以下约束执行：
 1. 根据 scope 确定参与专家
 2. 并行 dispatch 多个 Agent（每个专家一个）
 3. 每个 Agent 接收：
@@ -69,10 +104,10 @@ Skill("requesting-code-review")，附加以下约束：
 **并行 dispatch 参考**：
 
 ```
-Agent(mes-architect, prompt=review-architect context + design doc + git diff)
-Agent(mes-backend, prompt=review-backend context + design doc + git diff)
-Agent(mes-frontend, prompt=review-frontend context + design doc + git diff)
-Agent(mes-database, prompt=review-database context + design doc + git diff)
+Agent(subagent_type="general-purpose", prompt=review-architect.md content + design doc + git diff)
+Agent(subagent_type="general-purpose", prompt=review-backend.md content + design doc + git diff)
+Agent(subagent_type="general-purpose", prompt=review-frontend.md content + design doc + git diff)
+Agent(subagent_type="general-purpose", prompt=review-database.md content + design doc + git diff)
 ```
 
 ### Step 4: Aggregate Results

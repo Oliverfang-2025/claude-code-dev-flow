@@ -6,71 +6,101 @@
 
 Execute all code changes from the implementation plan in the correct order, with compile verification after each module.
 
-## Upstream Dependency
-
-- **executing-plans** skill — 提供计划执行方法论（加载计划、逐任务执行、验证检查点）
-- 更新策略：运行时调用，上游更新自动生效，无需同步
-
 ## Pre-conditions
 
 - Phase 4 (plan) completed
 - Phase 5 (worktree) completed
 
+## Required Reading
+
+1. `.claude/rules/agent-strategy.md` §实施前核实协议
+2. `.claude/rules/agent-strategy.md` §Subagent 实施后兜底协议
+3. `.claude/rules/schema-preflight.md` Step 3 ALIGN + Step 4 ALIGN-ALL
+
 ## Step-by-Step Instructions
 
-### Step 0: Load Learning Context
+### Step 0: Environment Self-Check
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
-- Known pitfalls for this phase
-- Historical failure patterns
-- Template optimizations already applied
+| 检查项 | 修复 |
+|--------|------|
+| worktree 存在 `ls {worktree}` | ❌ BLOCKED |
+| 项目环境变量 `{{config.build.env_check}}` | `source .env` 或项目自定义 |
+| 旧构建进程 `{{config.platform.process_list}}` | `{{config.platform.process_kill}}` |
+| 端口占用 `netstat -ano \| findstr {{config.build.backend_port}}` | kill 占用进程 |
+| 后端可编译 `{{config.build.backend_full}}` | 修复 |
+| 缓存服务可达（Redis 等，可选） | 启动对应服务 |
+| DB 可达 `{{config.build.db_health_check}}` | 启动 DB |
 
-If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
+### Step 0b: Load Learning Context
 
-### Step 1: Invoke executing-plans Skill
+Read `state/learnings.md`，提取本 phase 相关经验。
 
-**调用上游 skill**，传入计划路径和 dev-flow 定制要求：
+### Step 1: Execute Tasks from Plan
 
-```
-Skill("executing-plans")，附加以下约束：
-1. 计划文件: PLAN/YYYYMMDD_NN_xxx-plan.md
-2. 同时加载设计文档作为上下文: PLAN/YYYYMMDD_NN_xxx-design.md
-3. 编译验证使用: mvn clean install -DskipTests（CLAUDE.md 强制）
-4. 编译前必须先 kill 旧 Java 进程（CLAUDE.md 强制）
-5. 编译失败时: Stop-and-replan，不硬推
-6. DDL 脚本优先执行，在本地 DB 验证
-7. 后端顺序: Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
-8. 前端顺序: API 文件 → 列表页 → 弹窗组件 → 路由配置
-```
+按 plan-doc 任务清单逐项执行：
+- DDL 脚本优先执行，本地 DB 验证
+- 后端顺序: Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
+- 前端顺序: API 文件 → 列表页 → 弹窗组件 → 路由配置
+- 外部 API 凭证: @Value 读取 .env，缺失用 @ConditionalOnProperty 降级
+- 编译验证: `{{config.build.backend_full}}`
+- 编译前 kill 旧 Java 进程
+- 编译失败: Stop-and-replan
 
-### Step 2: Dev-Flow Post-Implementation Gate
+### Step 2: Three-Layer Verification Gate
 
-executing-plans 完成后，执行 dev-flow 专属验证：
+逐层验证，任一不过就修。全部通过才能 commit。
 
-1. **全量编译通过**：`mvn clean install -DskipTests` 零错误
-2. **DDL 脚本已执行**：本地 DB 表已创建
-3. **无占位代码**：无 TODO / FIXME / stub 实现
-4. **所有任务已完成**：plan 中无未勾选的任务
+**Layer 1 — 任务完整性：**
+- [ ] 当前 Phase 所有 Task Done？
+- [ ] 变更文件与 Task 描述一一匹配？
+- [ ] 需求条目全部覆盖？
+- [ ] diff 无 Phase 外的额外改动？
 
-### Step 3: Update Flow State
+**Layer 2 — 设计一致性：**
+- [ ] 字段/API 命名与 design-doc 一致？
+- [ ] 权限三点一致（菜单 = `{{config.permissions.backend_annotation}}` = `{{config.permissions.frontend_directive}}`）？
+- [ ] 状态机/业务规则与设计状态图一致？
+- [ ] UI 与线框图一致？
 
-- Phase 6 status: `completed`
-- Record total tasks executed, any issues resolved
+**Layer 3 — 代码正确性：**
+- [ ] 后端：`{{config.build.backend_full}}` BUILD SUCCESS
+- [ ] DDL：`{{config.build.ddl_run}}` 零错误 + information_schema 确认列
+- [ ] 前端：`npm run lint --fix` + **Playwright 真实浏览器操作** + console 无新增 error
+- [ ] 联动：启动后端+前端，模拟用户操作走一遍核心交互（打开菜单→填表→点击→看结果）
 
-### Step 4: Auto-Trigger Phase 07
+**核心原则：三层全部通过才能 commit。lint 通过 ≠ 验证通过。**
 
-After implementation completes successfully, **automatically proceed to Phase 07 (code-review)**.
+### Step 3: Quality Gate Check & Commit
 
-### Step 5: Capture Learning
+按 flow-state 质量门控逐门检查：
 
-Record to flow-state's learning section:
-- Compile errors and their root causes
-- Import path corrections
-- MyBatis mapping issues
-- Code pattern discoveries (new patterns or anti-patterns)
-- Business logic bugs found during implementation
+**硬门（🔴 必过）**：
+- [ ] G1 任务覆盖：全部 Task Done + 无越界 + 需求全实现
+- [ ] G2 编译+Lint：mvn 0 + lint 0
+- [ ] G3 设计一致：字段/API/权限三点对齐
+- [ ] G4 浏览器验证：core path 通 + console 0
 
-Format: `| {date} | {learning} | {trigger} | {prevention} |`
+4 硬门全 ✅ → 🟢 commit
+任一 ❌ → 🔴 BLOCKED，修复后重过
+
+验证通过后 commit：
+- msg: `feat({模块}): Phase N — 描述`
+- 仅本地 commit，不 push
+
+### Step 4: Update Flow State
+
+- 更新 Phase 状态 + 完成时间
+- 输出断点摘要（当前进度、下个 Phase、已知未解决问题）
+
+### Step 5: Capacity Check
+
+- 当前 Phase 完成 → 检查下个 Phase
+- 有 → 更新状态指引 → **主动结束会话**
+- 无 → 标记 COMPLETED
+
+### Step 6: Capture Learning
+
+Record to flow-state: `| {date} | {learning} | {trigger} | {prevention} |`
 
 ## Error Handling
 
@@ -79,3 +109,16 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 | Compile failure | Stop-and-replan. Fix root cause. Do NOT push through. |
 | Anti-hallucination miss | Re-verify path. Fix or create as needed. |
 | Import error | Check actual package structure. Fix import. |
+
+### Graph-assisted Debugging（编译或运行时失败时）
+
+当遇到难以定位的编译错误或运行时异常时，使用图谱工具追踪调用链：
+
+```
+get_minimal_context(task="debug {error description}")
+semantic_search_nodes(query="{class or method name from stack trace}")
+query_graph(pattern="callers_of", node="{failing method}")
+query_graph(pattern="callees_of", node="{failing method}")
+```
+
+此步骤替代手动 Grep 追踪，快速还原完整调用链，缩短 Stop-and-replan 的分析时间。
