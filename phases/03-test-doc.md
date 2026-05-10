@@ -12,6 +12,12 @@ Generate a comprehensive test document with idempotent test data SQL and per-sce
 - Phase 2 (review) completed — design document approved
 - Design document available at path recorded in flow-state
 
+## Required Reading
+
+执行本 phase 前必须先 Read 项目级真源：
+
+1. `.claude/rules/e2e-real-data-validation.md` — 真实角色矩阵（dcc_test/author_test/reader_test，禁 admin 兼任）+ 探测优先 + No-bypass；测试用例必须按角色组织
+
 ## Step-by-Step Instructions
 
 ### Step 0: Load Learning Context

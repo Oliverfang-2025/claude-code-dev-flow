@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# dev-flow doctor — validate .dev-flow/config.md
+# Usage: bash .claude/skills/dev-flow/scripts/doctor.sh
+# Cross-platform (Linux / macOS / Git Bash on Windows)
+
+CONFIG=".dev-flow/config.md"
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+PASS=0
+FAIL=0
+WARN=0
+
+ok()    { echo -e "${GREEN}OK${NC}  $1"; PASS=$((PASS+1)); }
+fail()  { echo -e "${RED}FAIL${NC} $1"; FAIL=$((FAIL+1)); }
+warn()  { echo -e "${YELLOW}WARN${NC} $1"; WARN=$((WARN+1)); }
+
+echo "=== dev-flow doctor ==="
+echo
+
+# 1. config.md exists
+if [ ! -f "$CONFIG" ]; then
+  fail "$CONFIG not found. Run install.sh first."
+  echo; echo "Summary: $PASS passed, $FAIL failed, $WARN warnings"
+  exit 1
+fi
+ok "$CONFIG exists"
+
+# 2. Has frontmatter
+if ! head -1 "$CONFIG" | grep -q '^---$'; then
+  fail "$CONFIG missing YAML frontmatter (must start with ---)"
+fi
+
+# 3. Extract frontmatter (between first two --- lines)
+FRONTMATTER=$(awk '/^---$/{count++; next} count==1' "$CONFIG")
+
+# Helper: check if a key under a section has a non-empty value
+# Uses awk for portability (no rev/cut needed)
+check_key() {
+  local section=$1
+  local key=$2
+  local label="${section}.${key}"
+
+  # Find lines in section, then check if key has value
+  local found=$(echo "$FRONTMATTER" | awk -v sec="$section" -v key="$key" '
+    BEGIN { in_section=0 }
+    # Top-level section start (no leading space + section: at start)
+    /^[a-z_]+:/ {
+      if ($0 ~ "^"sec":") { in_section=1; next }
+      else { in_section=0; next }
+    }
+    in_section && /^[[:space:]]+/ {
+      # Match indented key with value
+      if ($0 ~ "^[[:space:]]+"key":[[:space:]]+\\S") { print "yes"; exit }
+    }
+  ')
+
+  if [ "$found" = "yes" ]; then
+    ok "$label configured"
+    return 0
+  else
+    return 1
+  fi
+}
+
+required() {
+  if ! check_key "$1" "$2"; then
+    fail "${1}.${2} missing or empty"
+  fi
+}
+
+optional() {
+  if ! check_key "$1" "$2"; then
+    warn "${1}.${2} empty (some features may degrade)"
+  fi
+}
+
+# 4. Required fields
+required "project" "name"
+required "project" "default_branch"
+required "stack"   "language"
+required "build"   "backend_full"
+required "paths"   "plan_dir"
+
+# 5. Optional but recommended
+optional "stack"   "frontend"
+optional "stack"   "database"
+optional "build"   "frontend_install"
+optional "paths"   "worktree_root"
+
+# 6. Top-level sections (test_accounts / patterns_enabled are list keys, not nested)
+if echo "$FRONTMATTER" | grep -qE "^test_accounts:"; then
+  ok "test_accounts configured"
+else
+  warn "test_accounts empty (E2E multi-role validation degraded)"
+fi
+
+if echo "$FRONTMATTER" | grep -qE "^patterns_enabled:"; then
+  ok "patterns_enabled configured"
+else
+  warn "patterns_enabled empty (no stack-specific patterns activated)"
+fi
+
+# 7. Check for unresolved {{config.*}} placeholders in dev-flow files
+if [ -d ".claude/skills/dev-flow" ]; then
+  UNRESOLVED=$(grep -r '{{config\.' .claude/skills/dev-flow --include='*.md' \
+    --exclude-dir=node_modules \
+    --exclude='.dev-flow.config.example.md' \
+    --exclude='REFACTOR_NOTES.md' \
+    --exclude='_common.md' \
+    -l 2>/dev/null | wc -l)
+  if [ "$UNRESOLVED" -gt 0 ]; then
+    ok "Placeholders detected in $UNRESOLVED files (will be replaced at runtime)"
+  fi
+fi
+
+# 8. project_rules existence + referenced files
+if echo "$FRONTMATTER" | grep -qE "^project_rules:"; then
+  ok "project_rules section present"
+  RULE_PATHS=$(echo "$FRONTMATTER" | grep -oE '\.claude/rules/[a-z_-]+\.md' | sort -u)
+  if [ -n "$RULE_PATHS" ]; then
+    while IFS= read -r path; do
+      [ -f "$path" ] && ok "  found: $path" || warn "  missing: $path (rule not in this project)"
+    done <<< "$RULE_PATHS"
+  fi
+else
+  warn "project_rules section absent (M/L phase Required Reading skipped)"
+fi
+
+# 9. SKILL.md exists
+if [ -f ".claude/skills/dev-flow/SKILL.md" ]; then
+  ok "SKILL.md present"
+else
+  fail "SKILL.md missing — dev-flow not properly installed"
+fi
+
+# 10. Summary
+echo
+echo "=== Summary ==="
+echo -e "${GREEN}Passed:${NC}   $PASS"
+[ $WARN -gt 0 ] && echo -e "${YELLOW}Warnings:${NC} $WARN"
+[ $FAIL -gt 0 ] && echo -e "${RED}Failed:${NC}   $FAIL"
+
+if [ $FAIL -gt 0 ]; then
+  echo; echo -e "${RED}Doctor failed. Fix errors above.${NC}"
+  exit 1
+fi
+if [ $WARN -gt 0 ]; then
+  echo; echo -e "${YELLOW}Doctor passed with warnings.${NC}"
+  exit 0
+fi
+echo; echo -e "${GREEN}All checks passed!${NC}"
+exit 0

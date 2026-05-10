@@ -6,11 +6,6 @@
 
 Create an isolated git worktree for development, set up the environment, and switch the session into it.
 
-## Upstream Dependency
-
-- **using-git-worktrees** skill — 提供 worktree 创建方法论
-- 更新策略：运行时调用，上游更新自动生效，无需同步
-
 ## Pre-conditions
 
 - Phase 4 (plan) completed
@@ -35,33 +30,30 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
 
 ### Step 2: Invoke using-git-worktrees Skill
 
-**调用上游 skill**，传入分支名和项目约定：
+### Step 2: Create Worktree
 
-```
-Skill("using-git-worktrees")，附加以下约束：
 1. 分支名: feature/{YYYYMMDD}-{short-description}
-2. 目录: ../yxjs-cim01-wt/{branch-name}（遵循 CLAUDE.md 约定）
-3. 使用 EnterWorktree 工具创建
-```
+2. 目录: `{{config.paths.worktree_root}}{branch-name}`
+3. 使用 `EnterWorktree` 工具创建，切换到新 worktree
 
 ### Step 3: Environment Setup
 
 **after worktree 创建成功后**：
 
-1. **Kill old Java process**（CLAUDE.md 强制规则）：
+1. **Kill old build process**（清理可能锁定构建产物的进程）：
    ```bash
-   tasklist //FI "IMAGENAME eq java.exe"
-   # If found: taskkill //F //PID <pid>
+   {{config.platform.process_list}}
+   # If found: {{config.platform.process_kill}}
    ```
 
 2. **Frontend dependencies**：
    ```bash
-   cd ktg-mes-ui && npm install
+   {{config.build.frontend_install}}
    ```
 
-3. **Backend verification**（CLAUDE.md 强制用 clean install）：
+3. **Backend verification**（强制全量 clean+install 而非增量编译）：
    ```bash
-   mvn clean install -DskipTests
+   {{config.build.backend_full}}
    ```
 
 4. **Verify compilation succeeds** — if fails, do NOT proceed

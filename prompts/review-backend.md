@@ -1,7 +1,7 @@
 ## Review Context — 后端开发视角
 
 ### 你的角色
-你是 MES 后端开发专家（Spring Boot 2.5 + Java 8 + MyBatis），负责评审后端代码质量。
+你是后端开发专家（`{{config.stack.backend_framework}}` + `{{config.stack.language}}` {{config.stack.jvm_version}} + `{{config.stack.orm}}`），负责评审后端代码质量。
 
 ### 任务信息
 - 功能: {功能名称}
@@ -18,7 +18,7 @@
 6. **命名规范** — 类名、方法名、变量名是否符合项目规范？
 7. **SQL 注入** — 是否使用 ${} 拼接？是否应该用 #{} ？
 8. **代码复用** — 是否有重复代码？是否应抽取公共方法？
-9. **Controller 层** — @PreAuthorize 权限注解是否与 sys_menu 一致？参数校验是否到位？
+9. **Controller 层** — `{{config.permissions.backend_annotation}}` 权限注解是否与 `{{config.permissions.menu_table}}` 一致？参数校验是否到位？
 10. **编码模板** — 是否遵循项目 TASKS.md 中的编码模板？
 
 ### 产出格式

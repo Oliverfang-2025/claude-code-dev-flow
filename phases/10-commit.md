@@ -26,12 +26,29 @@ git diff --name-status HEAD
 
 Categorize files by type:
 - `.gitignore` changes
-- DDL scripts (`sql/upgrade/`)
+- DDL scripts (`{{config.paths.ddl_dir}}`)
 - Backend Java files (domain, mapper, service, controller)
 - Frontend Vue/JS files (views, API, routes)
 - Existing file modifications (integration changes)
 - E2E test files
 - Documentation files
+
+### Step 1.5: 提交前强制门禁（CLAUDE.md §提交前强制门禁）
+
+按 CLAUDE.md §提交前强制门禁顺序确认四步，**第 4 步是本 phase 的硬性卡点**：
+
+1. **Lint** — 已在前序 phase 通过（implement / code-review）
+2. **审查** — 已在前序 phase 通过（07-code-review / 09-merge-verify）
+3. **功能验证** — 已在前序 phase 通过（08-e2e / 08b-verify）
+4. **AskUserQuestion 等用户确认** ← 本步必做，缺失即视为违规
+
+**执行**：调用 `AskUserQuestion`，展示给用户：
+
+- 待 commit 的文件清单（来自 `git diff --name-status HEAD`）
+- 计划拆分的 N 个原子 commit 的 message 草稿
+- 选项：`提交` / `修改 message` / `中止`
+
+**硬性卡点**：未收到用户明确"提交"答复 → **不得**执行任何 `git commit` 命令；用户沉默 = 必须再次询问，禁止自主推进。
 
 ### Step 2: Atomic Commit Splitting
 
@@ -60,13 +77,13 @@ DDL scripts + Domain + Mapper + Service + Controller:
 
 ```bash
 git add \
-  ktg-mes/sql/upgrade/{YYYYMMDD}/*.sql \
-  ktg-mes/ktg-mes/src/main/java/com/ktg/mes/{module}/domain/*.java \
-  ktg-mes/ktg-mes/src/main/resources/mapper/{module}/*.xml \
-  ktg-mes/ktg-mes/src/main/java/com/ktg/mes/{module}/mapper/*.java \
-  ktg-mes/ktg-mes/src/main/java/com/ktg/mes/{module}/service/*.java \
-  ktg-mes/ktg-mes/src/main/java/com/ktg/mes/{module}/service/impl/*.java \
-  ktg-mes/ktg-mes/src/main/java/com/ktg/mes/{module}/controller/*.java
+  {{config.paths.ddl_dir}}*.sql \
+  {{config.paths.java_src}}domain/*.{{config.stack.language_ext}} \
+  {{config.paths.java_mapper_xml}}*.xml \
+  {{config.paths.java_src}}mapper/*.{{config.stack.language_ext}} \
+  {{config.paths.java_src}}service/*.{{config.stack.language_ext}} \
+  {{config.paths.java_src}}service/impl/*.{{config.stack.language_ext}} \
+  {{config.paths.java_src}}controller/*.{{config.stack.language_ext}}
 
 git commit -m "$(cat <<'EOF'
 feat({module}): {feature-description} — 核心功能实现
@@ -90,9 +107,9 @@ Vue components + API files + routes:
 
 ```bash
 git add \
-  ktg-mes-ui/src/api/{module}/*.js \
-  ktg-mes-ui/src/views/{module}/**/*.vue \
-  ktg-mes-ui/src/router/*.js
+  {{config.paths.vue_api}}*.{{config.stack.frontend_api_ext}} \
+  {{config.paths.vue_src}}**/*.{{config.stack.frontend_ext}} \
+  {{config.paths.vue_router}}*.{{config.stack.frontend_api_ext}}
 
 git commit -m "$(cat <<'EOF'
 feat({module}): {feature-description} — 前端页面
@@ -133,7 +150,7 @@ EOF
 E2E test scripts:
 
 ```bash
-git add ktg-mes-ui/tests/e2e/*.spec.js
+git add {{config.paths.e2e_dir}}*.{{config.stack.test_ext}}
 
 git commit -m "$(cat <<'EOF'
 test(e2e): {feature-description} 全量E2E测试
@@ -160,13 +177,7 @@ Every commit must include:
 - **Co-Authored-By**: `Claude <noreply@anthropic.com>`
 - **HEREDOC format** for commit message (prevent shell expansion issues)
 
-### Step 4: Do NOT Auto-Push
-
-After all commits are created, **wait for user confirmation** before pushing.
-
-Present the commit summary and push command, but do not execute it.
-
-### Step 5: Update Flow State
+### Step 4: Update Flow State
 
 Update the flow-state file:
 - Phase 10 status: `completed`
@@ -185,7 +196,7 @@ Update the flow-state file:
 - branch: feature/{branch-name} or dev01
 ```
 
-### Step 6: Output Summary
+### Step 5: Output Summary
 
 Present the final dev-flow completion summary:
 
@@ -207,6 +218,14 @@ Present the final dev-flow completion summary:
 
 ============================================================
 ```
+
+### Step 6: 等用户确认 push（不自动执行）
+
+`git push` 是对外可见的 shared-state 动作，禁止在未经用户明确许可的情况下执行。
+
+- 输出 push 命令草稿
+- 调用 `AskUserQuestion`：`是否执行 push?` (`push` / `稍后`)
+- 仅当用户回复 `push` 才真正执行 `git push`
 
 ## File Handling Rules
 
@@ -251,33 +270,23 @@ Per CLAUDE.md, the following files must NOT be committed:
 | {date} | {learning} | {trigger} | {prevention} |
 ```
 
-#### 7.3 模板自优化检查
+#### 7.3 模板优化建议（输出文本，不修改文件）
 
-检查 learnings.md 中的"Review 常见问题模式"和"E2E 常见失败模式"：
+> ⚠️ v1.2 起去除"自修改 skill 文件"行为。改为只输出建议，由用户决定是否提 PR。
+
+检查 learnings.md 中的常见问题模式（≥3 次）：
 
 ```
 如果某一类问题累计出现 ≥ 3 次:
-  1. 将该问题固化为 design-template.md 的预检项
-  2. 将该问题写入对应 review-*.md prompt 的 Review 重点
-  3. 如果是 E2E 失败模式，写入 test-doc-template.md 的必测项
-  4. 记录到 learnings.md 的"模板优化记录"表
-  5. 输出提示: "模板已自动优化: {template} 新增预检项: {item}"
+  1. 输出建议文本到 learnings.md 的"模板优化建议（待用户提 PR）"区
+  2. 不再自动修改 prompts/* 任何文件
+  3. 由用户审视后通过 PR 流程更新模板
+  4. 输出提示给用户: "建议：模板可优化项 {N}，详见 state/learnings.md §模板优化建议"
 ```
 
-#### 7.4 同步业务/编码知识到 .project-knowledge/
+详细规则见 `references/learning-pipeline.md`。
 
-从学习记录中筛选业务/编码相关的知识点，同步到项目知识库：
-
-```
-如果发现新的业务逻辑 bug 或编码模式:
-  1. 读取 .project-knowledge/ 下的对应文件
-  2. 执行同样的增量去重规则
-  3. 写入 .project-knowledge/project-pitfalls.md 或 coding-patterns.md
-  4. 记录到 learnings.md 的"知识同步记录"表
-  5. 输出提示: "已同步知识到 {file}: {summary}"
-```
-
-#### 7.5 更新流程度量
+#### 7.4 更新流程度量
 
 将本次流程的执行数据追加到 `state/metrics.md`：
 
@@ -288,15 +297,15 @@ Per CLAUDE.md, the following files must NOT be committed:
 
 更新"阶段统计"汇总（累计平均值）。
 
-#### 7.6 输出学习摘要
+#### 7.5 输出学习摘要
 
 ```
 本次 Dev-Flow 学习汇总:
 - 新增 Phase 经验: {N} 条
 - Review 问题模式: {N} 条 (累计 {M} 次)
 - E2E 失败模式: {N} 条 (累计 {M} 次)
-- 模板优化: {N} 项
-- 知识同步: {N} 条 → .project-knowledge/
+- 模板优化建议: {N} 项（待用户提 PR，详见 state/learnings.md §模板优化建议）
+- 跨流程知识沉淀: {N} 条 → state/learnings.md
 ```
 
 ## Gate Conditions

@@ -1,28 +1,29 @@
 {
-  "name": "claude-dev-flow",
-  "version": "1.0.0",
-  "description": "MES 开发全流程编排 skill for Claude Code — 设计→评审→测试→实现→E2E→提交",
-  "bin": {
-    "claude-dev-flow": "./install.sh"
-  },
+  "name": "claude-code-dev-flow",
+  "version": "1.2.0",
+  "description": "通用开发全流程编排器 — Claude Code skill。从设计→评审→测试→实现→E2E→提交，13 phase 编排。通过 .dev-flow/config.md 适配任意技术栈。",
   "scripts": {
-    "install-skill": "bash install.sh",
-    "install-skill-win": "powershell -ExecutionPolicy Bypass -File install.ps1",
+    "install-skill": "bash scripts/install.sh",
+    "install-skill-win": "powershell -ExecutionPolicy Bypass -File scripts/install.ps1",
+    "doctor": "bash scripts/doctor.sh",
     "version": "grep 'version:' SKILL.md | head -1"
   },
   "keywords": [
     "claude-code",
     "skill",
-    "mes",
     "dev-flow",
     "workflow",
+    "orchestration",
+    "code-review",
     "e2e",
-    "code-review"
+    "build-verify",
+    "schema-preflight"
   ],
-  "author": "MES Team",
+  "author": "oneHealer",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://gitee.com/oneHealer/claude-code-dev-flow.git"
-  }
+  },
+  "homepage": "https://gitee.com/oneHealer/claude-code-dev-flow#readme"
 }

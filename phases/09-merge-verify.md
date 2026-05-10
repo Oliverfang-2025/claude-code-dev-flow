@@ -4,7 +4,16 @@
 
 ## Objective
 
-Merge the worktree branch back to the main workspace and perform 2 rounds of code review + E2E testing to ensure integration quality.
+Merge the worktree branch back to the main workspace and perform **1 round** of code review + E2E testing to ensure integration quality.
+
+> 与 Phase 07 (WT 内 review) + Phase 08 (WT 内 E2E) 形成总 3 轮上限（review-strategy.md §自动修复循环规则）。Phase 09 不再做第二轮 review/E2E，避免冗余；如有 Critical 残留按 review-strategy 在本阶段内最多再修复 3 次。
+
+## Required Reading
+
+执行本 phase 前必须先 Read 项目级真源：
+
+1. `.claude/rules/review-strategy.md` — 自动修复循环规则（最多 3 轮）；严重等级（Critical/Important/Minor/Praise）
+2. `.claude/rules/e2e-real-data-validation.md` — 主工作区跑 E2E 时仍需角色矩阵 + JAR 时间戳核对
 
 ## Upstream Dependencies
 
@@ -16,15 +25,20 @@ Merge the worktree branch back to the main workspace and perform 2 rounds of cod
 ## Pre-conditions
 
 - Phase 8 (e2e) completed
+- Worktree code review (Phase 07) passed
+- Worktree E2E (Phase 08) passed
 
 ## Process Overview
 
 ```
-Step 9:  Merge worktree → main workspace
-Step 10: Post-merge code review (Round 1)
-Step 11: Post-merge E2E (Round 1)
-Step 12: Round 2 code review
-Step 13: Round 2 E2E (final confirmation)
+Step 1: Merge worktree → main workspace
+Step 2: Compile verify in main workspace
+Step 3: List changed files
+Step 4: Post-merge code review (1 round, max 3 fix iterations per review-strategy)
+Step 5: Post-merge E2E (1 round, P0+P1 must pass)
+Step 6: Update flow state
+Step 7: Prompt user
+Step 8: Capture learning
 ```
 
 ## Step-by-Step Instructions
@@ -38,50 +52,51 @@ Read `state/learnings.md` from the dev-flow skill directory. Extract learnings r
 
 If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
 
-### Step 9: Merge
+### Step 1: Merge
 
-#### 9.1 Invoke finishing-a-development-branch Skill
+#### 1.1 本地合并
 
-**调用上游 skill** 执行合并：
-
-```
-Skill("finishing-a-development-branch")，附加以下约束：
-1. 选择"本地合并"选项
-2. 合并前先确认 merge base
+1. 确认 merge base: `git merge-base feature/branch main`
+2. 合并 worktree 分支到目标分支: `git merge feature/branch`
 3. 合并冲突时暂停等待手动解决
-```
 
-#### 9.2 Compile Verify
+#### 1.2 Compile Verify
 
 ```bash
-# Kill old Java process first (CLAUDE.md mandatory)
-tasklist //FI "IMAGENAME eq java.exe" && taskkill //F //PID <pid>
+# Kill old build process first
+{{config.platform.process_list}} && {{config.platform.process_kill}}
 
-mvn clean install -DskipTests
+{{config.build.backend_full}}
 ```
 
-#### 9.3 List Changed Files
+### Step 2: List Changed Files
 
 Present merged changes to user for confirmation.
 
-### Step 10: Post-Merge Code Review (Round 1)
+### Step 3: Post-Merge Code Review
 
-**调用 Phase 07 的 review 流程**（4 专家并行 review 合并后代码）：
+**4 专家并行 review 合并后代码**：
 
 ```
 dispatch 4 expert agents:
-- Agent(mes-architect) + prompts/review-architect.md
-- Agent(mes-backend) + prompts/review-backend.md
-- Agent(mes-frontend) + prompts/review-frontend.md
-- Agent(mes-database) + prompts/review-database.md
+- Agent(subagent_type="general-purpose", prompt from prompts/review-architect.md)
+- Agent(subagent_type="general-purpose", prompt from prompts/review-backend.md)
+- Agent(subagent_type="general-purpose", prompt from prompts/review-frontend.md)
+- Agent(subagent_type="general-purpose", prompt from prompts/review-database.md)
 
 Git diff: {merge_base}...HEAD
 Context: merged code in main workspace
 ```
 
-Fix Critical/Important issues. Record in flow-state.
+按 `.claude/rules/review-strategy.md` 自动修复循环：
+- Critical → 自动修复 → 重审（**最多 3 轮**）
+- Important → 修复或用户确认跳过
+- Minor → 记录不阻塞
+- Praise → 记录到 learnings
 
-### Step 11: Post-Merge E2E (Round 1)
+3 轮后仍有 Critical → 暂停，AskUserQuestion。
+
+### Step 4: Post-Merge E2E
 
 **调用 e2e-test skill** 重新执行全量测试：
 
@@ -89,54 +104,31 @@ Fix Critical/Important issues. Record in flow-state.
 Skill("e2e-test")，附加以下约束：
 1. 在主工作区执行
 2. 使用同一份测试文档和测试数据
-3. 全量执行（P0 + P1 + P2）
-```
-
-Record results. If P0 fails → diagnose → fix → go back to Step 10.
-
-### Step 12: Round 2 Code Review
-
-**调用 requesting-code-review skill**，只 review Round 1 修复的代码：
-
-```
-dispatch relevant experts (only those whose areas had changes)
-Git diff: fixes only
-```
-
-Fix remaining issues. Recompile.
-
-### Step 13: Round 2 E2E (Final Confirmation)
-
-**调用 e2e-test skill** 最终全量复跑：
-
-```
-Skill("e2e-test")
-全量执行
+3. 全量执行（P0 + P1）
 ```
 
 **Requirement**: All P0 and P1 must pass.
 
-If fails → diagnose → fix → go back to Step 12 (max 2 additional loops).
+If P0 fails → diagnose → fix → 回到 Step 3 重审修复部分（计入 3 轮上限）。
 
-### Step 14: Update Flow State
+### Step 5: Update Flow State
 
 - Phase 9 status: `completed`
-- Record all review rounds and E2E results
+- Record review round result + E2E result
 - Record final verdict
 
-### Step 15: Prompt User
+### Step 6: Prompt User
 
 ```
 合并验证完成，建议下一步: /dev-flow:commit
 ```
 
-### Step 16: Capture Learning
+### Step 7: Capture Learning
 
 Record to flow-state's learning section:
 - Merge conflict patterns
 - Regressions found in post-merge E2E
 - Review issues specific to merged code
-- Round-to-round improvement patterns
 
 Format: `| {date} | {category} | {issue} | {round} | {prevention} |`
 
@@ -144,16 +136,14 @@ Format: `| {date} | {category} | {issue} | {round} | {prevention} |`
 
 ```
 Merge conflict → pause for manual resolution
-Review finds Critical → fix → go back to Step 10
-E2E failure → diagnose fix → go back to Step 11
-Round 2 still has failures → escalate to user
+Review finds Critical → fix → go back to Step 3 (max 3 rounds)
+E2E failure → diagnose fix → go back to Step 3 then re-run Step 4
+3 轮后仍 Critical → escalate to user (AskUserQuestion)
 ```
 
 ## Gate Conditions
 
 - Merge completed without unresolved conflicts
 - Compilation passes in main workspace
-- Round 1 review: all Critical/Important resolved
-- Round 1 E2E: all P0 pass
-- Round 2 review: no new Critical/Important
-- Round 2 E2E: all P0 and P1 pass
+- Code review: all Critical resolved within 3 rounds; Important resolved or user-confirmed skipped
+- Post-merge E2E: all P0 and P1 pass
