@@ -10,10 +10,10 @@
 ## ✨ 核心价值
 
 - 🎯 **三档预设路由** — quick (S, 1-3 文件) / standard (M, 4-15 文件) / full (L, 16+ 文件)
-- 🔧 **配置注入式** — 项目根放一个 `.dev-flow/config.md` 即可适配
-- 📦 **自给自足** — 内置 13 个能力（build / quality-gate / schema-preflight / e2e / mybatis / vue2-element / jdk8-compat 等），不依赖外部项目级 skill
+- 🔧 **配置注入式** — 项目根放一个 `.dev-flow/config.md` 即可适配任意技术栈
+- 📦 **方法论内嵌** — 精炼整合 superpowers 全部方法论（TDD / 并行专家调度 / 验证铁律 / 系统化调试 / 需求探索 / 计划编写），无需安装额外插件
 - 🛡️ **质量门控** — 5 硬门 + 1 软门，编译/Lint/设计一致性/浏览器/E2E
-- 🤖 **自驱模式** — `/loop /dev-flow:standard` 无人值守跑全流程
+- 🤖 **Full Iron Law** — `/dev-flow:full` 设计确认后无人值守执行，不得跳过任何阶段
 - 📊 **学习沉淀** — 每次执行积累经验到 `.dev-flow/learnings.md`
 
 ## 🚀 快速开始
@@ -139,6 +139,15 @@ Doctor passed with warnings.
 
 新手首次使用建议从 `/dev-flow:standard` 或 `/dev-flow:full` 开始。`quick` 仍会创建 design、plan、worktree 和 flow-state，不是直接跳到写代码。
 
+#### Full 模式执行规则
+
+`/dev-flow:full` 遵循 **Iron Law 强制性规则**：
+
+1. **Phase 01 (design) 是唯一交互阶段** — 所有需求问题在 design 阶段逐一与您确认
+2. **design 文档确认后进入无人值守** — Phase 02~10 自动按序执行，不暂停等待确认
+3. **不得跳过任何阶段** — 跳过 = 违反规则，等同于未验证就声称完成
+
+仅在以下情况暂停：阶段执行失败（BLOCKED）、需要外部信息（密码/API Key）、需要手动解决 git 冲突。
 ## 📐 架构
 
 ```
@@ -268,20 +277,24 @@ dev-flow 自给自足，内置 13 个能力（无需安装其他项目级 skill�
 - **db-query** — DB 查询命令模板（按 db.type 分支）
 - **e2e-playwright-patterns** — 10 个 Playwright 模式（toast 竞态/Date 序列化/真实点击/会话复用）
 
-## 🤖 可选增强（plugin skill 集成）
+## 🧠 内嵌方法论（superpowers 精炼整合）
 
-如下 plugin skill 可用时，dev-flow 自动委托对应能力（不可用时降级本地实现）：
+dev-flow v2.0 已精炼整合 [superpowers](https://github.com/anthropics/superpowers) 全部核心方法论至子 skill 中，无需安装 superpowers 插件：
 
-| Skill | 委托给 | Phase |
-|-------|--------|-------|
-| `superpowers:verification-before-completion` | Gate 验证 | 各 phase 完成前 |
-| `superpowers:writing-plans` | plan 起草 | 04 |
-| `superpowers:requesting-code-review` | review 调度 | 02 / 07 / 09 |
-| `superpowers:using-git-worktrees` | worktree 创建 | 05 |
-| `superpowers:systematic-debugging` | 错误兜底 | 各 phase |
-| `codex:rescue` | 阻塞 ≥3 轮兜底 | 各 phase |
+| 方法论 | 来源 | 内嵌位置 | 覆盖 Phase |
+|--------|------|----------|------------|
+| 需求探索 + brainstorming | superpowers:brainstorming | dev-flow:design | 01 |
+| 并行专家调度 | superpowers:dispatching-parallel-agents | dev-flow:review / dev-flow:code-review | 02 / 07 |
+| 计划编写规范 | superpowers:writing-plans | dev-flow:plan | 04 |
+| TDD 铁律 + Red-Green-Refactor | superpowers:test-driven-development | dev-flow:implement | 06 |
+| Subagent 执行模式 | superpowers:subagent-driven-development | dev-flow:implement | 06 |
+| 代码审查反馈处理 | superpowers:receiving-code-review | dev-flow:code-review | 07 |
+| 验证铁律 + Gate Function | superpowers:verification-before-completion | phases/_common.md | 全局 |
+| 系统化调试 4 阶段 | superpowers:systematic-debugging | phases/_common.md | 全局 |
+| Git worktree 管理 | superpowers:using-git-worktrees | dev-flow:worktree | 05 |
+| 分支完成流程 | superpowers:finishing-a-development-branch | dev-flow:merge-verify | 09 |
 
-未安装这些 plugin 不影响 dev-flow 基本功能。
+整合原则：精炼不删减（保留核心流程/决策树/anti-pattern），去重下沉（共享逻辑集中在 `_common.md`），中英混合适配。
 
 ## 📈 质量门控
 
@@ -374,6 +387,12 @@ dev-flow 欢迎 PR！
 
 ## 📜 版本历史
 
+- **v2.0.1**（2026-05-15）方法论深度整合 + Full Iron Law
+  - 13 个子 skill SKILL.md 从骨架升级为完整可执行指令文档（~800 → ~2400 行）
+  - 精炼整合 superpowers 10 个 skill 全部方法论（TDD/并行调度/验证铁律/系统化调试等）
+  - `_common.md` 增强：完整 Gate Function + 4 阶段调试流程 + Rationalization Prevention
+  - `/dev-flow:full` Iron Law：design 交互确认 → 无人值守自动执行，不得跳过任何阶段
+  - 修复：E2E 路由顺序、冲突处理文档、路径引用修正
 - **v2.0.0**（2026-05-14）多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌
   - 6 平台适配：Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode
   - 插件市场注册（`.claude-plugin/marketplace.json`），支持 `/plugin install` 安装
