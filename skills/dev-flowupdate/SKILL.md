@@ -45,4 +45,6 @@ codex plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.g
 
 ### 完成动作
 
+Read `phases/_common.md §update-flow-state`
+
 输出更新结果 + 当前版本号。

@@ -47,4 +47,7 @@ Read `phases/12-submit-learnings.md`，按指令执行：
 
 ### 完成动作
 
+Read `phases/_common.md §update-flow-state`
+Read `phases/_common.md §capture-learning`
+
 输出推送结果 + PR 创建指引。

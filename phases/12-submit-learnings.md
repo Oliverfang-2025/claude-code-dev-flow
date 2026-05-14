@@ -124,7 +124,7 @@ git push -u origin learning/{YYYYMMDD}-{flow-id}
 | Condition | Action |
 |-----------|--------|
 | 当前不在主仓库 | 提示用户 `cd` 回主仓库后重试 |
-| `.claude/` 被 .gitignore 完全屏蔽 | 检查例外规则：`!/.claude/skills/dev-flow/`、`!/.claude/rules/`、`!/.claude/commands/dev-flow/` |
+| `.claude/` 被 .gitignore 完全屏蔽 | 检查例外规则：`!/.claude/skills/dev-flow/`、`!/.claude/rules/` |
 | Push 失败（权限） | 提示检查 SSH key / token |
 | 分支已存在 | 追加 `-v2`, `-v3` 后缀 |
 | 用户拒绝 push | 保留本地分支，提示稍后手动 `git push` |

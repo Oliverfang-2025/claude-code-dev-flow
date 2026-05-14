@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /tmp/dev-flow-test)",
+      "Bash(rm -rf /tmp/dev-flow-test/*)",
+      "Bash(cp -r phases/ /tmp/dev-flow-test/phases/)",
+      "Bash(cp -r verifiers/ /tmp/dev-flow-test/verifiers/)",
+      "Bash(cp -r patterns/ /tmp/dev-flow-test/patterns/)",
+      "Bash([ -e \"/tmp/dev-flow-test/$f\" ])",
+      "Bash([ -f \"/tmp/dev-flow-test/$f\" ])"
+    ]
+  },
+  "enabledPlugins": {}
+}
