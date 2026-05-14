@@ -76,8 +76,12 @@ When a user message matches, invoke the most specific skill first:
 | **standard** (M) | 4-15 files, 1-2 modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit |
 | **full** (L) | 16+ files, 3+ modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit |
 
-**How to choose:** When in doubt, use standard. First-time users should use standard or full. If quick scope exceeds 3 files, escalate to standard.
+**full 预设 Iron Law：**
+- Phase 01 (design) 是唯一交互阶段：所有需求问题在此逐一确认
+- design 文档确认后进入无人值守模式：Phase 02~10 自动按序执行，不暂停等待用户
+- 不得跳过任何阶段：跳过 = 违反 Iron Law
 
+**How to choose:** When in doubt, use standard. First-time users should use standard or full. If quick scope exceeds 3 files, escalate to standard.
 ## Red Flags
 
 | Thought | Reality |

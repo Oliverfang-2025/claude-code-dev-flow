@@ -145,3 +145,29 @@ Read `phases/_common.md §capture-learning`
 - quick preset → `/dev-flow:plan`
 - standard/full preset → `/dev-flow:review`
 - 无 preset → `/dev-flow:review`
+
+### full 预设模式切换通知（Iron Law）
+
+当 `flow-state` 中 `preset: full` 时，设计文档经用户确认后，**必须输出以下通知**：
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ Phase 01: design 完成 — 设计文档已确认
+
+📋 交互模式结束，进入无人值守执行模式。
+
+接下来的阶段将自动按序执行：
+  Phase 02 review → 03 test-doc → 04 plan → 05 worktree
+  → 06 implement → 07 code-review → 08 e2e → 08b verify
+  → 09 merge-verify → 10 commit
+
+仅在以下情况暂停：
+  • 阶段执行失败（BLOCKED）
+  • 需要外部信息（密码、API Key）
+  • 需要手动解决 git 冲突
+
+现在自动进入 Phase 02: review ...
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+此后不得在 Phase 02~10 中主动询问用户意见或等待用户确认，除非遇到上述例外情况。
