@@ -1,23 +1,27 @@
 {
   "name": "claude-code-dev-flow",
-  "version": "1.2.0",
-  "description": "通用开发全流程编排器 — Claude Code skill。从设计→评审→测试→实现→E2E→提交，13 phase 编排。通过 .dev-flow/config.md 适配任意技术栈。",
+  "version": "2.0.0",
+  "description": "Multi-platform orchestrated dev workflow plugin — Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode. 13-phase with built-in superpowers methodology.",
   "scripts": {
     "install-skill": "bash scripts/install.sh",
     "install-skill-win": "powershell -ExecutionPolicy Bypass -File scripts/install.ps1",
     "doctor": "bash scripts/doctor.sh",
-    "version": "grep 'version:' SKILL.md | head -1"
+    "version": "bash scripts/bump-version.sh"
   },
   "keywords": [
     "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "copilot-cli",
     "skill",
     "dev-flow",
     "workflow",
     "orchestration",
     "code-review",
     "e2e",
-    "build-verify",
-    "schema-preflight"
+    "brainstorming",
+    "tdd"
   ],
   "author": "oneHealer",
   "license": "MIT",

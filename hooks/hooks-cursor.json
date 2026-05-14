@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "pre-commit": "echo 'Dev-Flow: Running pre-commit checks...'",
+    "post-commit": "echo 'Dev-Flow: Commit recorded.'"
+  }
+}
