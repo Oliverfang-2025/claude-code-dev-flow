@@ -37,7 +37,7 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
 
 **Step 1.0: Graph-powered context（优先使用图谱，减少 Grep 开销）**
 
-使用 `code-review-graph` MCP 工具预先获取上下文：
+使用 `code-review-graph` MCP 工具预先获取上下文。如果图谱工具（get_minimal_context / query_graph）不可用，跳过本步，用 Grep 替代追踪调用链。
 
 ```
 get_minimal_context(task="plan implementation for {feature name from design doc}")

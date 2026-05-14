@@ -15,12 +15,12 @@ Merge the worktree branch back to the main workspace and perform **1 round** of 
 1. `.claude/rules/review-strategy.md` — 自动修复循环规则（最多 3 轮）；严重等级（Critical/Important/Minor/Praise）
 2. `.claude/rules/e2e-real-data-validation.md` — 主工作区跑 E2E 时仍需角色矩阵 + JAR 时间戳核对
 
-## Upstream Dependencies
+## Upstream Dependencies（自包含，v2.0）
 
-- **finishing-a-development-branch** skill — 提供分支合并方法论
-- **requesting-code-review** skill — 提供 code review 发起方法论
-- **e2e-test** skill — 提供 E2E 测试执行方法论
-- 更新策略：运行时调用，上游更新自动生效，无需同步
+分支合并方法论、code review 发起方法论、E2E 测试执行方法论均已内嵌于子 skill：
+- `dev-flow:merge-verify` — 包含合并方法论
+- `dev-flow:code-review` — 包含审查方法论
+- `dev-flow:e2e` — 包含 E2E 测试全流程
 
 ## Pre-conditions
 
@@ -94,14 +94,15 @@ Context: merged code in main workspace
 - Minor → 记录不阻塞
 - Praise → 记录到 learnings
 
-3 轮后仍有 Critical → 暂停，AskUserQuestion。
+3 轮后仍有 Critical → 暂停，向用户提问（按平台：Claude Code: AskUserQuestion；其他: 直接输出等待回复）。
 
 ### Step 4: Post-Merge E2E
 
-**调用 e2e-test skill** 重新执行全量测试：
+**调用 E2E 测试能力**重新执行全量测试（自包含，v2.0）：
+- Claude Code: `Skill("dev-flow:e2e")` 或 Read `skills/dev-flow:e2e/SKILL.md`
+- 其他平台: Read `skills/dev-flow:e2e/SKILL.md` 并按其 8 阶段执行
 
-```
-Skill("e2e-test")，附加以下约束：
+附加以下约束：
 1. 在主工作区执行
 2. 使用同一份测试文档和测试数据
 3. 全量执行（P0 + P1）
@@ -138,7 +139,7 @@ Format: `| {date} | {category} | {issue} | {round} | {prevention} |`
 Merge conflict → pause for manual resolution
 Review finds Critical → fix → go back to Step 3 (max 3 rounds)
 E2E failure → diagnose fix → go back to Step 3 then re-run Step 4
-3 轮后仍 Critical → escalate to user (AskUserQuestion)
+3 轮后仍 Critical → escalate to user（Claude Code: AskUserQuestion；Codex: 直接提问）
 ```
 
 ## Gate Conditions

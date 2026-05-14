@@ -88,14 +88,14 @@ E2E 失败模式更新:
 模板优化: {yes/no, list if yes}
 
 Flow-ID: {flow-id}
-Co-Authored-By: Claude <noreply@anthropic.com>
+Co-Authored-By: {{config.commit.co_author}}
 EOF
 )"
 ```
 
 ### Step 6: Push（需用户确认）
 
-按 CLAUDE.md §提交前强制门禁，push 前必须 `AskUserQuestion`：
+按 CLAUDE.md §提交前强制门禁，push 前必须用户确认（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）：
 
 ```bash
 # 草稿

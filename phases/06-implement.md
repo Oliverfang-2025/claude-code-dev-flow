@@ -19,7 +19,9 @@ Execute all code changes from the implementation plan in the correct order, with
 
 ## Step-by-Step Instructions
 
-### Step 0: Environment Self-Check
+### Step 0: Environment Self-Check（含平台适配说明）
+
+> 图谱工具（get_minimal_context / query_graph 等）不可用时，跳过图谱步骤，用 Grep 替代。
 
 | 检查项 | 修复 |
 |--------|------|
@@ -112,7 +114,7 @@ Record to flow-state: `| {date} | {learning} | {trigger} | {prevention} |`
 
 ### Graph-assisted Debugging（编译或运行时失败时）
 
-当遇到难以定位的编译错误或运行时异常时，使用图谱工具追踪调用链：
+当遇到难以定位的编译错误或运行时异常时，使用图谱工具追踪调用链。如果图谱工具（get_minimal_context / query_graph）不可用，跳过本节，用 Grep 替代追踪调用链。
 
 ```
 get_minimal_context(task="debug {error description}")

@@ -52,21 +52,35 @@
 - status: failed
 - failed_at: {timestamp}
 - failure_reason: {根因}
-- next_action: {重试 / Stop-and-replan / AskUserQuestion}
+- next_action: {重试 / Stop-and-replan / 输出问题等待用户回复}
 ```
 
 ## §gate-verification
 
-每个 phase 完成前的 Gate 校验，**统一委托给 `superpowers:verification-before-completion` skill**：
+每个 phase 完成前的 Gate 校验。自包含（v2.0 起不依赖外部 superpowers skill）：
 
-调用方式：传入本 phase 的 Gate 清单（在 phase 文件 ## Gates 段定义），让该 skill 执行：
-1. 跑验证命令
-2. 检查输出
-3. 不通过 → 阻止标记 completed
+### 验证原则
 
-不再每个 phase 自定义 Gate 检查逻辑（避免重复 + 享受 superpowers:verification-before-completion 的演进收益）。
+1. **不看报告，看实际**：不信任"已完成"的声明，验证实际状态
+2. **端到端验证**：不只是单元级别，验证完整用户路径
+3. **边界条件**：测试边界和异常，不只是 happy path
+4. **不跳过**：发现问题时必须修复，不推迟
 
-如果 `superpowers:verification-before-completion` 不可用（用户没装该插件），降级为本地手工 Gate 检查（按 phase 文件 ## Gates 段清单）。
+### 执行方式
+
+传入本 phase 的 Gate 清单（在 phase 文件 ## Gates 段定义），逐项验证：
+
+- 按 Gate 清单逐项执行验证命令
+- 跑验证命令 → 检查输出 → 不通过则阻止标记 completed
+- 每个 Gate 条件必须有明确的通过/不通过判定
+
+### 通用验证清单
+
+- [ ] 产出物存在且非空
+- [ ] 核心功能路径可执行
+- [ ] 错误处理正确
+- [ ] 无遗留 TODO / placeholder
+- [ ] 与设计文档一致
 
 ## §required-reading-pattern
 
@@ -87,14 +101,41 @@
 
 每个 phase 的 `## Error Handling` 段统一格式：
 
+### 系统化调试（自包含，v2.0）
+
+遇到错误时遵循系统化调试流程：
+
+1. **观察**：收集完整的错误信息（堆栈、日志、状态）
+2. **假设**：基于证据列出可能的根因（不猜测）
+3. **验证**：设计最小实验验证每个假设
+4. **修复**：确认根因后修复，不盲目尝试
+5. **预防**：记录到 learnings 防止再次发生
+
+### 统一错误处理
+
 ```markdown
 ## Error Handling
 
 | 失败类型 | 行为 |
 |---------|------|
-| 编译/运行时错误 | 触发 `superpowers:systematic-debugging`（如可用） |
-| 阻塞 ≥3 轮 | 提示用户用 `/codex:rescue`（如可用） |
-| 不可恢复 | AskUserQuestion 暂停 |
+| 编译/运行时错误 | 系统化调试：观察→假设→验证→修复→记录 |
+| 阻塞 ≥3 轮 | 输出问题暂停等待用户回复 |
+| 不可恢复 | 向用户提问（见下方平台适配） |
 ```
 
 具体失败模式由 phase 文件追加。
+
+## §platform-adaptation
+
+各 phase 文件中的专有工具调用，按平台降级：
+
+| Phase 文件中写 | Claude Code | Codex | Gemini CLI | Copilot/Cursor |
+|---------------|-------------|-------|-----------|----------------|
+| `Skill("name")` | `Skill` 工具 | Read 文件执行 | `activate_skill` | Read 文件执行 |
+| `Agent(type, prompt)` | `Agent()` | `spawn_agent()` | 子 agent | 串行执行 |
+| `AskUserQuestion` | `AskUserQuestion` | 直接输出等待回复 | 直接输出等待回复 | 直接输出等待回复 |
+| `EnterWorktree` | `EnterWorktree` | `git worktree add` | `git worktree add` | `git worktree add` |
+| `ExitWorktree` | `ExitWorktree` | `cd` + `git worktree remove` | `cd` + remove | `cd` + remove |
+| `TodoWrite` | `TodoWrite` | `update_plan` | markdown checklist | markdown checklist |
+
+**降级原则**：功能不丢，速度可能变慢。

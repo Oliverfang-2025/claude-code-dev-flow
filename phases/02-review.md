@@ -115,7 +115,7 @@ Decision logic:
 
 **Critical escalation**:
 - Present all Critical issues to user with full context
-- Ask: "设计评审发现 {N} 个严重问题，请决定处理方式：1) 修改设计 2) 调整需求 3) 跳过（不推荐）"
+- Ask: "设计评审发现 {N} 个严重问题，请决定处理方式：1) 修改设计 2) 调整需求 3) 跳过（不推荐）"（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出问题等待回复）
 - Wait for user response before proceeding
 
 ### Step 6: Update Flow State

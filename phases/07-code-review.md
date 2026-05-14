@@ -63,7 +63,7 @@ Read review context templates from `prompts/`:
 
 ### Step 2.5: Graph-powered Risk Pre-screening（专家审查前置）
 
-**在 dispatch 专家之前**，用图谱工具快速定位高风险区域，作为专家审查的优先上下文：
+**在 dispatch 专家之前**，用图谱工具快速定位高风险区域，作为专家审查的优先上下文。如果图谱工具（get_minimal_context / detect_changes / get_impact_radius / query_graph）不可用，跳过本步，直接进入 Step 3。
 
 ```
 get_minimal_context(task="code review for recent changes")
@@ -86,9 +86,15 @@ Test coverage gaps: {list}
 → 请优先审查上述高风险区域
 ```
 
-### Step 3: Invoke requesting-code-review Skill + Parallel Expert Agents
+### Step 3: Parallel Expert Agents（自包含，v2.0）
 
-**调用上游 skill 框架**，结合 dev-flow 的并行专家调度：
+**调用方式**（按平台）：
+- Claude Code: `Agent(subagent_type="general-purpose", prompt=...)`
+- Codex: `spawn_agent(prompt=...)`
+- Gemini CLI: 子 agent（如可用），否则串行
+- Copilot/Cursor: 串行逐个执行
+
+每个专家 Read `prompts/review-{role}.md` 作为审查上下文模板。
 
 ```
 按以下约束执行：
@@ -122,7 +128,7 @@ Combine all expert reports by severity: Critical / Important / Minor
 | Important | Auto-fix → mark for re-review |
 | Minor | Record, don't block |
 
-**Critical escalation** (after 3 rounds): Present to user, wait for decision.
+**Critical escalation** (after 3 rounds): Present to user, wait for decision（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）。
 
 ### Step 6: Write Results to Flow-State
 

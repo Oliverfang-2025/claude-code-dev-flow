@@ -40,9 +40,9 @@ Categorize files by type:
 1. **Lint** — 已在前序 phase 通过（implement / code-review）
 2. **审查** — 已在前序 phase 通过（07-code-review / 09-merge-verify）
 3. **功能验证** — 已在前序 phase 通过（08-e2e / 08b-verify）
-4. **AskUserQuestion 等用户确认** ← 本步必做，缺失即视为违规
+4. **等待用户确认** ← 本步必做，缺失即视为违规（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）
 
-**执行**：调用 `AskUserQuestion`，展示给用户：
+**执行**：展示给用户以下信息，等待用户明确回复"提交"后才执行 git commit（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出问题等待回复）：
 
 - 待 commit 的文件清单（来自 `git diff --name-status HEAD`）
 - 计划拆分的 N 个原子 commit 的 message 草稿
@@ -224,7 +224,7 @@ Present the final dev-flow completion summary:
 `git push` 是对外可见的 shared-state 动作，禁止在未经用户明确许可的情况下执行。
 
 - 输出 push 命令草稿
-- 调用 `AskUserQuestion`：`是否执行 push?` (`push` / `稍后`)
+- 询问用户"是否执行 push?"（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）
 - 仅当用户回复 `push` 才真正执行 `git push`
 
 ## File Handling Rules

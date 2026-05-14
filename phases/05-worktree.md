@@ -12,7 +12,24 @@ Create an isolated git worktree for development, set up the environment, and swi
 
 ## Step-by-Step Instructions
 
-### Step 0: Load Learning Context
+### Step 0: 环境检测
+
+运行以下三条只读 git 命令检测当前环境：
+
+```bash
+GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+BRANCH=$(git branch --show-current)
+```
+
+| 条件 | 含义 | 行为 |
+|------|------|------|
+| `GIT_DIR == GIT_COMMON` && `BRANCH` 存在 | 正常仓库 | 继续 Step 1 创建 worktree |
+| `GIT_DIR != GIT_COMMON` && `BRANCH` 存在 | 已在 linked worktree | 跳过创建，直接 Step 3 环境初始化 |
+| `GIT_DIR != GIT_COMMON` && `BRANCH` 为空 | Codex App 沙箱 / detached HEAD | 跳过创建，handoff 模式，环境初始化后报告 |
+| `GIT_DIR == GIT_COMMON` && `BRANCH` 为空 | 异常 detached HEAD | 创建 worktree，发出警告 |
+
+### Step 0b: Load Learning Context
 
 Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
@@ -34,7 +51,10 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
 
 1. 分支名: feature/{YYYYMMDD}-{short-description}
 2. 目录: `{{config.paths.worktree_root}}{branch-name}`
-3. 使用 `EnterWorktree` 工具创建，切换到新 worktree
+3. 创建 worktree：
+   - Claude Code: 使用 `EnterWorktree` 工具
+   - Codex: 使用 `git worktree add -b {branch} {path} && cd {path}`
+4. 如果创建失败 → 降级为当前目录开发 + 警告
 
 ### Step 3: Environment Setup
 

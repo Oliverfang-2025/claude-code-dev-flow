@@ -81,7 +81,7 @@ Read `prompts/verify-checklist.md`，按其中的清单逐项核对。
 - 标记具体断裂点
 - **禁止**跳过（"后面再补前端"违反 No-bypass 原则）
 - 修复后重新跑本 phase
-- 修复成本 >> 当前任务范围 → 走 e2e-real-data-validation.md §No-bypass 的 AskUserQuestion 兜底
+- 修复成本 >> 当前任务范围 → 走 No-bypass 的兜底（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）
 
 ### Step 8: Update Flow State
 
@@ -99,7 +99,7 @@ Read `prompts/verify-checklist.md`，按其中的清单逐项核对。
 Record to flow-state's learning section:
 - 哪些断裂点被发现（按 A/B/C/D 分类）
 - 修复方式
-- 是否触发 No-bypass AskUserQuestion 兜底
+- 是否触发 No-bypass 兜底（AskUserQuestion 或直接提问）
 
 ## Gate Conditions
 
