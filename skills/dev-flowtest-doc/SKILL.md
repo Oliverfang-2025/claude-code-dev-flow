@@ -1,16 +1,17 @@
 ---
 name: dev-flow:test-doc
-description: "从设计文档生成测试用例 + 幂等测试数据SQL。Triggers: '/dev-flow:test-doc', '写测试文档', 'test doc'. Merge: dev-flow phase 03."
+description: "设计文档→测试用例+幂等数据SQL。Triggers: '/dev-flow:test-doc', '写测试文档', 'test doc'. Merge: dev-flow phase 03."
 version: "2.0.0"
 ---
 
-# Test-Doc: 测试文档生成
+# Test-Doc: 测试文档
 
-> dev-flow phase 03
+> 合并自 dev-flow phase 03
 
 ## 前置检查
 
 - 验证 flow-state 中 Phase 02 (review) = completed
+- quick 通道跳过本阶段
 - 前置不满足 → 提示先做 review / 用户确认跳过
 
 ## 项目配置
@@ -21,12 +22,16 @@ Read `.dev-flow/config.md`，缓存 config。
 
 Read `phases/03-test-doc.md`，按指令执行：
 
-1. **Load Context** — 加载设计文档和 flow-state
-2. **Generate Test Cases** — 从设计文档提取测试场景
-3. **Generate Idempotent Test Data SQL** — 可重复执行的测试数据脚本
-4. **Gate Verification** — 测试用例覆盖所有场景
-5. **Update Flow State** — Phase 03 → completed
-6. **Capture Learning** — 记录测试文档经验
+1. **Load Design Document** — Read design-doc
+2. **Load Test Template** — Read `prompts/test-doc-template.md`
+3. **Generate Test Cases** — 基于设计文档生成测试用例
+   - P0: 核心业务流程（100% 覆盖）
+   - P1: 重要辅助流程（100% 覆盖）
+   - P2: 边界条件、异常处理
+4. **Generate Idempotent Data SQL** — 测试数据可重复创建的 SQL 脚本
+5. **Gate Verification** — 测试用例覆盖所有需求 / SQL 可执行
+6. **Update Flow State** — Phase 03 → completed
+7. **Capture Learning** — 记录测试文档阶段经验
 
 ### 使用模板
 

@@ -4,48 +4,75 @@ description: "检查并安装dev-flow更新。Triggers: '/dev-flow:update', '更
 version: "2.0.0"
 ---
 
-# Update: 更新检查
+# Update: dev-flow 版本更新
 
-> dev-flow phase 11
-> 独立可用，无前置阶段要求。
+> 合并自 dev-flow phase 11
+
+## 前置检查
+
+无前置阶段要求。可随时独立触发。
 
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
 
+## 版本检查
+
+### 检查流程
+
+1. **读取当前版本** — Read `package.json` 的 `version` 字段
+2. **获取远程版本** — `git fetch --tags` 获取最新标签
+3. **对比版本** — 当前版本 vs 最新标签
+4. **展示变更** — 如果有更新，显示 CHANGELOG 中最近 3 个版本的变更摘要
+5. **询问用户** — 是否更新？
+
+### CHANGELOG 展示规则
+
+展示最近 3 个版本的变更摘要，格式：
+
+```
+v2.1.0 (2026-05-20)
+  + 新增 team-learnings 集成
+  * 优化 implement skill 的 subagent 调度
+
+v2.0.1 (2026-05-17)
+  * 修复 Windows PowerShell 安装路径问题
+
+v2.0.0 (2026-05-14)
+  + 多平台插件化重构
+  + 13 个子 skill 拆分
+```
+
+### 本地数据保留
+
+更新时 `git pull` 不会覆盖以下项目本地文件：
+- `.dev-flow/learnings.md` — 项目经验数据
+- `.dev-flow/metrics.md` — 执行度量数据
+- `.dev-flow/config.md` — 项目配置
+
+这些文件位于项目根 `.dev-flow/` 目录，不在插件仓库内。
+
 ## 执行步骤
 
 Read `phases/11-update.md`，按指令执行：
 
-1. **Check Current Version** — 读取当前 `package.json` version 字段
-2. **Check Remote Version** — 从 gitee 仓库 `origin/main:package.json` 获取最新版本
-3. **Compare** — 如有更新 → 提示用户安装
-4. **Install** — 按用户确认执行更新
-5. **Verify** — 确认版本已更新
+1. **Check Version** — 读取当前版本，拉取远程标签
+2. **Compare** — 判断是否有更新
+3. **Show Changelog** — 展示变更摘要
+4. **Update** — 用户确认后 `git pull`
+5. **Verify** — 运行 doctor 确认更新成功
 
-### 平台更新方式
+### 回滚
+
+如果更新后发现问题：
 
 ```bash
-# Git 安装 / 旧脚本安装
-cd <your-project>/.claude/skills/dev-flow
-git status --short
-git rev-parse HEAD
-git pull origin main
-
-# 插件安装
-claude plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
-codex plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
+cd .claude/skills/dev-flow  # 或 plugin 对应路径
+git checkout <previous-sha>
 ```
 
-### 数据保护
-
-更新时保留项目本地数据：
-- `.dev-flow/config.md`
-- `.dev-flow/learnings.md`
-- `.dev-flow/flow-state/`
+记录回滚 SHA（更新前先记录 `git rev-parse HEAD`）。
 
 ### 完成动作
-
-Read `phases/_common.md §update-flow-state`
 
 输出更新结果 + 当前版本号。

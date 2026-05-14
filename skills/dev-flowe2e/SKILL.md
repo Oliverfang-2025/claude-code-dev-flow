@@ -1,12 +1,12 @@
 ---
 name: dev-flow:e2e
-description: "测试文档→Playwright脚本→执行→报告。Triggers: '/dev-flow:e2e', '跑 E2E', '测试', 'e2e test'. Merge: e2e-test 通用化 + dev-flow phase 08 + verifiers/e2e.md."
+description: "测试文档→Playwright脚本→执行→报告。Triggers: '/dev-flow:e2e', '跑 E2E', '测试', 'e2e'. Merge: dev-flow phase 08 + E2E methodology."
 version: "2.0.0"
 ---
 
 # E2E: 端到端测试
 
-> 合并自 e2e-test SKILL.md（通用化） + dev-flow phase 08 + verifiers/e2e.md
+> 合并自 dev-flow phase 08 + E2E 测试方法论
 
 ## 前置检查
 
@@ -15,84 +15,78 @@ version: "2.0.0"
 
 ## 项目配置
 
-Read `.dev-flow/config.md`，缓存 config。E2E 相关配置：
+Read `.dev-flow/config.md`，缓存 config。
 
-```yaml
-e2e:
-  module_map:         # 模块名称到路径的映射
-  test_accounts_ref:  # 默认引用顶层 test_accounts
-  db_password: "{{env.PGPASSWORD}}"
-  api_prefix: /api
-```
+## Part I: E2E 测试方法论
 
-## 8 阶段流程
+### 测试优先级
 
-| Phase | 动作 | 产出 |
-|-------|------|------|
-| 0 | 环境检查 | 服务可达 + JAR 时间戳核对 + 测试账号探测 |
-| 1 | 分析前端代码 → 操作手册 | `<feature>-manual.md` |
-| 2 | 操作手册 → 测试计划 | `<feature>-test-plan.md` |
-| 3 | 测试计划 → Playwright 脚本 | `<feature>.spec.js` |
-| 4 | 执行测试 + 自动诊断 | 报告 + 截图 |
-| 5 | 失败修复后回归 | 通过率 |
-| 6 | 生成最终报告 | `.reports/<feature>-e2e-report.md` |
-| 7 | 数据清理 | DB 测试数据回收 |
+| 优先级 | 含义 | 要求 |
+|--------|------|------|
+| **P0** | 核心业务流程，失败 = 不可发布 | 必须 100% 通过 |
+| **P1** | 重要辅助流程 | 必须 100% 通过 |
+| **P2** | 边界条件、异常处理 | 建议通过 |
 
-## Phase 0: 环境检查
+### E2E 编写原则
 
-```bash
-{{config.build.health_check}}
-curl -s -o /dev/null -w "%{http_code}" http://localhost:{{config.build.frontend_port}}
-{{config.build.db_health_check}}
-```
+1. **测用户行为，不测实现** — 以用户操作视角写测试，不测内部 API 结构
+2. **每条用例独立** — 不依赖其他用例的执行结果，可单独运行
+3. **幂等数据** — 测试数据可重复创建，不与已有数据冲突
+4. **真实操作** — Playwright 真实浏览器操作，不用 mock API
+5. **等待策略** — 用 condition-based waiting（等待元素出现/网络空闲），不用固定 timeout
 
-JAR 时间戳核对（防 stale jar）和测试账号探测。
+### 10 个 Playwright 模式
 
-## Phase 1-3: 测试生成
 
-分析前端代码 → 操作手册 → 测试计划 → Playwright 脚本。
+
+1. **Toast 竞态处理** — Toast 消失前截图，用 `waitForSelector` 而非 `sleep`
+2. **Date 序列化** — 前后端日期格式不一致时的处理
+3. **真实点击** — `click()` vs programmatic `dispatchEvent`，优先真实点击
+4. **会话复用** — 多测试复用登录状态，避免每次重新登录
+5. **表单填写** — `fill()` vs `type()`，select 下拉，checkbox/radio
+6. **等待网络空闲** — `waitForLoadState('networkidle')` 使用时机
+7. **下拉选择** — `selectOption()` 的正确用法
+8. **文件上传** — `setInputFiles()` 处理
+9. **iframe 处理** — `frame()` 嵌套定位
+10. **多标签页** — `waitForEvent('popup')` 处理新窗口
+
+### 失败诊断
+
+E2E 失败时的排查步骤：
+
+1. **看截图 + console 日志** — `page.screenshot()` + `console.messages`
+2. **检查网络请求** — API 返回了什么？状态码？响应体？
+3. **检查等待条件** — 是否在元素加载前就操作了？
+4. **重跑确认** — 单独重跑失败用例，确认是稳定失败还是 flaky
+5. **修复 → 重跑该用例 → 全量回归** — 不只跑修复的用例，确保无副作用
+
+## Part II: Dev-Flow E2E 执行
+
+### 执行步骤
+
+Read `phases/08-e2e.md`，按指令执行：
+
+1. **Environment Setup** — 启动后端+前端，确认可达
+2. **Test Analysis** — 分析 test-doc 中的用例，确定 P0/P1/P2
+3. **Script Generation** — 基于 Playwright 模式生成测试脚本
+4. **Execution** — 运行测试，收集结果
+5. **Diagnosis** — 失败用例诊断 + 自动修复（最多 3 轮）
+6. **Regression** — 修复后全量重跑
+7. **Report** — 输出测试报告到 flow-state
 
 ### 使用模板
 
-- `skills/dev-flow:e2e/templates/spec.js.tmpl`
-- `skills/dev-flow:e2e/templates/api-chain.spec.js.tmpl`
-- `skills/dev-flow:e2e/templates/test-plan.md.tmpl`
-- `skills/dev-flow:e2e/templates/business-flow.md.tmpl`
-- `skills/dev-flow:e2e/templates/operations-manual.md.tmpl`
-
-## Phase 4: 执行 + 自动诊断
-
-失败分类：Selector 错误 / Toast 竞态 / 登录过期 / 数据冲突 / 真实 Bug
-
-最多自动重试 3 次，失败 → 标记 BLOCKED。
-
-## Phase 5-7: 回归 + 报告 + 清理
-
-修复后全量重跑 P0+P1，生成报告，清理测试数据。
-
-## 真实角色矩阵原则
-
-**禁止 admin 兼任所有角色**。强制使用顶层 `{{config.test_accounts}}` 中各专属角色。
-
-## Dev-Flow Post-E2E Gate
-
-1. P0 通过率 100%
-2. P1 通过率 100%
-3. 无阻塞性 business bug
-4. 失败用例已诊断分类
-5. DB 验证 SQL 已执行
-
-## 执行步骤
-
-Read `phases/08-e2e.md`，按指令执行完整流程。
+- `skills/dev-flow:e2e/templates/spec.js.tmpl` — 测试脚本模板
+- `skills/dev-flow:e2e/templates/test-plan.md.tmpl` — 测试计划模板
 
 ### 平台适配
 
-| 平台 | Playwright 执行 | 用户提问 |
-|------|----------------|----------|
-| Claude Code | `Bash: npx playwright test` | `AskUserQuestion` |
-| Codex | `Bash: npx playwright test` | 直接输出等待回复 |
-| 其他 | `Bash: npx playwright test` | 直接输出等待回复 |
+| 平台 | 浏览器操作 | Agent 调用 |
+|------|-----------|-----------|
+| Claude Code | Playwright MCP tools | `Agent()` |
+| Codex | Playwright CLI | `spawn_agent()` |
+| Gemini CLI | Playwright CLI | 子 agent |
+| Copilot/Cursor | Playwright CLI | 串行执行 |
 
 ### 完成动作
 

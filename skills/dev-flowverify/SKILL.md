@@ -1,63 +1,79 @@
 ---
 name: dev-flow:verify
-description: "业务闭环验证（审计/动线/对齐/数据）。Triggers: '/dev-flow:verify', '验证', '业务验证'. Merge: superpowers:verification-before-completion v5.1.0 + dev-flow phase 08b."
+description: "业务闭环验证（审计/动线/对齐/数据）。Triggers: '/dev-flow:verify', '验证', '业务验证', 'verify'. Merge: superpowers:verification-before-completion v5.1.0 (实例化) + dev-flow phase 08b."
 version: "2.0.0"
 ---
 
 # Verify: 业务闭环验证
 
-> 合并自 superpowers:verification-before-completion v5.1.0 + dev-flow phase 08b
+> 合并自 superpowers:verification-before-completion v5.1.0 (业务验证实例化版本) + dev-flow phase 08b
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 08 (e2e) = completed，P0 用例全部通过
-- 前置不满足 → 提示先做 e2e
+- 验证 flow-state 中 Phase 08 (e2e) = completed
+- 前置不满足 → 提示先做 e2e / 用户确认跳过
 
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
 
-## Part I: Verification Before Completion（来自 superpowers）
+## Part I: 业务验证原则（来自 superpowers:verification-before-completion）
 
-### 验证原则
+### Iron Law
 
-在标记任何工作完成之前，独立确认产出物符合预期：
+```
+没有运行验证命令就不能声称完成。
+违反此规则的字面意义即违反其精神。
+```
 
-1. **不看报告，看实际**：不信任"已完成"的声明，验证实际状态
-2. **端到端验证**：不只是单元级别，验证完整用户路径
-3. **边界条件**：测试边界和异常，不只是 happy path
-4. **不跳过**：发现问题时必须修复，不推迟
+### 业务验证的 Gate Function
 
-### 验证清单
+对每个验证项：
 
-- [ ] 产出物存在且非空
-- [ ] 核心功能路径可执行
-- [ ] 错误处理正确
-- [ ] 无遗留 TODO / placeholder
-- [ ] 与设计文档一致
+```
+1. IDENTIFY: 什么命令/操作能证明这个业务闭环？
+2. RUN: 执行完整验证（启动服务、操作 UI、检查数据）
+3. READ: 完整输出，检查退出码
+4. VERIFY: 输出是否确认了声称？
+   - 如果否：用证据陈述实际状态
+   - 如果是：用证据陈述声称
+5. CLAIM: 只有确认后才能声明通过
+```
 
-## Part II: Dev-Flow 业务闭环验证（dev-flow 增量）
+跳过任何步骤 = 不是在验证。
+
+### 业务验证特有的声称 vs 必要证据
+
+| 声称 | 必须有 | 不够 |
+|------|--------|------|
+| 审计路径通 | 实际操作审计演示 + Playwright 截图 | "代码逻辑上是对的" |
+| 用户动线不断裂 | Playwright 完整操作流程（从登录到目标功能） | "每个页面都看了" |
+| 前后端对齐 | API 调用返回正确数据 + 前端正确展示 | "字段名一致" |
+| 数据闭环 | SQL 查询确认无孤立数据 + CRUD 完整 | "CRUD 都写了" |
+
+### 借口 vs 现实
+
+| 借口 | 现实 |
+|------|------|
+| "逻辑上没问题" | 运行验证 |
+| "之前测过了" | 重新跑，代码可能变了 |
+| "这个很小不影响" | 每个闭环项独立判断 |
+| "测试通过了" | 测试通过 ≠ 业务闭环验证通过 |
+| "Lint 通过了" | Lint ≠ 业务正确性 |
+
+## Part II: Dev-Flow 业务验证执行
 
 ### 执行步骤
 
 Read `phases/08b-verify.md`，按指令执行：
 
-1. **加载验证清单** — Read `prompts/verify-checklist.md`
-2. **A. 审计演示路径验证** — 操作→响应→结果可见
-3. **B. 操作动线验证** — 全程不断裂
-4. **C. 前后端对齐验证** — Service 方法有前端入口
-5. **D. 数据闭环验证** — 跑设计文档中的验证 SQL
-6. **输出验证报告** — 写入 flow-state
-7. **Update Flow State** — Phase 08b → completed
-8. **Capture Learning** — 记录验证经验
-
-### 预设路由
-
-| Preset | 是否跑本 Phase |
-|--------|--------------|
-| quick | ❌ 跳过 |
-| standard | ✅ 必跑 |
-| full | ✅ 必跑 |
+1. **Audit Trail Verification** — 审计演示路径可走通
+2. **User Journey Verification** — 用户操作动线不断裂
+3. **Frontend-Backend Alignment** — 新增后端能力有前端入口
+4. **Data Integrity Verification** — 数据闭环 SQL 可执行且无孤立数据
+5. **Gate Verification** — 按业务验证 Gate Function 逐项验证
+6. **Update Flow State** — Phase 08b → completed
+7. **Capture Learning** — 记录验证经验
 
 ### 完成动作
 
