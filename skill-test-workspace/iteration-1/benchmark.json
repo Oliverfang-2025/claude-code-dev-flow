@@ -1,0 +1,62 @@
+{
+  "skill_name": "dev-flow-all-skills",
+  "iteration": 1,
+  "benchmark_date": "2026-05-15",
+  "configurations": [
+    {
+      "name": "with_skill",
+      "description": "Dev-flow v2.0 skills with superpowers methodology integrated",
+      "evals": {
+        "total": 30,
+        "passed": 30,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    }
+  ],
+  "per_skill_summary": [
+    {"skill": "dev-flow (router)", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:design", "evals": 4, "passed": 4, "pass_rate": 1.0},
+    {"skill": "dev-flow:review", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:test-doc", "evals": 1, "passed": 1, "pass_rate": 1.0},
+    {"skill": "dev-flow:plan", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:worktree", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:implement", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:code-review", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:e2e", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:verify", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:merge-verify", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:commit", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:update", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "dev-flow:submit-learnings", "evals": 2, "passed": 2, "pass_rate": 1.0},
+    {"skill": "using-dev-flow", "evals": 2, "passed": 2, "pass_rate": 1.0}
+  ],
+  "fixes_applied": [
+    "F1: E2E routing bug - next step corrected from merge-verify to verify",
+    "F2: Removed broken reference to non-existent helpers/e2e-playwright-patterns.md",
+    "F3: Replaced 4 residual superpowers paths with dev-flow paths in worktree/merge-verify",
+    "F4: Added explicit conflict handling block to merge-verify Option 1 (Eval 21 gap)"
+  ],
+  "analyst_notes": {
+    "non_discriminating_assertions": [],
+    "high_variance_evals": [],
+    "patterns": "All 30 evals passed consistently. The 4 fixes applied during testing addressed: 1 routing error, 1 missing file reference, 1 path convention issue, and 1 documentation gap. No skill showed systematic weakness.",
+    "line_count_changes": {
+      "_common.md": "142 → 353 (+211)",
+      "design": "60 → 147 (+87)",
+      "review": "50 → 135 (+85)",
+      "implement": "70 → 348 (+278)",
+      "code-review": "65 → 261 (+196)",
+      "plan": "55 → 159 (+104)",
+      "worktree": "60 → 210 (+150)",
+      "merge-verify": "55 → 280 (+225)",
+      "verify": "50 → 83 (+33)",
+      "e2e": "55 → 96 (+41)",
+      "commit": "50 → 75 (+25)",
+      "update": "40 → 78 (+38)",
+      "submit-learnings": "45 → 74 (+29)",
+      "test-doc": "50 → 45 (-5, format alignment)",
+      "total": "~797 → ~2344 (+1547)"
+    }
+  }
+}

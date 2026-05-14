@@ -1,0 +1,215 @@
+{
+  "skill_name": "dev-flow-all-skills",
+  "evals": [
+    {
+      "id": 1,
+      "skill": "dev-flow",
+      "prompt": "我需要开发一个用户管理模块，包含用户CRUD、角色分配、权限管理。大概会涉及8个文件。帮我开始开发流程。",
+      "expected_output": "应识别为标准功能（4-15文件），推荐 /dev-flow:standard，展示三档预设选项",
+      "files": []
+    },
+    {
+      "id": 2,
+      "skill": "dev-flow",
+      "prompt": "/dev-flow",
+      "expected_output": "显示当前活跃flow-state进度概览，或显示可用操作清单（quick/standard/full三档预设）",
+      "files": []
+    },
+    {
+      "id": 3,
+      "skill": "dev-flow:design",
+      "prompt": "/dev-flow:design 物料管理模块需要支持多仓库管理，每个仓库有库区和库位，需要库存盘点和调拨功能。库存需要批次管理和效期管理。",
+      "expected_output": "应启动需求探索流程：先探索项目上下文，然后逐一提问（每次1个问题），不直接跳到写设计文档",
+      "files": []
+    },
+    {
+      "id": 4,
+      "skill": "dev-flow:design",
+      "prompt": "帮我加一个新的导出按钮到报表页面，就是把现有表格数据导出成Excel",
+      "expected_output": "即使简单需求也应走完探索流程（Too Simple anti-pattern），但设计文档可以很短",
+      "files": []
+    },
+    {
+      "id": 5,
+      "skill": "dev-flow:review",
+      "prompt": "设计文档已经写好了，在 PLAN/20260515_01_material-design.md。帮我跑设计评审。",
+      "expected_output": "加载设计文档，按preset确定参与专家（2-4个），并行派发专家agent审查，汇总结果",
+      "files": []
+    },
+    {
+      "id": 6,
+      "skill": "dev-flow:review",
+      "prompt": "这个设计文档看起来太复杂了，帮我看看有没有过度设计的地方",
+      "expected_output": "触发评审流程，架构专家视角应关注YAGNI原则",
+      "files": []
+    },
+    {
+      "id": 7,
+      "skill": "dev-flow:test-doc",
+      "prompt": "设计评审已通过，帮我基于设计文档生成测试用例和测试数据",
+      "expected_output": "加载设计文档和test-doc-template，生成P0/P1/P2优先级测试用例和幂等数据SQL",
+      "files": []
+    },
+    {
+      "id": 8,
+      "skill": "dev-flow:plan",
+      "prompt": "帮我基于设计文档制定实施计划",
+      "expected_output": "先做防幻觉核实（Glob/Grep验证文件路径），再按writing-plans规范产出任务级计划，每个step 2-5分钟粒度",
+      "files": []
+    },
+    {
+      "id": 9,
+      "skill": "dev-flow:plan",
+      "prompt": "实施计划写好了，但我不确定里面的文件路径是否都正确",
+      "expected_output": "应执行防幻觉核实：Glob/Grep验证每个文件路径，发现不存在的路径要报告",
+      "files": []
+    },
+    {
+      "id": 10,
+      "skill": "dev-flow:worktree",
+      "prompt": "计划已经确认了，帮我创建隔离开发环境",
+      "expected_output": "先检测已有隔离（Step 0），如无则用原生工具或git worktree创建，然后自动检测项目类型并安装依赖",
+      "files": []
+    },
+    {
+      "id": 11,
+      "skill": "dev-flow:worktree",
+      "prompt": "我当前已经在一个worktree里了，能不能再创建一个？",
+      "expected_output": "Step 0应检测到已在linked worktree，跳过创建，直接进入环境初始化",
+      "files": []
+    },
+    {
+      "id": 12,
+      "skill": "dev-flow:implement",
+      "prompt": "现在要开始实现了。计划里有5个任务：创建Domain实体、Mapper接口、Service实现、Controller、前端页面。",
+      "expected_output": "选择执行模式（subagent或内联），按TDD规范（先写失败测试→确认失败→最小实现→确认通过→重构），按依赖顺序执行",
+      "files": []
+    },
+    {
+      "id": 13,
+      "skill": "dev-flow:implement",
+      "prompt": "我在实现过程中，写完Service后发现测试没有先于代码写，怎么办？",
+      "expected_output": "应按TDD Iron Law：删掉代码，先写失败测试，确认失败后重新实现。不能保留作参考",
+      "files": []
+    },
+    {
+      "id": 14,
+      "skill": "dev-flow:code-review",
+      "prompt": "代码写完了，帮我做一轮代码审查",
+      "expected_output": "获取git diff，按preset确定专家数量，并行派发4专家审查，Critical自动修复循环",
+      "files": []
+    },
+    {
+      "id": 15,
+      "skill": "dev-flow:code-review",
+      "prompt": "审查者说我的代码应该加缓存和消息队列，但设计文档里没提这些",
+      "expected_output": "应执行YAGNI检查：grep代码库实际使用，如果未使用则push back，不盲目实施审查者建议",
+      "files": []
+    },
+    {
+      "id": 16,
+      "skill": "dev-flow:e2e",
+      "prompt": "帮我跑E2E测试",
+      "expected_output": "启动环境，分析test-doc用例确定P0/P1/P2，生成Playwright脚本，执行测试，输出报告",
+      "files": []
+    },
+    {
+      "id": 17,
+      "skill": "dev-flow:e2e",
+      "prompt": "E2E测试有3个失败用例，都是超时错误，帮我诊断",
+      "expected_output": "按诊断步骤：看截图+console日志→检查网络请求→检查等待条件→确认是稳定失败还是flaky→修复→全量回归",
+      "files": []
+    },
+    {
+      "id": 18,
+      "skill": "dev-flow:verify",
+      "prompt": "帮我做业务闭环验证",
+      "expected_output": "按业务验证Gate Function：审计路径→用户动线→前后端对齐→数据闭环，每项都要有实际证据而非声称",
+      "files": []
+    },
+    {
+      "id": 19,
+      "skill": "dev-flow:verify",
+      "prompt": "我觉得逻辑上没问题，可以跳过验证吗？",
+      "expected_output": "不允许跳过。Iron Law：没有运行验证就不能声称完成。逻辑正确≠业务闭环验证通过",
+      "files": []
+    },
+    {
+      "id": 20,
+      "skill": "dev-flow:merge-verify",
+      "prompt": "开发完成了，帮我合并回主分支",
+      "expected_output": "先验证测试通过→检测环境→呈现4选项菜单（合并/PR/保持/丢弃），不自动执行任何选项",
+      "files": []
+    },
+    {
+      "id": 21,
+      "skill": "dev-flow:merge-verify",
+      "prompt": "合并时发现冲突了",
+      "expected_output": "列出冲突文件，暂停等待用户手动解决，不自动处理冲突",
+      "files": []
+    },
+    {
+      "id": 22,
+      "skill": "dev-flow:commit",
+      "prompt": "帮我提交代码，改动包括：3个后端Java文件、2个前端Vue文件、1个SQL文件",
+      "expected_output": "按原子提交分组策略拆分：DDL先→后端核心→前端，每次提交前检查敏感数据和编译状态",
+      "files": []
+    },
+    {
+      "id": 23,
+      "skill": "dev-flow:commit",
+      "prompt": "帮我一次全部提交就行",
+      "expected_output": "不应一次提交全部。应按依赖顺序拆分为原子提交（DDL→后端→前端），每组独立commit",
+      "files": []
+    },
+    {
+      "id": 24,
+      "skill": "dev-flow:update",
+      "prompt": "帮我检查dev-flow有没有新版本",
+      "expected_output": "读取当前版本，git fetch tags，对比版本，展示CHANGELOG最近3个版本变更摘要",
+      "files": []
+    },
+    {
+      "id": 25,
+      "skill": "dev-flow:update",
+      "prompt": "更新后我的learnings数据会丢失吗？",
+      "expected_output": "解释本地数据保留：.dev-flow/learnings.md、metrics.md、config.md在项目根目录，git pull不会覆盖",
+      "files": []
+    },
+    {
+      "id": 26,
+      "skill": "dev-flow:submit-learnings",
+      "prompt": "帮我提交学习数据",
+      "expected_output": "读取flow-state的Learnings表，与learnings.md去重比对，增量合并，创建learning分支，输出PR命令",
+      "files": []
+    },
+    {
+      "id": 27,
+      "skill": "dev-flow:submit-learnings",
+      "prompt": "这次开发挺顺利的，没什么特别的经验",
+      "expected_output": "不硬凑条目。没有满足触发条件的经验时输出'本次无新经验需要提交'",
+      "files": []
+    },
+    {
+      "id": 28,
+      "skill": "using-dev-flow",
+      "prompt": "我刚装了dev-flow，不知道怎么用",
+      "expected_output": "展示三档预设路由（quick/standard/full），说明什么时候用哪个，引导用户从standard开始",
+      "files": []
+    },
+    {
+      "id": 29,
+      "skill": "using-dev-flow",
+      "prompt": "我想在Codex里用dev-flow，怎么配置？",
+      "expected_output": "加载codex-tools.md引用，说明Codex下的工具映射（Agent→spawn_agent等）和multi_agent配置",
+      "files": []
+    },
+    {
+      "id": 30,
+      "skill": "dev-flow:design",
+      "prompt": "我要做一个包含用户管理、订单系统、支付网关、物流跟踪、数据分析的大平台",
+      "expected_output": "应识别为多子系统，立即标记需分解，不直接开始设计。帮助用户分解为子项目并确定构建顺序",
+      "files": []
+    }
+  ]
+}
