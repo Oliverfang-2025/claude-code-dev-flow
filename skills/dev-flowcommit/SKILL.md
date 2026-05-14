@@ -1,4 +1,4 @@
----
+﻿---
 name: dev-flow:commit
 description: "原子提交拆分（不自动push）。Triggers: '/dev-flow:commit', '提交', 'commit'. Merge: dev-flow phase 10."
 version: "2.0.0"
@@ -10,8 +10,9 @@ version: "2.0.0"
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 09 (merge-verify) = completed
-- 所有 E2E 测试通过
+- 验证 flow-state 中 Phase 09 (merge-verify) = completed（standard/full 预设）
+- quick 预设：Phase 07 (code-review) = completed + 用户确认跳过 E2E/merge-verify
+- standard/full：所有 E2E 测试通过
 - 工作目录是主工作区（非 worktree）
 - 前置不满足 → 提示先做 merge-verify
 
@@ -34,9 +35,9 @@ Read `phases/10-commit.md`，按指令执行：
    - Commit 6: `docs: 设计文档`（可选）
 4. **Auto-Learning Consolidation** — 学习汇总
    - 读取 flow-state 学习记录
-   - 语义去重合并到 `state/learnings.md`
+   - 语义去重合并到 `.dev-flow/learnings.md`
    - 模板优化建议（只输出不修改）
-   - 更新流程度量 `state/metrics.md`
+   - 更新流程度量 `.dev-flow/metrics.md`
 5. **Output Summary** — 完成摘要
 6. **等用户确认 push**（不自动执行）
 
@@ -61,3 +62,4 @@ Read `phases/_common.md §update-flow-state`
 Read `phases/_common.md §capture-learning`
 
 输出完成摘要 + push 命令草稿（等用户确认）
+

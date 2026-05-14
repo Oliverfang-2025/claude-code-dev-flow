@@ -1,4 +1,4 @@
-# Phase 12 — Submit Learnings（在本仓库提 learning 分支）
+﻿# Phase 12 — Submit Learnings（在本仓库提 learning 分支）
 
 > Trigger: Phase 10 完成后自动提示，或手动执行 `/dev-flow:submit-learnings`
 > 这是一个独立命令，不在 10 步主流程中。
@@ -8,7 +8,7 @@
 将本次 dev-flow 积累的学习数据 / 度量数据 / 模板优化以独立的 `learning/*` 分支
 提交到当前**项目仓库**（即 `{{project_root}}`），由用户决定何时合并。
 
-> 决策 6（PLAN 20260508_05）：唯一沉淀点是 `.claude/skills/dev-flow/state/learnings.md`，
+> 决策 6（PLAN 20260508_05）：唯一沉淀点是 `.dev-flow/learnings.md`，
 > 不再向独立 dev-flow 仓库或 `.project-knowledge/` 同步。
 
 ## Pre-conditions
@@ -25,8 +25,8 @@
 
 ```bash
 git status --short -- \
-  .claude/skills/dev-flow/state/learnings.md \
-  .claude/skills/dev-flow/state/metrics.md \
+  .dev-flow/learnings.md \
+  .dev-flow/metrics.md \
   .claude/skills/dev-flow/prompts/ \
   .claude/skills/dev-flow/phases/
 ```
@@ -37,8 +37,8 @@ git status --short -- \
 
 ```
 本次 Dev-Flow 积累了以下变更:
-- state/learnings.md: +{N} 条新经验
-- state/metrics.md: +1 次执行记录
+- .dev-flow/learnings.md: +{N} 条新经验
+- .dev-flow/metrics.md: +1 次执行记录
 - prompts/{file}: 模板已优化（如有）
 
 是否切到 learning 分支提交? (Y/n)
@@ -63,8 +63,8 @@ git checkout -b learning/{YYYYMMDD}-{flow-id}
 
 ```bash
 git add \
-  .claude/skills/dev-flow/state/learnings.md \
-  .claude/skills/dev-flow/state/metrics.md
+  .dev-flow/learnings.md \
+  .dev-flow/metrics.md
 
 # 如果模板或 phase 文件被自优化修改：
 git add .claude/skills/dev-flow/prompts/ .claude/skills/dev-flow/phases/
@@ -136,3 +136,5 @@ git push -u origin learning/{YYYYMMDD}-{flow-id}
 - [ ] 模板优化是否合理（不影响已有 phase 编排结构）
 - [ ] 无敏感信息泄露（不包含具体业务数据）
 - [ ] 增量去重正确（无重复条目）
+
+

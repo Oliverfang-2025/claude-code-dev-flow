@@ -126,7 +126,7 @@ else
     fi
   done
   # Copy root files
-  for f in .dev-flow.config.example.md .version; do
+  for f in .dev-flow.config.example.md package.json .version-bump.json; do
     [[ -f "$SOURCE/$f" ]] && cp "$SOURCE/$f" "$DEST/$f"
   done
   # Remove excluded items that may have been copied

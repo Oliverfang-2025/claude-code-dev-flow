@@ -1,9 +1,9 @@
-# Claude Code Dev-Flow
+﻿# Claude Code Dev-Flow
 
 > **通用开发全流程编排器**：从需求到 commit，13 个 phase 编排。
 > 通过 `.dev-flow/config.md` 适配任意技术栈（Java/Python/Node/Go/etc.）。
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](.version)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
 
@@ -14,11 +14,29 @@
 - 📦 **自给自足** — 内置 13 个能力（build / quality-gate / schema-preflight / e2e / mybatis / vue2-element / jdk8-compat 等），不依赖外部项目级 skill
 - 🛡️ **质量门控** — 5 硬门 + 1 软门，编译/Lint/设计一致性/浏览器/E2E
 - 🤖 **自驱模式** — `/loop /dev-flow:standard` 无人值守跑全流程
-- 📊 **学习沉淀** — 每次执行积累经验到 `state/learnings.md`
+- 📊 **学习沉淀** — 每次执行积累经验到 `.dev-flow/learnings.md`
 
 ## 🚀 快速开始
 
-### 1. 安装（任选一种）
+### 1. 安装（按平台选择）
+
+#### Codex CLI / App
+
+```bash
+codex plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
+```
+
+启用专家组并行审查（可选但推荐）：
+
+```toml
+# ~/.codex/config.toml
+[features]
+multi_agent = true
+```
+
+未启用 `multi_agent` 时，4 专家审查会降级为串行执行，功能不丢失。
+
+#### Claude Code 兼容路径
 
 ```bash
 # Option A: clone 到项目内
@@ -32,6 +50,12 @@ git submodule add https://gitee.com/oneHealer/claude-code-dev-flow.git \
 # Option C: 复制安装
 cd /path/to/your/project
 bash <(curl -s https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.sh)
+```
+
+Windows PowerShell：
+
+```powershell
+irm https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.ps1 | iex
 ```
 
 ### 2. 配置（项目根目录）
@@ -50,24 +74,30 @@ $EDITOR .dev-flow/config.md
 bash .claude/skills/dev-flow/scripts/doctor.sh
 ```
 
+Windows PowerShell 且没有 Git Bash 时：
+
+```powershell
+& .\.claude\skills\dev-flow\scripts\doctor.ps1
+```
+
 输出示例：
 ```
-✅ .dev-flow/config.md exists
-✅ project.name: my-project
-✅ stack.language: java
-✅ build.backend_full: cd ktg-mes && mvn clean install -DskipTests
-✅ paths.plan_dir: PLAN/
-⚠️  test_accounts: empty (E2E 多角色场景受限)
-✅ All required fields present.
+OK   .dev-flow/config.md exists
+OK   project.name configured
+OK   stack.language configured
+OK   build.backend_full configured
+OK   paths.plan_dir configured
+WARN config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project
+Doctor passed with warnings.
 ```
 
 ### 4. 使用
 
 ```
-# 在 Claude Code 中输入：
-/dev-flow:quick      # S 级：1-3 文件 / 已知模式
-/dev-flow:standard   # M 级：4-15 文件 / 1-2 模块
-/dev-flow:full       # L 级：16+ 文件 / 跨模块依赖
+# 在 Claude Code / Codex 中输入：
+/dev-flow:quick      # S 级：轻量流程，跳过 E2E/merge-verify
+/dev-flow:standard   # M 级：完整主流程，按改动范围减少专家视角
+/dev-flow:full       # L 级：完整主流程，4 专家全量审查
 
 # 或单独触发某 phase：
 /dev-flow:design <需求描述>
@@ -78,6 +108,8 @@ bash .claude/skills/dev-flow/scripts/doctor.sh
 # 查看进度：
 /dev-flow                 # 无参数 → 显示活跃流程进度
 ```
+
+新手首次使用建议从 `/dev-flow:standard` 或 `/dev-flow:full` 开始。`quick` 仍会创建 design、plan、worktree 和 flow-state，不是直接跳到写代码。
 
 ## 📐 架构
 
@@ -150,9 +182,19 @@ patterns_enabled:
   - backend/ruoyi-error
   - workflow/fullstack-module
   # ...
+
+e2e:
+  api_prefix: "http://localhost:8900"
+  frontend_url: "http://localhost:80"
+  test_accounts_ref: "test_accounts"
+
+test_accounts:
+  - { username: tester, role: user, purpose: "核心流程验证" }
 ```
 
 完整 230 行 schema 见 [.dev-flow.config.example.md](.dev-flow.config.example.md)。
+
+安装后请把模板中的 `my-project`、`ktg-mes`、`ktg-mes-ui` 等示例值改成真实项目值；doctor 会对这些示例值给出 warning。
 
 ## 🎨 内置能力库
 
@@ -256,8 +298,19 @@ patterns_enabled:
 
 ```bash
 cd .claude/skills/dev-flow
+git status --short
+git rev-parse HEAD   # 记录回滚 SHA
 git pull origin main
-# 本地 .dev-flow/config.md 和 state/learnings.md 不会被覆盖
+cd ../../..
+bash .claude/skills/dev-flow/scripts/doctor.sh
+# 项目根 .dev-flow/config.md、.dev-flow/learnings.md、.dev-flow/flow-state/ 不会被覆盖
+```
+
+如更新后需要回滚：
+
+```bash
+cd .claude/skills/dev-flow
+git checkout <previous-sha>
 ```
 
 ## 🤝 贡献
@@ -272,6 +325,10 @@ dev-flow 欢迎 PR！
 
 ## 📜 版本历史
 
+- **v2.0.0**（2026-05-14）多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌
+  - 增加 Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode 适配入口
+  - 拆分 `skills/dev-flow:*` 子 skill
+  - 增加 Codex 工具映射和 multi-agent 专家组降级规则
 - **v1.2.0**（2026-05-10）通用插件化重构
   - 71 处 JS-CIM 硬编码 → 配置占位符
   - 13 个 L1 skill 复刻进 verifiers/patterns/helpers/
@@ -284,3 +341,4 @@ dev-flow 欢迎 PR！
 ## 📄 许可
 
 MIT License — 详见 [LICENSE](LICENSE)。
+

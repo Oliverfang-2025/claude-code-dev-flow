@@ -1,4 +1,4 @@
-# Phase 10 — Git Commit
+﻿# Phase 10 — Git Commit
 
 > Trigger: `/dev-flow:commit` or automatic after merge verification completes.
 
@@ -8,8 +8,9 @@ Create atomic git commits following the project commit strategy. Split changes i
 
 ## Pre-conditions
 
-- Phase 9 (merge-verify) completed — code merged and verified in main workspace
-- All E2E tests pass
+- quick preset: Phase 7 (code-review) completed, working directory is the main workspace, and the user explicitly accepts skipping E2E/merge-verify
+- standard/full preset: Phase 9 (merge-verify) completed — code merged and verified in main workspace
+- standard/full preset: all E2E tests pass
 - No uncommitted compile errors or test failures
 - Working directory is the main workspace (not worktree)
 
@@ -23,6 +24,10 @@ List all changed files to understand the full scope:
 git status
 git diff --name-status HEAD
 ```
+
+**Empty diff guard**: If `git diff --name-status HEAD` returns nothing and `git status` shows no uncommitted changes:
+- Output: "No changes to commit. Dev-flow may have already committed all changes in previous phases."
+- Skip to Step 5 (Output Summary) and exit.
 
 Categorize files by type:
 - `.gitignore` changes
@@ -252,7 +257,7 @@ Per CLAUDE.md, the following files must NOT be committed:
 - 业务逻辑 bug
 - 设计文档缺失项
 
-#### 7.2 合并到 state/learnings.md
+#### 7.2 合并到 .dev-flow/learnings.md
 
 **增量去重规则**（严格执行）：
 
@@ -262,7 +267,7 @@ Per CLAUDE.md, the following files must NOT be committed:
 4. **全新内容 = 追加**：与所有已有条目都不重叠 → 追加
 5. **冲突内容 = 以新替旧**：新内容与已有矛盾 → 替换旧条目
 
-按 Phase 分区写入 `state/learnings.md`：
+按 Phase 分区写入 `.dev-flow/learnings.md`：
 
 ```
 ### Design Phase (01)
@@ -281,14 +286,14 @@ Per CLAUDE.md, the following files must NOT be committed:
   1. 输出建议文本到 learnings.md 的"模板优化建议（待用户提 PR）"区
   2. 不再自动修改 prompts/* 任何文件
   3. 由用户审视后通过 PR 流程更新模板
-  4. 输出提示给用户: "建议：模板可优化项 {N}，详见 state/learnings.md §模板优化建议"
+  4. 输出提示给用户: "建议：模板可优化项 {N}，详见 .dev-flow/learnings.md §模板优化建议"
 ```
 
 详细规则见 `references/learning-pipeline.md`。
 
 #### 7.4 更新流程度量
 
-将本次流程的执行数据追加到 `state/metrics.md`：
+将本次流程的执行数据追加到 `.dev-flow/metrics.md`：
 
 ```
 | flow-id | 功能名称 | 开始日期 | 完成日期 | Phase1耗时 | ... | Review轮次 | E2E轮次 | 状态 |
@@ -304,8 +309,8 @@ Per CLAUDE.md, the following files must NOT be committed:
 - 新增 Phase 经验: {N} 条
 - Review 问题模式: {N} 条 (累计 {M} 次)
 - E2E 失败模式: {N} 条 (累计 {M} 次)
-- 模板优化建议: {N} 项（待用户提 PR，详见 state/learnings.md §模板优化建议）
-- 跨流程知识沉淀: {N} 条 → state/learnings.md
+- 模板优化建议: {N} 项（待用户提 PR，详见 .dev-flow/learnings.md §模板优化建议）
+- 跨流程知识沉淀: {N} 条 → .dev-flow/learnings.md
 ```
 
 ## Gate Conditions
@@ -317,5 +322,6 @@ Per CLAUDE.md, the following files must NOT be committed:
 - No sensitive files committed
 - User has been presented with push command but not auto-pushed
 - Flow-state updated with all commit SHAs
-- 学习汇总已写入 state/learnings.md
-- 度量数据已写入 state/metrics.md
+- 学习汇总已写入 .dev-flow/learnings.md
+- 度量数据已写入 .dev-flow/metrics.md
+

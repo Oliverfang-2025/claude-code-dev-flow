@@ -1,4 +1,4 @@
-# Phase 04 — Implementation Plan
+﻿# Phase 04 — Implementation Plan
 
 > Trigger: `/dev-flow:plan` or automatic after test document generation.
 
@@ -9,8 +9,8 @@ Generate a detailed implementation plan with task-level granularity, verified fi
 ## Pre-conditions
 
 - Phase 1 (design) completed
-- Phase 2 (review) completed
-- Phase 3 (test-doc) completed
+- quick preset: Phase 2 (review) and Phase 3 (test-doc) may be skipped by design
+- standard/full preset: Phase 2 (review) and Phase 3 (test-doc) completed
 
 ## Required Reading
 
@@ -23,8 +23,9 @@ Generate a detailed implementation plan with task-level granularity, verified fi
 ## Step-by-Step Instructions
 
 ### Step 0: Load Learning Context
+> 详见 `phases/_common.md §load-learning`
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
 - Historical failure patterns
 - Template optimizations already applied
@@ -120,3 +121,5 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 - DDL scripts are idempotent
 - Task dependency order correct
 - No task exceeds 5-minute granularity
+
+

@@ -1,4 +1,4 @@
-# Phase 03 — Test Document Generation
+﻿# Phase 03 — Test Document Generation
 
 > Trigger: `/dev-flow:test-doc` or automatic after design review passes.
 
@@ -22,7 +22,7 @@ Generate a comprehensive test document with idempotent test data SQL and per-sce
 
 ### Step 0: Load Learning Context
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
 - Historical failure patterns
 - Template optimizations already applied
@@ -185,3 +185,5 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 - All test cases have DB verification SQL
 - Test base data SQL is idempotent (DELETE + INSERT or ON CONFLICT)
 - No test case has empty operation steps or missing expected responses
+
+

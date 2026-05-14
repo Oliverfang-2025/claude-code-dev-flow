@@ -1,4 +1,4 @@
-# Learning Pipeline（学习数据沉淀 + 变更管理）
+﻿# Learning Pipeline（学习数据沉淀 + 变更管理）
 
 > 从 SKILL.md 抽离的学习机制详细规则。
 > dev-flow v1.2 起去除"自修改 skill 文件"风险，改为只追加 learnings.md + 提示用户提 PR。
@@ -7,10 +7,10 @@
 
 | 维度 | 存储 | 作用 |
 |------|------|------|
-| Phase 执行经验 | `state/learnings.md` | 唯一沉淀点；每个 Phase 启动时按 phase 标签加载 |
-| 流程度量 | `state/metrics.md` | 阶段耗时、失败率、迭代次数 |
+| Phase 执行经验 | `.dev-flow/learnings.md` | 唯一沉淀点；每个 Phase 启动时按 phase 标签加载 |
+| 流程度量 | `.dev-flow/metrics.md` | 阶段耗时、失败率、迭代次数 |
 
-> **单点沉淀原则**：所有学习数据**只**写入 `state/learnings.md`，不向其他位置（如 `.project-knowledge/`）同步。
+> **单点沉淀原则**：所有学习数据**只**写入 `.dev-flow/learnings.md`，不向其他位置（如 `.project-knowledge/`）同步。
 > **去除自修改风险**：不再自动修改 prompts/* 模板（v1.1 旧行为已删除）。模板优化建议输出文本提示，由用户决定是否提 PR。
 
 ## 学习触发点
@@ -18,14 +18,14 @@
 ```
 每个 Phase 完成时 → 仅在符合 capture-learning 触发条件时记录到 flow-state（见 phases/_common.md §capture-learning）
 Phase 10/11/12 完成时 → 执行学习汇总:
-  1. 合并去重 → state/learnings.md（按 phase 标签分区）
+  1. 合并去重 → .dev-flow/learnings.md（按 phase 标签分区）
   2. 模板优化建议（输出提示文本，不修改文件）
-  3. 度量数据 → state/metrics.md
+  3. 度量数据 → .dev-flow/metrics.md
 ```
 
 ## 学习应用方式
 
-- **Phase 启动时**：Grep `state/learnings.md` 中 `[phase:NN]` 标签，仅加载相关条目
+- **Phase 启动时**：Grep `.dev-flow/learnings.md` 中 `[phase:NN]` 标签，仅加载相关条目
 - **Review 时**：加载历史常见问题模式，纳入 review checklist
 - **E2E 时**：加载历史常见失败模式，作为必测项
 
@@ -100,3 +100,4 @@ Phase 10 commit 完成后:
 | 检测到问题 ≥3 次 → 自动修改 prompts/* 文件 | 输出提示文本到 learnings.md "模板优化建议"区，等用户提 PR |
 | 全量读 learnings.md（每个 phase）| Grep 仅匹配 `[phase:NN]` 标签的条目 |
 | 学习数据多源同步（learnings.md + .project-knowledge/） | 仅 learnings.md 单源 |
+

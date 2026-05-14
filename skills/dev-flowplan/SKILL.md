@@ -10,8 +10,9 @@ version: "2.0.0"
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 01 (design) = completed（standard 通道跳过 02/03）
-- Phase 02 (review) 和 Phase 03 (test-doc) 视预设而定
+- 验证 flow-state 中 Phase 01 (design) = completed
+- quick 通道允许跳过 Phase 02 (review) 和 Phase 03 (test-doc)
+- standard/full 通道必须先完成 Phase 02 (review) 和 Phase 03 (test-doc)
 - 前置不满足 → 提示先做缺失阶段 / 用户确认跳过
 
 ## 项目配置

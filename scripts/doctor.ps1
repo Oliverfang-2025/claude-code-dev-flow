@@ -1,0 +1,129 @@
+$ErrorActionPreference = "Stop"
+
+$Config = ".dev-flow/config.md"
+$Pass = 0
+$Fail = 0
+$Warn = 0
+
+function Ok($Message) {
+    Write-Host "OK   $Message" -ForegroundColor Green
+    $script:Pass++
+}
+
+function Fail($Message) {
+    Write-Host "FAIL $Message" -ForegroundColor Red
+    $script:Fail++
+}
+
+function Warn($Message) {
+    Write-Host "WARN $Message" -ForegroundColor Yellow
+    $script:Warn++
+}
+
+Write-Host "=== dev-flow doctor (PowerShell) ==="
+Write-Host ""
+
+if (-not (Test-Path $Config)) {
+    Fail "$Config not found. Run install.ps1 first."
+    Write-Host ""
+    Write-Host "Summary: $Pass passed, $Fail failed, $Warn warnings"
+    exit 1
+}
+Ok "$Config exists"
+
+$Raw = Get-Content -Path $Config -Raw -Encoding UTF8
+if (-not $Raw.StartsWith("---")) {
+    Fail "$Config missing YAML frontmatter (must start with ---)"
+}
+
+$Match = [regex]::Match($Raw, "(?s)^---\r?\n(.*?)\r?\n---")
+if (-not $Match.Success) {
+    Fail "$Config missing closing YAML frontmatter marker"
+    Write-Host ""
+    Write-Host "Summary: $Pass passed, $Fail failed, $Warn warnings"
+    exit 1
+}
+
+$Frontmatter = $Match.Groups[1].Value
+
+function Has-KeyValue($Section, $Key) {
+    $Pattern = "(?ms)^$([regex]::Escape($Section)):\s*$.*?^\s+$([regex]::Escape($Key)):\s*\S+"
+    return [regex]::IsMatch($Frontmatter, $Pattern)
+}
+
+function Required($Section, $Key) {
+    if (Has-KeyValue $Section $Key) {
+        Ok "$Section.$Key configured"
+    } else {
+        Fail "$Section.$Key missing or empty"
+    }
+}
+
+function Optional($Section, $Key) {
+    if (Has-KeyValue $Section $Key) {
+        Ok "$Section.$Key configured"
+    } else {
+        Warn "$Section.$Key empty (some features may degrade)"
+    }
+}
+
+Required "project" "name"
+Required "project" "default_branch"
+Required "stack" "language"
+Required "build" "backend_full"
+Required "paths" "plan_dir"
+
+Optional "stack" "frontend"
+Optional "stack" "database"
+Optional "build" "frontend_install"
+Optional "paths" "worktree_root"
+
+if ($Frontmatter -match "(?m)^test_accounts:") {
+    Ok "test_accounts configured"
+} else {
+    Warn "test_accounts empty (E2E multi-role validation degraded)"
+}
+
+if ($Frontmatter -match "(?m)^patterns_enabled:") {
+    Ok "patterns_enabled configured"
+} else {
+    Warn "patterns_enabled empty (no stack-specific patterns activated)"
+}
+
+if ($Frontmatter -match "ktg-mes|ktg-mes-ui|my-project|yxjs-cim01-wt") {
+    Warn "config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project"
+}
+
+if ($Frontmatter -match "(?m)^project_rules:") {
+    Ok "project_rules section present"
+} else {
+    Warn "project_rules section absent (M/L phase Required Reading skipped)"
+}
+
+if ((Test-Path ".claude/skills/dev-flow/SKILL.md") -or (Test-Path "skills/dev-flow/SKILL.md")) {
+    Ok "SKILL.md present"
+} else {
+    Fail "SKILL.md missing - dev-flow not properly installed"
+}
+
+Write-Host ""
+Write-Host "=== Summary ==="
+Write-Host "Passed:   $Pass" -ForegroundColor Green
+if ($Warn -gt 0) { Write-Host "Warnings: $Warn" -ForegroundColor Yellow }
+if ($Fail -gt 0) { Write-Host "Failed:   $Fail" -ForegroundColor Red }
+
+if ($Fail -gt 0) {
+    Write-Host ""
+    Write-Host "Doctor failed. Fix errors above." -ForegroundColor Red
+    exit 1
+}
+
+if ($Warn -gt 0) {
+    Write-Host ""
+    Write-Host "Doctor passed with warnings." -ForegroundColor Yellow
+    exit 0
+}
+
+Write-Host ""
+Write-Host "All checks passed!" -ForegroundColor Green
+exit 0

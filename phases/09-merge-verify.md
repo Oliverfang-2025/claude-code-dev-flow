@@ -1,4 +1,4 @@
-# Phase 09 — Merge & Verify
+﻿# Phase 09 — Merge & Verify
 
 > Trigger: `/dev-flow:merge-verify` or automatic after E2E testing completes.
 
@@ -45,7 +45,7 @@ Step 8: Capture learning
 
 ### Step 0: Load Learning Context
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
 - Historical failure patterns
 - Template optimizations already applied
@@ -148,3 +148,5 @@ E2E failure → diagnose fix → go back to Step 3 then re-run Step 4
 - Compilation passes in main workspace
 - Code review: all Critical resolved within 3 rounds; Important resolved or user-confirmed skipped
 - Post-merge E2E: all P0 and P1 pass
+
+

@@ -1,4 +1,4 @@
-# Phase 05 — Worktree Setup
+﻿# Phase 05 — Worktree Setup
 
 > Trigger: `/dev-flow:worktree` or automatic after implementation plan.
 
@@ -30,8 +30,9 @@ BRANCH=$(git branch --show-current)
 | `GIT_DIR == GIT_COMMON` && `BRANCH` 为空 | 异常 detached HEAD | 创建 worktree，发出警告 |
 
 ### Step 0b: Load Learning Context
+> 详见 `phases/_common.md §load-learning`
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
 - Historical failure patterns
 - Template optimizations already applied
@@ -113,3 +114,5 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 | npm install fails | `npm cache clean --force && npm install` |
 | Maven build fails | Do NOT proceed until fixed |
 | EnterWorktree fails | Fall back to `git worktree add` |
+
+

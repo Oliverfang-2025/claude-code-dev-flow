@@ -1,4 +1,4 @@
-# Phase 06 — Implementation
+﻿# Phase 06 — Implementation
 
 > Trigger: `/dev-flow:implement` or automatic after worktree setup.
 
@@ -34,8 +34,9 @@ Execute all code changes from the implementation plan in the correct order, with
 | DB 可达 `{{config.build.db_health_check}}` | 启动 DB |
 
 ### Step 0b: Load Learning Context
+> 详见 `phases/_common.md §load-learning`
 
-Read `state/learnings.md`，提取本 phase 相关经验。
+Read `.dev-flow/learnings.md`，提取本 phase 相关经验。
 
 ### Step 1: Execute Tasks from Plan
 
@@ -72,7 +73,7 @@ Read `state/learnings.md`，提取本 phase 相关经验。
 
 **核心原则：三层全部通过才能 commit。lint 通过 ≠ 验证通过。**
 
-### Step 3: Quality Gate Check & Commit
+### Step 3: Quality Gate Check
 
 按 flow-state 质量门控逐门检查：
 
@@ -82,12 +83,8 @@ Read `state/learnings.md`，提取本 phase 相关经验。
 - [ ] G3 设计一致：字段/API/权限三点对齐
 - [ ] G4 浏览器验证：core path 通 + console 0
 
-4 硬门全 ✅ → 🟢 commit
+4 硬门全 ✅ → 🟢 更新 flow-state，进入下一 phase
 任一 ❌ → 🔴 BLOCKED，修复后重过
-
-验证通过后 commit：
-- msg: `feat({模块}): Phase N — 描述`
-- 仅本地 commit，不 push
 
 ### Step 4: Update Flow State
 
@@ -103,6 +100,12 @@ Read `state/learnings.md`，提取本 phase 相关经验。
 ### Step 6: Capture Learning
 
 Record to flow-state: `| {date} | {learning} | {trigger} | {prevention} |`
+
+### Step 7: Prompt User
+
+```
+代码实现完成，建议下一步: /dev-flow:code-review
+```
 
 ## Error Handling
 
@@ -124,3 +127,4 @@ query_graph(pattern="callees_of", node="{failing method}")
 ```
 
 此步骤替代手动 Grep 追踪，快速还原完整调用链，缩短 Stop-and-replan 的分析时间。
+

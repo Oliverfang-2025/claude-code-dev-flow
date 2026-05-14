@@ -17,31 +17,32 @@ Read `.dev-flow/config.md`，缓存 config。
 
 Read `phases/11-update.md`，按指令执行：
 
-1. **Check Current Version** — 读取当前 SKILL.md version 字段
-2. **Check Remote Version** — 从 gitee 仓库获取最新版本
+1. **Check Current Version** — 读取当前 `package.json` version 字段
+2. **Check Remote Version** — 从 gitee 仓库 `origin/main:package.json` 获取最新版本
 3. **Compare** — 如有更新 → 提示用户安装
 4. **Install** — 按用户确认执行更新
 5. **Verify** — 确认版本已更新
 
-### 安装命令
+### 平台更新方式
 
 ```bash
-# npm
-npm install claude-code-dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
+# Git 安装 / 旧脚本安装
+cd <your-project>/.claude/skills/dev-flow
+git status --short
+git rev-parse HEAD
+git pull origin main
 
-# Claude Code
+# 插件安装
 claude plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
-
-# Codex
 codex plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
 ```
 
 ### 数据保护
 
 更新时保留项目本地数据：
-- `state/learnings.md`（>200 字节时保留）
-- `state/metrics.md`（>200 字节时保留）
-- `state/flow-state.md`（模板，总是覆盖）
+- `.dev-flow/config.md`
+- `.dev-flow/learnings.md`
+- `.dev-flow/flow-state/`
 
 ### 完成动作
 

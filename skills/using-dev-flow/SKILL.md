@@ -72,18 +72,18 @@ When a user message matches, invoke the most specific skill first:
 
 | Preset | Files | Skills Executed |
 |--------|-------|-----------------|
-| **quick** (S) | 1-3 files, known pattern | implement → code-review → commit |
-| **standard** (M) | 4-15 files, 1-2 modules | design → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit |
+| **quick** (S) | 1-3 files, known pattern | design → plan → worktree → implement → code-review → commit |
+| **standard** (M) | 4-15 files, 1-2 modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit |
 | **full** (L) | 16+ files, 3+ modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit |
 
-**How to choose:** When in doubt, use standard. If quick scope exceeds 3 files, escalate to standard.
+**How to choose:** When in doubt, use standard. First-time users should use standard or full. If quick scope exceeds 3 files, escalate to standard.
 
 ## Red Flags
 
 | Thought | Reality |
 |---------|---------|
 | "This is just a quick fix" | Check scope. If 1-3 files → quick. If more → standard. |
-| "I'll just start coding" | Use dev-flow:quick at minimum (implement → review → commit). |
+| "I'll just start coding" | Use dev-flow:quick at minimum (design → plan → worktree → implement → review → commit). |
 | "This doesn't need dev-flow" | If it involves code changes, dev-flow applies. |
 | "I can skip code review" | Only for trivial docs changes. All code changes get reviewed. |
 | "I remember this skill" | Skills evolve. Invoke the current version. |

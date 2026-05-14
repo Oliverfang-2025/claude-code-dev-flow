@@ -80,4 +80,7 @@ Read `phases/01-design.md`，按指令执行：
 Read `phases/_common.md §update-flow-state`
 Read `phases/_common.md §capture-learning`
 
-输出完成信息 + 建议下一步: `/dev-flow:review`（full 通道）或 `/dev-flow:plan`（standard 通道）
+输出完成信息 + 建议下一步（preset 感知）：
+- quick preset → `/dev-flow:plan`
+- standard/full preset → `/dev-flow:review`
+- 无 preset → `/dev-flow:review`

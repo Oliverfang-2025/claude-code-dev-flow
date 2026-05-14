@@ -1,4 +1,4 @@
-# Phase 02 — Design Review
+﻿# Phase 02 — Design Review
 
 > Trigger: `/dev-flow:review` or automatic after design phase.
 
@@ -22,7 +22,7 @@ Expert panel review of the design document. Dispatch 4 specialist views in paral
 
 ### Step 0: Load Learning Context
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
 - Historical failure patterns
 - Template optimizations already applied
@@ -145,3 +145,5 @@ Format: `| {date} | {category} | {issue} | {rounds} | {prevention} |`
 - All Important issues either fixed or explicitly deferred by user
 - Design document updated with all fixes applied
 - All 4 experts have submitted their review (no missing reports)
+
+

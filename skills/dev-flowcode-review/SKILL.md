@@ -77,4 +77,7 @@ Read `phases/07-code-review.md`，按指令执行：
 Read `phases/_common.md §update-flow-state`
 Read `phases/_common.md §capture-learning`
 
-输出完成信息 + 建议下一步: `/dev-flow:e2e`
+输出完成信息 + 建议下一步（preset 感知）：
+- quick preset → `/dev-flow:commit`
+- standard/full preset → `/dev-flow:e2e`
+- 无 preset → `/dev-flow:e2e`（默认推荐）

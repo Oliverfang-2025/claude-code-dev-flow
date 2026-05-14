@@ -20,7 +20,7 @@ Read `.dev-flow/config.md`，缓存 config。E2E 相关配置：
 ```yaml
 e2e:
   module_map:         # 模块名称到路径的映射
-  test_accounts:      # 测试账号矩阵
+  test_accounts_ref:  # 默认引用顶层 test_accounts
   db_password: "{{env.PGPASSWORD}}"
   api_prefix: /api
 ```
@@ -72,7 +72,7 @@ JAR 时间戳核对（防 stale jar）和测试账号探测。
 
 ## 真实角色矩阵原则
 
-**禁止 admin 兼任所有角色**。强制使用 `{{config.e2e.test_accounts}}` 中各专属角色。
+**禁止 admin 兼任所有角色**。强制使用顶层 `{{config.test_accounts}}` 中各专属角色。
 
 ## Dev-Flow Post-E2E Gate
 

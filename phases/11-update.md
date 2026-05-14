@@ -5,15 +5,15 @@
 
 ## Objective
 
-检查 Gitee 远程仓库是否有新版本，如有则拉取更新并重新安装。
+检查 Gitee 远程仓库是否有新版本，如有则拉取更新。更新只作用于 dev-flow 安装目录，不覆盖业务项目根目录的 `.dev-flow/config.md`。
 
 ## Step-by-Step Instructions
 
 ### Step 1: Read Current Version
 
-Read `.version` file from the skill installation directory:
+Read `package.json` from the dev-flow installation directory:
 ```
-{skill-dir}/.version → {"installedVersion": "x.y.z", "installedAt": "..."}
+{dev-flow-repo-path}/package.json → {"version": "x.y.z"}
 ```
 
 ### Step 2: Check Remote Version
@@ -28,7 +28,7 @@ cd {dev-flow-repo-path}
 git fetch origin main
 
 # 读取远程最新版本
-git show origin/main:SKILL.md | grep 'version:' | head -1
+git show origin/main:package.json | grep '"version"' | head -1
 ```
 
 ### Step 3: Compare Versions
@@ -73,21 +73,24 @@ git log {local_version}..origin/main --oneline
 用户确认后：
 
 ```bash
-# 拉取最新代码
 cd {dev-flow-repo-path}
+git status --short
+git rev-parse HEAD   # 记录回滚 SHA
 git pull origin main
 ```
 
 安装方式：`git pull` 拉取后 dev-flow 文件自动更新，无需额外安装脚本。
-Phase 文件、prompts 模板、state 数据在 skill 目录内直接生效。
 
-**保留本地数据**：install 脚本不覆盖 `state/learnings.md` 和 `state/metrics.md`。
+**保留本地数据**：业务项目根目录的 `.dev-flow/config.md`、`.dev-flow/learnings.md`、`.dev-flow/flow-state/` 不在 dev-flow 安装目录内，更新不会覆盖。
 
 ### Step 7: Verify Update
 
 ```bash
 # 验证版本
-cat {skill-dir}/.version
+grep '"version"' package.json
+
+# 重新体检业务项目配置（从业务项目根目录执行）
+bash .claude/skills/dev-flow/scripts/doctor.sh
 ```
 
 ### Step 8: Output Result
@@ -97,7 +100,8 @@ cat {skill-dir}/.version
   新增: {summary}
   更新文件: {N} 个
 
-  保留本地学习数据: learnings.md ({entries} 条经验), metrics.md ({sessions} 次记录)
+  保留项目配置: .dev-flow/config.md
+  回滚命令: cd {dev-flow-repo-path} && git checkout {previous_sha}
 ```
 
 ## Error Handling
@@ -107,4 +111,4 @@ cat {skill-dir}/.version
 | 远程仓库未配置 | 提示用户配置: `cd {repo} && git remote add origin {url}` |
 | 网络不可达 | 提示检查网络，稍后重试 |
 | 合并冲突 | 提示用户手动解决: `cd {repo} && git pull` |
-| install 失败 | 提示手动执行安装脚本 |
+| 更新后异常 | 使用更新前记录的 SHA 回滚: `git checkout {previous_sha}` |

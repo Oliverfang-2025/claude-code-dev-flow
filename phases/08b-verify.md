@@ -1,4 +1,4 @@
-# Phase 08b — Business Closure Verify
+﻿# Phase 08b — Business Closure Verify
 
 > Trigger: `/dev-flow:verify` or automatic after `/dev-flow:e2e` completes (standard / full preset).
 > 来源：吸收 yx-flow verify 阶段，作为 dev-flow 的业务闭环验证环节。
@@ -24,7 +24,7 @@
 
 ### Step 0: Load Learning Context
 
-Read `state/learnings.md`，提取本 phase 历史踩坑经验作为额外上下文。
+Read `.dev-flow/learnings.md`，提取本 phase 历史踩坑经验作为额外上下文。
 
 ### Step 1: 加载验证清单
 
@@ -114,3 +114,4 @@ Record to flow-state's learning section:
 | quick (S 级) | ❌ 跳过（S 级一般无前端页面/审计需求） |
 | standard (M 级) | ✅ 必跑 |
 | full (L 级) | ✅ 必跑 |
+

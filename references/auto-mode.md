@@ -100,7 +100,7 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 
 ## flow-state 中间进度管理
 
-- 首次 `design` 阶段用 `state/flow-state.md` 模板创建，模板已含完整自驱规则
+- 首次 `design` 阶段用 `state/flow-state.md` 模板创建（dev-flow 安装目录内），产出物写入项目 `PLAN/` 目录，模板已含完整自驱规则
 - 后续每个 Phase 完成时更新 flow-state 中的阶段进度表
 - 模板中的 TODO 占位符（如 `{worktree路径}`）在 worktree 阶段填充
 

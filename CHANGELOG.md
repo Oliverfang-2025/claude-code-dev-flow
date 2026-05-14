@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## [2.0.0] - 2026-05-14
+
+### 多平台插件 + 专家组流程
+
+#### 新增
+- Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode 多平台入口。
+- `skills/dev-flow:*` 子 skill 拆分，适配 Codex 直接读取 skill 文件的执行方式。
+- Codex multi-agent 专家组说明；未启用时降级串行审查。
+- PowerShell `doctor.ps1`，支持没有 Git Bash 的 Windows 用户完成体检。
+
+#### 变更
+- quick / standard / full 路由与 phase 前置条件对齐。
+- 运行态学习数据统一沉淀到项目根 `.dev-flow/learnings.md` / `.dev-flow/metrics.md`。
+- update 流程统一读取 `package.json` version，不再依赖不存在的 `.version`。
+
+#### 修复
+- Windows PowerShell 安装时缺少 bash 导致 doctor 直接失败的问题。
+- 配置模板示例值未改但 doctor 仍显示完全通过的问题。
+- E2E 配置中 `test_accounts` 顶层字段与 `config.e2e.test_accounts` 引用不一致的问题。
+
+---
+
 ## [1.2.0] - 2026-05-10
 
 ### 通用插件化重构（Breaking Change）

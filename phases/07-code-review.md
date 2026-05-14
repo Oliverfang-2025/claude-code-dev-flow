@@ -1,4 +1,4 @@
-# Phase 07 — Code Review
+﻿# Phase 07 — Code Review
 
 > Trigger: `/dev-flow:code-review` (manual) or automatic after implementation completes.
 
@@ -38,8 +38,9 @@ Expert panel review of implemented code. Dispatch 4 general-purpose agents in pa
 ## Step-by-Step Instructions
 
 ### Step 0: Load Learning Context
+> 详见 `phases/_common.md §load-learning`
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
 - Historical failure patterns
 - Template optimizations already applied
@@ -141,7 +142,10 @@ Record: scope, experts, rounds, issues found/resolved, final verdict.
 ### Step 8: Prompt User
 
 ```
-代码评审完成，建议下一步: /dev-flow:e2e
+代码评审完成，建议下一步（preset 感知）:
+- quick preset: /dev-flow:commit
+- standard/full preset: /dev-flow:e2e
+- 无 preset: /dev-flow:e2e
 ```
 
 ### Step 9: Capture Learning
@@ -159,3 +163,5 @@ Format: `| {date} | {category} | {issue} | {count} | {prevention} |`
 - All Critical issues resolved
 - All Important issues resolved or deferred
 - Code compiles cleanly after fixes
+
+

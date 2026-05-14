@@ -22,6 +22,8 @@ NC='\033[0m'
 echo -e "${BLUE}=== Claude Code Dev-Flow Installer ===${NC}"
 echo
 
+command -v git >/dev/null 2>&1 || { echo -e "${RED}ERROR: git is required but was not found in PATH.${NC}"; exit 1; }
+
 # 1. Verify project root (has .git or package.json or pom.xml etc.)
 if [ ! -d ".git" ] && [ ! -f "package.json" ] && [ ! -f "pom.xml" ] && [ ! -f "build.gradle" ] && [ ! -f "go.mod" ] && [ ! -f "Cargo.toml" ]; then
   echo -e "${YELLOW}⚠️  Warning: not in a project root (no .git / package.json / pom.xml / etc.)${NC}"
@@ -41,7 +43,9 @@ else
   echo -e "${BLUE}→ Cloning dev-flow to $TARGET ...${NC}"
   mkdir -p "$(dirname "$TARGET")"
   git clone --depth 1 "$REPO" "$TARGET"
-  echo -e "${GREEN}✅ Cloned dev-flow v$(cat $TARGET/.version 2>/dev/null | grep -oP '"installedVersion"\s*:\s*"\K[^"]+' || echo unknown)${NC}"
+  VERSION=$(grep -m1 '"version"' "$TARGET/package.json" 2>/dev/null | sed -E 's/.*"version"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/' || true)
+  [ -z "$VERSION" ] && VERSION="unknown"
+  echo -e "${GREEN}✅ Cloned dev-flow v${VERSION}${NC}"
 fi
 
 # 3. Create .dev-flow/config.md from example

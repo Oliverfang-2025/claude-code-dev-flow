@@ -130,4 +130,4 @@ Verdict: passed | auto-fixing | blocked
 | Critical | auto-fix → 重编译 → 重检（最多 3 轮）|
 | Important | auto-fix → 标记重 review |
 | Minor | 记录不阻塞；累积 ≥3 同类问题升级为 Important |
-| Praise | 记录到 `state/learnings.md` 推广 |
+| Praise | 记录到 `.dev-flow/learnings.md` 推广 |

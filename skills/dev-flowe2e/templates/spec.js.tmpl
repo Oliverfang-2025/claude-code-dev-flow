@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 
 const BASE_URL = '{{config.e2e.api_prefix}}';
-const TEST_ACCOUNTS = {{config.e2e.test_accounts}};
+const TEST_ACCOUNTS = {{config.test_accounts}};
 
 test.describe('{{feature_name}}', () => {
   let page;

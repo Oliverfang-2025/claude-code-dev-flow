@@ -1,4 +1,4 @@
-# Phase Common Helpers
+﻿# Phase Common Helpers
 
 > 共享步骤片段。被 phase 文件以 `Read phases/_common.md §<section>` 方式引用，
 > 替代 12 个 phase 中重复的 boilerplate（之前每个 phase 都复制 Load Learning / Capture Learning / Update Flow State）。
@@ -7,7 +7,7 @@
 
 每个 phase 启动时执行：
 
-1. `Grep state/learnings.md` 匹配 `[phase:NN]` 标签的条目（仅当前 phase 相关）
+1. `Grep .dev-flow/learnings.md` 匹配 `[phase:NN]` 标签的条目（仅当前 phase 相关）
 2. 不要全量加载整个 learnings.md（节省 token）
 3. 找到的条目作为额外上下文：
    - 已知踩坑 → 主动避免
@@ -139,3 +139,4 @@
 | `TodoWrite` | `TodoWrite` | `update_plan` | markdown checklist | markdown checklist |
 
 **降级原则**：功能不丢，速度可能变慢。
+

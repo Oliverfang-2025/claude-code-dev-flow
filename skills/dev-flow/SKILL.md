@@ -34,11 +34,11 @@ version: "2.0.0"
 
 | 预设 | 适用 | 跑哪些 Phase | 入口 |
 |------|------|------------|------|
-| **quick** | S：1-3 文件 / 已知模式 | 06 → 07 → 10 | `/dev-flow:quick` |
-| **standard** | M：4-15 文件 / 1-2 模块 | 01 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:standard` |
+| **quick** | S：1-3 文件 / 已知模式 | 01 → 04 → 05 → 06 → 07 → 10 | `/dev-flow:quick` |
+| **standard** | M：4-15 文件 / 1-2 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:standard` |
 | **full** | L：16+ 文件 / 3+ 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:full` |
 
-不确定时倾向 standard；quick 范围超限（>3 文件）→ 切 standard。
+不确定时倾向 standard；新手首次使用建议 standard 或 full。quick 不是“跳过流程”，而是轻量流程：仍创建 design/plan/worktree/flow-state，但跳过设计专家评审、测试文档、E2E、merge-verify。
 
 ## 阶段速查
 
@@ -83,16 +83,63 @@ dev-flow v2.0 自包含，不依赖外部 superpowers 插件。所有能力内�
 6. **调用子 skill** — Skill("dev-flow:{phase}") 或 Read 对应 skill 文件
 7. **子 skill 执行** — 严格按 phase 文件步骤
 8. **更新 flow-state** — 完成时调用 `phases/_common.md §update-flow-state`
-9. **提示下一步** — 输出本阶段完成 + 下一步建议命令
+9. **提示下一步** — 输出本阶段完成 + 下一步建议命令（根据当前 preset）
+
+## 预设编排（Preset Orchestration）
+
+当用户触发 `/dev-flow:quick`、`/dev-flow:standard` 或 `/dev-flow:full` 时，**自动按序执行整条链**：
+
+```
+quick:    01 → 04 → 05 → 06 → 07 → 10
+standard: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10
+full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10
+```
+
+**编排规则**：
+1. 在 flow-state 中记录当前 preset（`preset: quick` / `standard` / `full`）
+2. 每个阶段完成后，读取 flow-state 中的 preset，确定下一个阶段
+3. **自动调用下一个子 skill**（不等用户手动输入下一个命令）
+4. 遇到 BLOCKED / 用户拒绝 → 暂停编排，输出当前状态
+5. 每个阶段完成时输出：`✅ Phase NN: {name} 完成 → 自动进入 Phase NN: {next_name}`
+
+**preset 感知的下一步映射**：
+
+| 当前阶段完成 | quick 下一步 | standard/full 下一步 |
+|-------------|-------------|---------------------|
+| 01 design | 04 plan | 02 review |
+| 02 review | — | 03 test-doc |
+| 03 test-doc | — | 04 plan |
+| 04 plan | 05 worktree | 05 worktree |
+| 05 worktree | 06 implement | 06 implement |
+| 06 implement | 07 code-review | 07 code-review |
+| 07 code-review | **10 commit** | 08 e2e |
+| 08 e2e | — | 08b verify |
+| 08b verify | — | 09 merge-verify |
+| 09 merge-verify | — | 10 commit |
+| 10 commit | 🎉 完成 | 🎉 完成 |
+
+**无 preset 预设的单阶段调用**（如 `/dev-flow:design`）：
+- 执行单个阶段
+- 完成后根据 flow-state 中的 preset（如有）建议下一步
+- 无 preset → 建议完整的 standard 链下一步
 
 ## 无参调用行为
 
 用户输入 `/dev-flow` 不带阶段参数时：
 
 1. **扫描活跃 flow-state**：`Glob {{config.paths.plan_dir}}*-flow-state.md`
-2. 有活跃 flow-state → 输出进度概览（已完成 / 进行中 / 待办 phase）
+2. 有活跃 flow-state → **验证完整性**（见下方 flow-state 容错）→ 输出进度概览（已完成 / 进行中 / 待办 phase）
 3. 无活跃 → 输出可用操作清单
 4. **询问用户意图**
+
+## flow-state 容错
+
+读取 flow-state 时执行完整性校验：
+
+1. **文件非空** — 空文件 → 提示 "flow-state 损坏，建议删除后重新 `/dev-flow:design`"
+2. **包含 Phase 状态** — 至少有一个 `### Phase NN` 段落 → 无则视为损坏
+3. **Preset 可识别** — `preset:` 字段为 `quick` / `standard` / `full` 之一 → 缺失则默认 `standard`
+4. **损坏恢复** — 提示用户选择：`1) 删除并重新开始 2) 手动修复 flow-state`
 
 ## flow-state 文件命名
 

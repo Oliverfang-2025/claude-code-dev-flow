@@ -1,4 +1,4 @@
-# Phase 01 — Design
+﻿# Phase 01 — Design
 
 > Trigger: `/dev-flow:design` or automatic first phase of dev-flow.
 
@@ -18,7 +18,9 @@ Gather requirements interactively and produce a comprehensive design document fo
 
 ### Step 0: Load Learning Context
 
-Read `state/learnings.md` from the dev-flow skill directory. Extract learnings relevant to this phase and use them as additional context:
+> 详见 `phases/_common.md §load-learning`
+
+Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant to this phase and use them as additional context:
 - Known pitfalls for this phase
 - Historical failure patterns
 - Template optimizations already applied
@@ -77,9 +79,10 @@ Read `prompts/design-template.md` to get the output skeleton structure. This tem
 
 ### Step 6: Prompt User
 
-```
-设计文档已完成，建议下一步: /dev-flow:review
-```
+设计文档已完成，建议下一步（preset 感知）:
+- quick preset: /dev-flow:plan
+- standard/full preset: /dev-flow:review
+- 无 preset: /dev-flow:review
 
 ### Step 7: Capture Learning
 
@@ -100,3 +103,5 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 - Data closure verification SQL included
 - All referenced file paths verified to exist
 - §11a UI/UX 设计系统已填充（纯后端变更除外，标注 N/A）
+
+

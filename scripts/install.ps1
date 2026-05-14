@@ -14,6 +14,11 @@ $CONFIG_FILE = "$CONFIG_DIR/config.md"
 Write-Host "=== Claude Code Dev-Flow Installer ===" -ForegroundColor Blue
 Write-Host ""
 
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Host "ERROR: git is required but was not found in PATH." -ForegroundColor Red
+    exit 1
+}
+
 # 1. Verify project root
 $markers = @(".git", "package.json", "pom.xml", "build.gradle", "go.mod", "Cargo.toml")
 $hasMarker = $markers | Where-Object { Test-Path $_ }
@@ -64,7 +69,13 @@ if (Test-Path ".gitignore") {
 # 5. Run doctor
 Write-Host ""
 Write-Host "→ Running doctor to validate config ..." -ForegroundColor Blue
-& bash "$TARGET/scripts/doctor.sh"
+if (Get-Command bash -ErrorAction SilentlyContinue) {
+    & bash "$TARGET/scripts/doctor.sh"
+} elseif (Test-Path "$TARGET/scripts/doctor.ps1") {
+    & "$TARGET/scripts/doctor.ps1"
+} else {
+    Write-Host "WARN: bash not found and doctor.ps1 is unavailable. Install Git Bash or run doctor later." -ForegroundColor Yellow
+}
 
 Write-Host ""
 Write-Host "=== Installation complete ===" -ForegroundColor Green
