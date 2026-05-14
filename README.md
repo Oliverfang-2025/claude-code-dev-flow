@@ -20,6 +20,39 @@
 
 ### 1. 安装（按平台选择）
 
+#### Claude Code（插件市场安装 — 推荐）
+
+在 Claude Code 中执行：
+
+```
+/plugin add-marketplace git https://gitee.com/oneHealer/claude-code-dev-flow.git
+/plugin install dev-flow@onehealer-dev-flow
+```
+
+安装后重启会话，输入 `/dev-flow` 即可验证。
+
+#### Claude Code（手动安装）
+
+```bash
+# Option A: clone 到项目内
+git clone https://gitee.com/oneHealer/claude-code-dev-flow.git \
+  .claude/skills/dev-flow
+
+# Option B: git submodule（团队共享）
+git submodule add https://gitee.com/oneHealer/claude-code-dev-flow.git \
+  .claude/skills/dev-flow
+
+# Option C: 一键安装脚本
+cd /path/to/your/project
+bash <(curl -s https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.sh)
+```
+
+Windows PowerShell：
+
+```powershell
+irm https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.ps1 | iex
+```
+
 #### Codex CLI / App
 
 ```bash
@@ -36,26 +69,21 @@ multi_agent = true
 
 未启用 `multi_agent` 时，4 专家审查会降级为串行执行，功能不丢失。
 
-#### Claude Code 兼容路径
+#### Gemini CLI
 
 ```bash
-# Option A: clone 到项目内
-git clone https://gitee.com/oneHealer/claude-code-dev-flow.git \
-  .claude/skills/dev-flow
-
-# Option B: git submodule（团队共享）
-git submodule add https://gitee.com/oneHealer/claude-code-dev-flow.git \
-  .claude/skills/dev-flow
-
-# Option C: 复制安装
-cd /path/to/your/project
-bash <(curl -s https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.sh)
+# clone 到项目根目录，GEMINI.md 自动加载
+git clone https://gitee.com/oneHealer/claude-code-dev-flow.git .claude/skills/dev-flow
 ```
 
-Windows PowerShell：
+#### Cursor / Copilot CLI / OpenCode
 
-```powershell
-irm https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.ps1 | iex
+```bash
+# clone 后对应入口文件自动激活：
+# Cursor → .cursor-plugin/plugin.json
+# Copilot → .github/copilot-instructions.md
+# OpenCode → .opencode/INSTALL.md
+git clone https://gitee.com/oneHealer/claude-code-dev-flow.git .claude/skills/dev-flow
 ```
 
 ### 2. 配置（项目根目录）
@@ -114,19 +142,40 @@ Doctor passed with warnings.
 ## 📐 架构
 
 ```
+claude-code-dev-flow/
+├── .claude-plugin/
+│   ├── plugin.json            ← Claude Code 插件注册
+│   └── marketplace.json       ← 插件市场注册（自托管 marketplace）
+├── .codex-plugin/plugin.json  ← Codex 插件注册
+├── .cursor-plugin/plugin.json ← Cursor 插件注册
+├── gemini-extension.json      ← Gemini CLI 扩展注册
+├── CLAUDE.md                  ← Claude Code 入口（→ skills/using-dev-flow/）
+├── GEMINI.md                  ← Gemini CLI 入口
+├── AGENTS.md                  ← Codex 入口
+├── .github/copilot-instructions.md ← Copilot CLI 入口
+├── skills/
+│   ├── using-dev-flow/        ← 引导 skill（平台检测 + 路由表 + 工具映射）
+│   │   └── references/        ← codex-tools / gemini-tools / copilot-tools
+│   ├── dev-flow/              ← 主路由 skill（三档预设 + 阶段编排）
+│   └── dev-flow:{phase}/      ← 13 个子 skill（design / plan / implement / ...）
+├── phases/                    ← 13 个 phase 执行文件 + _common.md
+├── prompts/                   ← 设计/测试/计划模板
+├── verifiers/                 ← build / quality-gate / schema-preflight / e2e
+├── patterns/                  ← orm / frontend / backend / language / workflow
+├── helpers/                   ← module-nav / db-query / e2e-playwright-patterns
+├── references/                ← auto-mode / learning-pipeline
+├── state/                     ← flow-state / learnings / metrics 模板
+└── scripts/                   ← install / doctor / bump-version
+```
+
+**项目侧**只需一个配置文件：
+
+```
 你的项目/
 ├── .dev-flow/
 │   └── config.md              ← 唯一项目侧需要写的文件
-└── .claude/skills/dev-flow/
-    ├── SKILL.md               编排器入口（138 行）
-    ├── phases/                13 个 phase 文件
-    ├── prompts/               设计/测试/计划模板
-    ├── verifiers/             build / quality-gate / schema-preflight / e2e
-    ├── patterns/              orm / frontend / backend / language / workflow
-    ├── helpers/               module-nav / db-query / e2e-playwright-patterns
-    ├── references/            auto-mode / learning-pipeline
-    ├── state/                 flow-state / learnings / metrics
-    └── scripts/               install / doctor
+│   └── learnings.md           ← 学习沉淀（自动生成）
+│   └── metrics.md             ← 执行度量（自动生成）
 ```
 
 ## 📋 13 个 Phase
@@ -326,9 +375,11 @@ dev-flow 欢迎 PR！
 ## 📜 版本历史
 
 - **v2.0.0**（2026-05-14）多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌
-  - 增加 Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode 适配入口
-  - 拆分 `skills/dev-flow:*` 子 skill
-  - 增加 Codex 工具映射和 multi-agent 专家组降级规则
+  - 6 平台适配：Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode
+  - 插件市场注册（`.claude-plugin/marketplace.json`），支持 `/plugin install` 安装
+  - 拆分 `skills/dev-flow:*` 13 个子 skill
+  - Preset Orchestration 编排逻辑（quick/standard/full 自动链接）
+  - 专家组审计修复（10 项 CRITICAL/HIGH/MEDIUM 问题）
 - **v1.2.0**（2026-05-10）通用插件化重构
   - 71 处 JS-CIM 硬编码 → 配置占位符
   - 13 个 L1 skill 复刻进 verifiers/patterns/helpers/
