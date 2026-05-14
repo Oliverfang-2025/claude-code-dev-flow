@@ -1,6 +1,6 @@
 {
   "name": "dev-flow",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "13-phase orchestrated dev workflow from design to commit. Self-contained with superpowers methodology built in.",
   "author": { "name": "oneHealer", "url": "https://gitee.com/oneHealer/claude-code-dev-flow" },
   "homepage": "https://gitee.com/oneHealer/claude-code-dev-flow",
