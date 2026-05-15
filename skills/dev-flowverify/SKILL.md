@@ -62,6 +62,7 @@ Read `.dev-flow/config.md`，缓存 config。
 | "Lint 通过了" | Lint ≠ 业务正确性 |
 
 ## Part II: Dev-Flow 业务验证执行
+> **与 e2e 的职责分界**：verify 不重新执行 Playwright 全链路测试。verify 复用 e2e 产物（报告 + chain-data + 截图/视频）做业务层面的闭环审查。如果确实需要补充验证点，应复用 e2e 的 spec 文件和 fixture，不重新编写。verify 的 Data Integrity Verification scope 为生产数据闭环验证（非 e2e 测试数据回收）。
 
 ### 执行步骤
 

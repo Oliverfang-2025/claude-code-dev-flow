@@ -322,7 +322,14 @@ npm test path/to/test.test.ts
 
 Read `phases/06-implement.md`，按指令执行：
 
-1. **Environment Self-Check** — worktree 存在、环境变量、端口、编译
+1. **Environment Self-Check (Step 0)** — 标准环境自检清单：
+   - [ ] worktree 目录存在且可写
+   - [ ] 环境变量已加载（.env / config）
+   - [ ] 后端端口可连接（curl / health-check）
+   - [ ] 前端端口可连接（curl / HTTP 200）
+   - [ ] 编译/构建命令可执行（编译通过）
+   - [ ] 数据库可连接（ping / query）
+   - [ ] Git 工作区干净或已知 dirty 状态
 2. **Execute Tasks from Plan** — 按 plan-doc 任务清单逐项执行
    - DDL 优先，后端 Domain→Mapper→Service→Controller，前端 API→Views→Router
    - 每个模块编译验证

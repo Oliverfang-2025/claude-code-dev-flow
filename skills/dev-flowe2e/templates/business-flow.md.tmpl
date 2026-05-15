@@ -1,16 +1,64 @@
-# Business Flow: {{feature_name}}
+# {{module_name}} 业务流程说明
 
-## Overview
-{{flow_overview}}
+> 生成时间: {{generated_at}}
+> 会话ID: {{session_id}}
+> 操作手册: {{operations_manual_path}}
+> 来源代码: {{source_scope}}
 
-## User Roles
-{{user_roles}}
+---
 
-## Flow Steps
-{{flow_steps}}
+## 流程概览
 
-## Exception Paths
-{{exception_paths}}
+- 流程起点: {{start_node}}
+- 流程终点: {{end_node}}
+- 关键实体: {{key_entities}}
+- 关键状态流转: {{key_state_flow}}
 
-## Data Dependencies
-{{data_dependencies}}
+---
+
+## 主流程（Happy Path）
+
+{{#each main_flow_steps}}
+{{index}}. {{name}}
+- 前置条件: {{precondition}}
+- 输入: {{inputs}}
+- 动作: {{action}}
+- 输出: {{outputs}}
+- 验证点: {{assertions}}
+
+{{/each}}
+
+---
+
+## 分支流程（异常/回退）
+
+{{#each branch_flows}}
+### {{name}}
+
+- 触发条件: {{trigger}}
+- 处理动作: {{handling}}
+- 期望结果: {{expected}}
+- 风险等级: {{risk_level}}
+
+{{/each}}
+
+---
+
+## 跨模块依赖关系
+
+| 本模块节点 | 依赖模块 | 输入字段 | 输出字段 | 依赖说明 |
+|-----------|---------|---------|---------|---------|
+{{#each dependencies}}
+| {{node}} | {{module}} | {{input_fields}} | {{output_fields}} | {{notes}} |
+{{/each}}
+
+---
+
+## 验收映射（供测试计划引用）
+
+| 流程节点 | 关键断言 | 优先级 |
+|---------|---------|-------|
+{{#each acceptance_mapping}}
+| {{node}} | {{assertion}} | {{priority}} |
+{{/each}}
+

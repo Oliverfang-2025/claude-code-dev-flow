@@ -1,25 +1,406 @@
-# Test Plan: {{feature_name}}
+# {{module_name}} E2E 测试计划
 
-## Module Info
-- Module: {{module_name}}
-- Path: {{module_path}}
-- Generated: {{date}}
+> 生成时间: {{generated_at}}
+> 会话ID: {{session_id}}
+> 操作手册: {{operations_manual_path}}
+> 业务流程: {{business_flow_path}}
+> 验收标准: {{acceptance_path}}
+> 状态: 设计完成
 
-## Test Cases
+---
 
-### P0 (Must Pass)
-{{p0_test_cases}}
+## 概述
 
-### P1 (Should Pass)
-{{p1_test_cases}}
+测试{{module_name}}模块的核心功能，覆盖CRUD操作和表单验证。
 
-### P2 (Nice to Pass)
-{{p2_test_cases}}
+---
 
-## Test Data
-{{test_data_sql}}
+## 业务流程基线（来自 Phase 2）
 
-## Prerequisites
-- Backend running on {{config.build.backend_port}}
-- Frontend running on {{config.build.frontend_port}}
-- DB accessible with test accounts
+{{#if business_flow_nodes}}
+
+| 流程节点 | 前置条件 | 输入 | 输出 | 关联TC |
+|---------|---------|------|------|-------|
+{{#each business_flow_nodes}}
+| {{node}} | {{precondition}} | {{inputs}} | {{outputs}} | {{linked_tc}} |
+{{/each}}
+
+{{else}}
+未提供结构化业务流程节点，默认按操作手册推导流程。
+{{/if}}
+
+---
+
+## 通用验收规则（默认启用）
+
+### 全流程 OK 判定
+
+全流程测试判定为 `OK` 必须同时满足：
+
+1. `P0` 用例通过率 = 100%。
+2. 关键数据链完整且可回查（按链路定义）。
+3. 无 404、无未处理错误弹框、无 error toast。
+4. 产出最终测试数据文件（`output/*final-data.json` 或 `.e2e-sessions/{session_id}/chain-data.json` 摘要）。
+
+### 单 TC 的 OK 判定（四要素）
+
+每个测试用例为 `OK` 必须同时满足：
+
+1. `Action OK`：关键动作成功（新增/保存/提交/确认）。
+2. `State OK`：状态流转符合预期。
+3. `Data OK`：关键字段可回查命中（编码/单号/版本号）。
+4. `Evidence OK`：保留日志/截图/输出字段。
+
+### 用例分级规则
+
+| 级别 | 定义 | 失败影响 |
+|------|------|---------|
+| `P0` | 主链路阻断用例 | 任一失败则全流程 FAIL |
+| `P1` | 重要支撑能力 | 允许失败但需记录风险，不得破坏数据链 |
+| `P2` | 可用性回归 | 可记 warning，不阻断主链 |
+
+### 判定算法
+
+```text
+FOR each TC:
+  检查 Action/State/Data/Evidence
+  全满足 => PASS，否则 FAIL（记录失败维度）
+
+汇总:
+  p0PassRate = passedP0 / totalP0
+  if p0PassRate < 1.0 => 全流程 FAIL
+  else if 关键数据链不完整 => FAIL
+  else => PASS
+```
+
+### 常见问题防回归清单（必须勾选）
+
+- [ ] P0 用例全部包含 API 持久化回查（禁止仅 UI 成功判定）
+- [ ] 路由仅通过 `ROUTE_ALIASES` 维护（spec 内无硬编码别名）
+- [ ] 写操作接口 HTTP method 与后端实际一致（特别是 `submit/dispatch/confirm`）
+- [ ] 复杂下拉选择器包含回退链策略：`primarySelector -> fallback1(queryByItemId) -> fallback2(queryAll)`
+- [ ] 关键实体支持 `id -> code -> name` 三段回查
+- [ ] 查询步骤均显式指定业务字段定位（placeholder/label/inputSelector）
+
+### 验收映射（来自 Phase 3）
+
+{{#if acceptance_mapping}}
+
+| TC编号 | 验收维度 | 验收条件 | 级别 |
+|-------|---------|---------|------|
+{{#each acceptance_mapping}}
+| {{tc_id}} | {{dimension}} | {{criteria}} | {{level}} |
+{{/each}}
+
+{{else}}
+未提供结构化验收映射，默认启用 Action/State/Data/Evidence 四维判定。
+{{/if}}
+
+---
+
+## 全局测试数据
+
+```javascript
+const SESSION_ID = '{{session_id}}';
+const TS = Date.now();
+
+const TEST_DATA = {
+  // 基础测试数据
+  {{#each test_data}}
+  {{key}}: `{{value_prefix}}-${SESSION_ID}`,
+  {{/each}}
+
+  // 链式依赖数据（如果有）
+  {{#if chain_dependencies}}
+  // 依赖上游模块
+  {{#each chain_dependencies}}
+  // 来自 {{source_module}}: {{source_field}}
+  {{/each}}
+  {{/if}}
+};
+```
+
+## 关键交互校验
+
+| 项目 | 规则 |
+|------|------|
+| 查询定位 | 使用 `{{primary_search_field}}` 对应查询框，不允许默认首输入框 |
+| el-select | 必须选择具体选项并验证已选tag/已选文本 |
+| treeselect | 必须选择叶子节点并验证占位符消失 |
+| 多选供应商 | 若存在预览表，至少1行可见 |
+
+---
+
+## 测试用例清单
+
+### TC-001: 页面加载验证
+
+**优先级:** P0
+**类型:** 冒烟测试
+
+**前置条件:**
+- 已登录系统
+- 有页面访问权限
+
+**测试步骤:**
+1. 导航到 `{{access_path}}`
+2. 等待页面加载完成
+
+**预期结果:**
+- 页面正常显示
+- 表格组件可见 (.el-table)
+- 无JS错误
+
+---
+
+### TC-002: 新增记录
+
+**优先级:** P0
+**类型:** 功能测试
+
+**前置条件:**
+- TC-001 通过
+
+**测试步骤:**
+1. 点击【新增】按钮
+2. 等待对话框出现
+3. 填写表单:
+   {{#each create_form_fields}}
+   - {{label}}: `{{test_value}}`
+   {{/each}}
+4. 点击【确定】
+5. 等待成功提示
+
+**预期结果:**
+- 成功提示出现 (.el-message--success)
+- 新记录出现在列表中
+
+**产出数据:**
+```javascript
+{
+  {{#each output_fields}}
+  {{field}}: "从响应或列表中提取",
+  {{/each}}
+}
+```
+
+---
+
+### TC-003: 编辑记录
+
+**优先级:** P0
+**类型:** 功能测试
+
+**前置条件:**
+- TC-002 通过（有可编辑的记录）
+
+**测试步骤:**
+1. 在表格中找到TC-002创建的记录
+2. 点击行操作【编辑】
+3. 等待对话框出现
+4. 修改字段:
+   {{#each edit_form_fields}}
+   - {{label}}: `{{test_value}}`
+   {{/each}}
+5. 点击【确定】
+6. 等待成功提示
+
+**预期结果:**
+- 成功提示出现
+- 记录信息已更新
+
+---
+
+### TC-004: 查询记录
+
+**优先级:** P1
+**类型:** 功能测试
+
+**前置条件:**
+- TC-002 通过（有可查询的记录）
+
+**测试步骤:**
+1. 在查询框输入: `{{search_keyword}}`
+2. 点击【搜索】
+3. 等待表格刷新
+
+**预期结果:**
+- 表格显示匹配的记录
+- TC-002创建的记录可见
+
+---
+
+### TC-005: 删除记录
+
+**优先级:** P0
+**类型:** 功能测试
+
+**前置条件:**
+- TC-002 通过（有可删除的记录）
+
+**测试步骤:**
+1. 在表格中找到TC-002创建的记录
+2. 点击行操作【删除】
+3. 等待确认框出现
+4. 点击【确定】
+5. 等待成功提示
+
+**预期结果:**
+- 成功提示出现
+- 记录从列表中移除
+
+---
+
+### TC-006: 必填字段校验
+
+**优先级:** P1
+**类型:** 验证测试
+
+**前置条件:**
+- 无
+
+**测试步骤:**
+1. 点击【新增】
+2. 不填写任何内容
+3. 点击【确定】
+
+**预期结果:**
+- 表单不提交
+- 必填字段显示错误提示 (.el-form-item__error)
+
+---
+
+## 链式依赖定义
+
+{{#if chain_dependencies}}
+
+### 依赖映射表
+
+| 本模块字段 | 依赖来源 | 来源模块 | 来源TC(完整tcId) | 说明 |
+|-----------|----------|----------|--------|------|
+{{#each chain_dependencies}}
+| `{{target_field}}` | `{{source_field}}` | {{source_module}} | {{source_tc_full}} | {{description}} |
+{{/each}}
+
+### 依赖加载示例
+
+```javascript
+// 在测试脚本中加载依赖
+const { loadDependency, loadDependencyByTc } = require('./helpers/chain-data');
+
+// 方式1: 按模块加载
+const itemCode = loadDependency(SESSION_ID, '{{chain_dependencies.[0].source_module}}', '{{chain_dependencies.[0].source_field}}');
+
+// 方式2: 按TC加载（更精确）
+const itemCode = loadDependencyByTc(SESSION_ID, '{{chain_dependencies.[0].source_tc_full}}', '{{chain_dependencies.[0].source_field}}');
+```
+
+### 依赖关系图
+
+```
+{{#each chain_dependencies}}
+[{{source_tc_full}}]
+    │
+    │ {{source_field}}
+    ▼
+[{{module_name}}:TC-002] 使用 → {{target_field}}
+{{/each}}
+```
+
+{{else}}
+**无外部依赖** - 本模块可独立测试
+{{/if}}
+
+---
+
+## 产出数据定义
+
+{{#if output_fields}}
+
+### TC-002 产出数据
+
+| 字段名 | 数据来源 | 提取方式 | 后续使用模块 |
+|--------|----------|----------|-------------|
+{{#each output_fields}}
+| `{{field}}` | {{source}} | {{extract_method}} | {{used_by}} |
+{{/each}}
+
+### 产出保存示例
+
+```javascript
+// 保存产出数据供后续模块使用
+saveOutput(SESSION_ID, `${MODULE_PATH}:TC-002`, {
+  module: MODULE_PATH,
+  tcName: '新增记录',
+  status: 'PASS',
+  outputs: {
+    {{#each output_fields}}
+    {{field}}: extractedValue,  // {{description}}
+    {{/each}}
+  }
+});
+```
+
+{{else}}
+**无产出数据** - 本模块为终端模块，无下游依赖
+{{/if}}
+
+---
+
+## 前置条件检查
+
+| 数据类型 | 检查方式 | 缺失处理 |
+|----------|----------|----------|
+{{#each preconditions_check}}
+| {{type}} | {{check}} | {{action}} |
+{{/each}}
+
+---
+
+## 验证状态
+
+| 验证项 | 状态 |
+|--------|------|
+| CRUD覆盖 | {{validation.crud}} |
+| 依赖完整性 | {{validation.dependencies}} |
+| 字段一致性 | {{validation.fields}} |
+
+---
+
+## 运行命令
+
+```bash
+# 运行测试
+npm run test:e2e:headed -- tests/e2e/{{module_name}}.spec.js
+
+# 运行单个用例
+npm run test:e2e -- tests/e2e/{{module_name}}.spec.js -g "TC-001"
+```
+
+## 最终测试数据输出（必须）
+
+执行结束后必须输出最终测试数据，建议文件名：
+
+- `output/{{module_name}}-final-data.json`
+
+建议结构：
+
+```json
+{
+  "sessionId": "{{session_id}}",
+  "result": "PASS|FAIL",
+  "p0PassRate": 1.0,
+  "entities": {},
+  "verification": {}
+}
+```
+
+---
+
+## 更新记录
+
+| 日期 | 版本 | 更新内容 |
+|------|------|----------|
+| {{generated_at}} | v1.0 | 自动生成 |
+
+---

@@ -1,25 +1,143 @@
-# Operations Manual: {{feature_name}}
+# {{module_name}}操作手册
 
-## Generated: {{date}}
+> 生成时间: {{generated_at}}
+> 会话ID: {{session_id}}
+> 来源: {{vue_source}}
 
-## Module Navigation
-- Menu Path: {{menu_path}}
-- URL: {{module_url}}
+---
 
-## Operations
+## 页面信息
 
-### {{operation_name}}
-1. Navigate to {{page}}
-2. {{step_1}}
-3. {{step_2}}
-4. Expected Result: {{expected_result}}
+| 属性 | 值 |
+|------|-----|
+| 菜单路径 | {{menu_path}} |
+| 访问路径 | {{access_path}} |
+| 页面组件 | {{vue_component}} |
+| API主文件 | {{api_primary_file}} |
+| API备选文件 | {{api_candidate_files}} |
+| 主查询字段 | {{primary_search_field}} |
 
-## Form Fields
-| Field | Type | Required | Validation |
-|-------|------|----------|------------|
-{{form_fields}}
+---
 
-## Permissions
-| Operation | Permission Code | Role Required |
-|-----------|----------------|---------------|
-{{permission_matrix}}
+## 关键交互控件
+
+| 控件Label | 类型 | 是否必选 | 选中判定 |
+|-----------|------|----------|----------|
+{{#each key_controls}}
+| {{label}} | {{type}} | {{required}} | {{selected_assertion}} {{#if strategy}}(strategy={{strategy}}){{/if}} |
+{{/each}}
+
+---
+
+## 表单字段
+
+| 字段名 | Label | 必填 | 类型 | 默认值 | 验证规则 |
+|--------|-------|------|------|--------|----------|
+{{#each form_fields}}
+| {{prop}} | {{label}} | {{#if required}}是{{else}}否{{/if}} | {{type}} | {{default}} | {{rules}} |
+{{/each}}
+
+---
+
+## 表格列
+
+| 列名 | Prop | 宽度 | 可排序 | 可筛选 |
+|------|------|------|--------|--------|
+{{#each table_columns}}
+| {{label}} | {{prop}} | {{width}} | {{sortable}} | {{filterable}} |
+{{/each}}
+
+---
+
+## 操作按钮
+
+{{#each buttons}}
+### {{name}}
+
+- **触发方式**: {{trigger}} ({{trigger_type}})
+- **操作类型**: {{operation_type}}
+- **确认框**: {{#if confirm}}是 - "{{confirm_text}}"{{else}}否{{/if}}
+- **关联方法**: `{{method_name}}()`
+
+{{/each}}
+
+---
+
+## API接口
+
+| 接口名称 | 方法 | 路径 | 说明 |
+|----------|------|------|------|
+{{#each apis}}
+| {{name}} | {{method}} | {{path}} | {{description}} |
+{{/each}}
+
+---
+
+## 数据字典
+
+{{#each dictionaries}}
+### {{name}}
+
+| 值 | 标签 |
+|----|------|
+{{#each options}}
+| {{value}} | {{label}} |
+{{/each}}
+
+{{/each}}
+
+---
+
+## 操作流程
+
+### 新增记录
+
+1. 点击【新增】按钮
+2. 在弹出的对话框中填写表单
+3. 必填字段：
+   {{#each required_fields}}
+   - {{label}} ({{prop}})
+   {{/each}}
+4. 点击【确定】提交
+5. 验证成功提示出现
+
+### 编辑记录
+
+1. 在表格中找到目标行
+2. 点击行操作【编辑】按钮
+3. 在弹出的对话框中修改表单
+4. 点击【确定】提交
+5. 验证成功提示出现
+
+### 删除记录
+
+1. 在表格中找到目标行
+2. 点击行操作【删除】按钮
+3. 在确认框中点击【确定】
+4. 验证成功提示出现
+5. 验证行已从表格中移除
+
+### 查询记录
+
+1. 在查询表单中输入条件
+2. 点击【搜索】按钮
+3. 验证表格数据已更新
+
+---
+
+## 验证状态
+
+| 验证项 | 状态 | 说明 |
+|--------|------|------|
+| 路径验证 | {{validation.route}} | {{validation.route_note}} |
+| 字段验证 | {{validation.fields}} | {{validation.fields_note}} |
+| 按钮验证 | {{validation.buttons}} | {{validation.buttons_note}} |
+| API验证 | {{validation.apis}} | {{validation.apis_note}} |
+
+---
+
+## 更新记录
+
+| 日期 | 版本 | 更新内容 |
+|------|------|----------|
+| {{generated_at}} | v1.0 | 自动生成 |

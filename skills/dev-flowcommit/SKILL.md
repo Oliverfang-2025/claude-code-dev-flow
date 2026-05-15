@@ -52,6 +52,25 @@ Read `.dev-flow/config.md`，缓存 config。
 
 commit 后提示用户确认是否 push。不自动执行。
 
+## Part I-B: Checkpoint Tag 管理
+
+> e2e 等高风险操作前创建的 Git tag，由 commit 阶段统一管理生命周期。
+
+### Tag 生命周期
+
+| 事件 | Tag 操作 | 说明 |
+|------|---------|------|
+| e2e 执行前 | 自动创建 `dev-flow-checkpoint-{session_id}` | 由 e2e Phase 0 发起，commit 阶段负责最终清理 |
+| commit 成功 | 删除对应 checkpoint tag | 全部原子提交完成后清理 |
+| commit 失败/中断 | 保留 checkpoint tag | 提示用户可回滚 `git reset --hard ${tag}` |
+
+### 清理规则
+
+1. 执行 `git tag -l 'dev-flow-checkpoint-*'` 列出所有 checkpoint tag
+2. 对每个 tag：检查对应 flow-state 是否 completed → 已完成则删除 tag
+3. 未完成的 tag 保留并输出警告
+4. 最终确认无孤立 checkpoint tag
+
 ## Part II: Dev-Flow 提交执行
 
 ### 执行步骤
