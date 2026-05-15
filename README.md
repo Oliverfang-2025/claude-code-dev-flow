@@ -193,15 +193,15 @@ claude-code-dev-flow/
 |---|------|--------|
 | 01 | design | 交互式需求梳理 → 13 章设计文档 |
 | 02 | review | 4 专家并行评审设计文档（架构/后端/前端/DB） |
-| 03 | test-doc | 设计文档 → 测试用例 + 幂等数据 SQL |
+| 03 | test-doc | 设计文档 → 测试用例 + 幂等数据 SQL + P0/P1/P2 分级 + 四要素验收 |
 | 04 | plan | 防幻觉核实 + 任务级实施计划 |
 | 05 | worktree | 隔离 git worktree + 环境初始化 |
-| 06 | implement | 按计划执行代码修改，模块级编译验证 |
+| 06 | implement | 按计划执行代码修改，模块级编译验证（含 Step 0 环境自检） |
 | 07 | code-review | 4 专家并行审 git diff，Critical 自动修复 |
-| 08 | e2e | Playwright 测试生成 + 执行 + 报告 |
-| 08b | verify | 业务闭环验证（审计/动线/对齐/数据） |
+| 08 | e2e | E2E 测试：5 Phase 条件编排 + 16 门禁 + API/UI 双模式 |
+| 08b | verify | 业务闭环验证（复用 e2e 产物，审计/动线/对齐/数据） |
 | 09 | merge-verify | worktree 合并回主工作区 + 1 轮 review/E2E |
-| 10 | commit | 原子提交拆分（不自动 push） |
+| 10 | commit | 原子提交拆分 + checkpoint tag 管理（不自动 push） |
 | 11 | update | 检查 + 拉取 dev-flow 上游更新 |
 | 12 | submit-learnings | 学习数据提交 PR（可选） |
 
@@ -387,6 +387,15 @@ dev-flow 欢迎 PR！
 
 ## 📜 版本历史
 
+- **v2.0.2**（2026-05-15）E2E 方法论合并 + 阶段解耦
+  - 合并 MES 项目 E2E 实战经验：16 条强制门禁、API 驱动全链路模式、12 个 Playwright 实战模式、测试数据清理
+  - 5 个 E2E 模板从骨架升级为完整模板（spec.js 735 行、api-chain 361 行、test-plan 406 行、operations-manual 143 行、business-flow 64 行）
+  - e2e Phase 08 重构：8 Phase → 5 Phase + 条件分支（标准模式加载上游产物 / 独立模式分析遗留系统）
+  - test-doc Phase 03 新增权威定义：P0/P1/P2 分级模型、四要素 OK 判定、通用测试原则
+  - implement Phase 06 新增 Step 0 环境自检 Checklist（7 项）
+  - commit Phase 10 新增 checkpoint tag 生命周期管理
+  - verify Phase 08b 明确与 e2e 职责分界：复用产物、不重跑 Playwright
+  - 4 专家组交叉审核，跨阶段引用双向一致性验证通过
 - **v2.0.1**（2026-05-15）方法论深度整合 + Full Iron Law
   - 13 个子 skill SKILL.md 从骨架升级为完整可执行指令文档（~800 → ~2400 行）
   - 精炼整合 superpowers 10 个 skill 全部方法论（TDD/并行调度/验证铁律/系统化调试等）
