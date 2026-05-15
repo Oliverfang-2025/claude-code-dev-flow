@@ -1,19 +1,39 @@
 {
   "name": "dev-flow",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "13-phase orchestrated dev workflow from design to commit. Self-contained with superpowers methodology built in.",
-  "author": { "name": "oneHealer", "url": "https://gitee.com/oneHealer/claude-code-dev-flow" },
+  "author": {
+    "name": "oneHealer",
+    "url": "https://gitee.com/oneHealer/claude-code-dev-flow"
+  },
   "homepage": "https://gitee.com/oneHealer/claude-code-dev-flow",
   "repository": "https://gitee.com/oneHealer/claude-code-dev-flow",
   "license": "MIT",
-  "keywords": ["dev-flow", "workflow", "design", "code-review", "e2e", "commit"],
+  "keywords": [
+    "dev-flow",
+    "workflow",
+    "design",
+    "code-review",
+    "e2e",
+    "commit"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Dev-Flow",
     "shortDescription": "Orchestrated dev workflow from design to commit",
     "longDescription": "Self-contained development pipeline merging superpowers methodology with 13-phase orchestration. Includes brainstorming, TDD, systematic debugging, code review, E2E testing, and atomic commits.",
     "category": "Coding",
-    "capabilities": ["Interactive", "Read", "Write"],
-    "defaultPrompt": ["I want to build a new feature", "帮我开发一个新功能", "修个 bug", "从设计开始", "完整流程"]
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "I want to build a new feature",
+      "帮我开发一个新功能",
+      "修个 bug",
+      "从设计开始",
+      "完整流程"
+    ]
   }
 }

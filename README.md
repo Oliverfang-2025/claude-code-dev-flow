@@ -3,7 +3,7 @@
 > **通用开发全流程编排器**：从需求到 commit，13 个 phase 编排。
 > 通过 `.dev-flow/config.md` 适配任意技术栈（Java/Python/Node/Go/etc.）。
 
-[![Version](https://img.shields.io/badge/version-2.0.1-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.0.2-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
 

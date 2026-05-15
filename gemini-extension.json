@@ -1,6 +1,6 @@
 {
   "name": "dev-flow",
   "description": "13-phase orchestrated dev workflow with built-in superpowers methodology",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "contextFileName": "GEMINI.md"
 }

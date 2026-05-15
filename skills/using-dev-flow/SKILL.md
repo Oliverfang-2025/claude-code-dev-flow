@@ -1,7 +1,7 @@
 ---
 name: using-dev-flow
 description: "Use when starting any conversation involving development tasks. Establishes how to find and use dev-flow skills, requiring Skill tool invocation before ANY response. Triggers: '/dev-flow', 'dev-flow', '从设计开始', '完整流程', '新功能', '新模块', '修 bug', 'code review', '跑测试', '提交代码'. Skip for: single-line fixes, doc-only changes, exploration questions with no intent to implement."
-version: "2.0.1"
+version: "2.0.2"
 ---
 
 <SUBAGENT-STOP>
