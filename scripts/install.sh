@@ -63,6 +63,7 @@ if [ -f ".gitignore" ] && ! grep -q "^.dev-flow/learnings.md" .gitignore; then
   echo "" >> .gitignore
   echo "# dev-flow runtime state (project-local; do not commit)" >> .gitignore
   echo ".dev-flow/learnings.md" >> .gitignore
+  echo ".dev-flow/metrics.md" >> .gitignore
   echo ".dev-flow/flow-state/" >> .gitignore
   echo -e "${GREEN}✅ Added dev-flow runtime files to .gitignore${NC}"
 fi

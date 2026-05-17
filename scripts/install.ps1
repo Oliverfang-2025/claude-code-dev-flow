@@ -61,6 +61,7 @@ if (Test-Path ".gitignore") {
     if ($gitignore -notmatch "\.dev-flow/learnings\.md") {
         Add-Content ".gitignore" "`n# dev-flow runtime state"
         Add-Content ".gitignore" ".dev-flow/learnings.md"
+        Add-Content ".gitignore" ".dev-flow/metrics.md"
         Add-Content ".gitignore" ".dev-flow/flow-state/"
         Write-Host "✅ Added dev-flow runtime files to .gitignore" -ForegroundColor Green
     }
