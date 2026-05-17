@@ -29,11 +29,11 @@ At session start, load the appropriate platform tools reference:
 | Platform | Detection | Load |
 |----------|-----------|------|
 | Claude Code | `Skill` tool available | — (native) |
-| Codex CLI / App | `AGENTS.md` loaded | `references/codex-tools.md` |
-| Gemini CLI | `GEMINI.md` loaded, `activate_skill` available | `references/gemini-tools.md` |
-| Copilot CLI | `.github/copilot-instructions.md` loaded | `references/copilot-tools.md` |
-| Cursor | `.cursor-plugin/` detected | `references/copilot-tools.md` |
-| OpenCode | `.opencode/` detected | `references/copilot-tools.md` |
+| Codex CLI / App | `AGENTS.md` loaded | `skills/using-dev-flow/references/codex-tools.md` |
+| Gemini CLI | `GEMINI.md` loaded, `activate_skill` available | `skills/using-dev-flow/references/gemini-tools.md` |
+| Copilot CLI | `.github/copilot-instructions.md` loaded | `skills/using-dev-flow/references/copilot-tools.md` |
+| Cursor | `.cursor-plugin/` detected | `skills/using-dev-flow/references/copilot-tools.md` |
+| OpenCode | `.opencode/` detected | `skills/using-dev-flow/references/copilot-tools.md` |
 
 Read the matching reference file. Its tool mapping rules apply for the entire session.
 

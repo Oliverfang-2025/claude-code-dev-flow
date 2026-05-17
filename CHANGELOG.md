@@ -1,5 +1,42 @@
 # CHANGELOG
 
+## [2.0.2] - 2026-05-15
+
+### E2E 方法论合并 + 阶段解耦
+
+#### 新增
+- E2E skill 消费上游产物（design/test-doc/plan）而非独立生成测试用例
+- 5 个 E2E 模板从骨架升级为完整模板（spec.js 735 行、api-chain 361 行、test-plan 406 行、operations-manual 143 行、business-flow 64 行）
+- e2e Phase 08 重构：8 Phase → 5 Phase + 条件分支（标准模式加载上游产物 / 独立模式分析遗留系统）
+- test-doc Phase 03 新增 P0/P1/P2 分级模型、四要素 OK 判定、通用测试原则权威定义
+- implement Phase 06 新增 Step 0 环境自检 Checklist（7 项）
+- commit Phase 10 新增 checkpoint tag 生命周期管理
+- verify Phase 08b 明确与 e2e 职责分界：复用产物、不重跑 Playwright
+- `helpers/e2e-playwright-patterns.md` — 10 个 Playwright 实战模式速查
+
+#### 变更
+- E2E 从 8 Phase 精简为 5 Phase，消除与上游阶段的重复分析
+- verifiers/e2e.md 内容合并至 skills/dev-flow:e2e/，verifiers 目录回归 3 个验证器
+
+---
+
+## [2.0.1] - 2026-05-15
+
+### 方法论深度整合 + Full Iron Law
+
+#### 新增
+- 13 个子 skill SKILL.md 从骨架升级为完整可执行指令文档（~800 → ~2400 行）
+- 精炼整合 superpowers 10 个 skill 全部方法论（TDD/并行调度/验证铁律/系统化调试等）
+- `_common.md` 增强：完整 Gate Function + 4 阶段调试流程 + Rationalization Prevention
+- `/dev-flow:full` Iron Law：design 交互确认 → 无人值守自动执行，不得跳过任何阶段
+
+#### 修复
+- E2E 路由顺序错误
+- 冲突处理文档引用缺失
+- 路径引用修正
+
+---
+
 ## [2.0.0] - 2026-05-14
 
 ### 多平台插件 + 专家组流程
@@ -28,7 +65,7 @@
 
 #### 新增
 - `.dev-flow.config.example.md`：230 行配置 schema 示例（项目通过此适配）
-- `verifiers/` 目录：4 个主动验证流程（build / quality-gate / schema-preflight / e2e）
+- `verifiers/` 目录：3 个主动验证流程（build / quality-gate / schema-preflight）
 - `patterns/` 目录：6 个按 stack 启用的代码模式（mybatis / vue2-element / jdk8-compat / ruoyi-error / fullstack-module / coding-standards）
 - `helpers/` 目录：3 个工具（module-nav / db-query / e2e-playwright-patterns）
 - `references/` 目录：详细规则（auto-mode / learning-pipeline）

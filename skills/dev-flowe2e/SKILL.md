@@ -1,7 +1,7 @@
 ---
 name: dev-flow:e2e
 description: "测试文档→Playwright脚本→执行→报告。Triggers: '/dev-flow:e2e', '跑 E2E', '测试', 'e2e'. Refactored: 8→5 Phase, decoupled from upstream stages."
-version: "4.0.0"
+version: "2.0.2"
 ---
 
 # E2E: 端到端测试

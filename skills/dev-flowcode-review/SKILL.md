@@ -1,7 +1,7 @@
 ---
 name: dev-flow:code-review
 description: "4专家并行审查git diff，Critical自动修复。Triggers: '/dev-flow:code-review', '审查代码', 'code review', 'review code'. 可在任意阶段手动触发。Merge: superpowers:requesting-code-review v5.1.0 + dispatching-parallel-agents v5.1.0 + receiving-code-review v5.1.0 + dev-flow phase 07."
-version: "2.0.0"
+version: "2.0.2"
 ---
 
 # Code-Review: 代码审查

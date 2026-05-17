@@ -1,7 +1,7 @@
 ---
 name: dev-flow:worktree
 description: "创建隔离git worktree + 环境初始化。Triggers: '/dev-flow:worktree', '建 worktree', '隔离开发'. Merge: superpowers:using-git-worktrees v5.1.0 + dev-flow phase 05."
-version: "2.0.0"
+version: "2.0.2"
 ---
 
 # Worktree: 隔离开发环境

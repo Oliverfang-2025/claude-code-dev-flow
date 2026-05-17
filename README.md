@@ -256,13 +256,12 @@ test_accounts:
 
 ## 🎨 内置能力库
 
-dev-flow 自给自足，内置 13 个能力（无需安装其他项目级 skill）：
+dev-flow 自给自足，内置 12 个能力（无需安装其他项目级 skill）：
 
-### Verifiers（4 - 主动验证流程）
+### Verifiers（3 - 主动验证流程）
 - **build.md** — 构建验证 4 步序列（清理→预扫描→编译→测试编译）
 - **quality-gate.md** — 代码质量门禁（NPE/SQL 注入/命名/错误处理 + stack 分支）
 - **schema-preflight.md** — DB / Domain / ORM 三件套对齐
-- **e2e.md** — E2E 7 阶段编排（环境→分析→生成→执行→诊断→回归→报告）
 
 ### Patterns（6 - 按 stack 启用）
 - **orm/mybatis** — MyBatis 6 步规范
@@ -388,7 +387,7 @@ dev-flow 欢迎 PR！
 ## 📜 版本历史
 
 - **v2.0.2**（2026-05-15）E2E 方法论合并 + 阶段解耦
-  - 合并 MES 项目 E2E 实战经验：16 条强制门禁、API 驱动全链路模式、12 个 Playwright 实战模式、测试数据清理
+  - 合并 MES 项目 E2E 实战经验：16 条强制门禁、API 驱动全链路模式、10 个 Playwright 实战模式、测试数据清理
   - 5 个 E2E 模板从骨架升级为完整模板（spec.js 735 行、api-chain 361 行、test-plan 406 行、operations-manual 143 行、business-flow 64 行）
   - e2e Phase 08 重构：8 Phase → 5 Phase + 条件分支（标准模式加载上游产物 / 独立模式分析遗留系统）
   - test-doc Phase 03 新增权威定义：P0/P1/P2 分级模型、四要素 OK 判定、通用测试原则

@@ -1,7 +1,7 @@
 ---
 name: dev-flow:submit-learnings
 description: "学习数据提交PR（可选）。Triggers: '/dev-flow:submit-learnings', '提交学习', 'submit learnings'. Merge: dev-flow phase 12 + writing-skills (精简)."
-version: "2.0.0"
+version: "2.0.2"
 ---
 
 # Submit-Learnings: 学习数据提交
