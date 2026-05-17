@@ -91,8 +91,8 @@ optional "build"   "frontend_install"
 optional "paths"   "worktree_root"
 
 # 5b. Detect unchanged template values that pass presence checks but will fail for real projects.
-if echo "$FRONTMATTER" | grep -qE "ktg-mes|ktg-mes-ui|my-project|yxjs-cim01-wt"; then
-  warn "config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project"
+if echo "$FRONTMATTER" | grep -qE "my-project|example-project|your-project|src/main/java/com/example"; then
+  warn "config still contains generic example values; edit .dev-flow/config.md for your project"
 fi
 
 # 6. Top-level sections (test_accounts / patterns_enabled are list keys, not nested)

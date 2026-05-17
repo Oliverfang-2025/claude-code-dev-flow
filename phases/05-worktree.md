@@ -1,4 +1,4 @@
-﻿# Phase 05 — Worktree Setup
+# Phase 05 — Worktree Setup
 
 > Trigger: `/dev-flow:worktree` or automatic after implementation plan.
 

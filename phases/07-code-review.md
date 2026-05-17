@@ -1,4 +1,4 @@
-﻿# Phase 07 — Code Review
+# Phase 07 — Code Review
 
 > Trigger: `/dev-flow:code-review` (manual) or automatic after implementation completes.
 

@@ -34,26 +34,24 @@
 
 ## §update-flow-state
 
-每个 phase 完成时更新 flow-state：
+每个 phase 完成时更新 flow-state。主干优先使用 `state/flow-state.md` 中的 `## Phase Status` 表；旧的 `### Phase {NN}` 段落仅作兼容读取。
 
 ```markdown
-### Phase {NN}: {Name}
-- status: completed
-- completed_at: {ISO timestamp}
-- outputs: {产出文件路径或字段列表}
-- duration: {分钟数，可选}
-- learnings_captured: {本 phase 写入 learnings.md 的条数}
+| {NN} | {Name} | completed | {验证命令/报告路径/产出文件/关键证据} | {YYYY-MM-DD HH:mm:ss} |
 ```
 
 如果 phase 失败：
 
 ```markdown
-### Phase {NN}: {Name}
-- status: failed
-- failed_at: {timestamp}
-- failure_reason: {根因}
-- next_action: {重试 / Stop-and-replan / 输出问题等待用户回复}
+| {NN} | {Name} | failed | {根因证据 + next_action} | {YYYY-MM-DD HH:mm:ss} |
 ```
+
+硬规则：
+
+- `completed` / `failed` / `skipped` 必须有非空 evidence。
+- `skipped` 的 evidence 必须说明原因、风险和用户是否接受。
+- 优先用 `scripts/dev-flow-set-phase.ps1` 更新阶段，用 `scripts/dev-flow-log.ps1` 追加 Verification / RED GREEN / Root Cause / Review / Waiver / Learning 证据。
+- 不要用“测试通过了”替代证据；必须写明命令、报告路径、SQL/API 断言或浏览器操作结果。
 
 ## §gate-verification
 

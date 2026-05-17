@@ -1,4 +1,4 @@
-﻿# Phase 10 — Git Commit
+# Phase 10 — Git Commit
 
 > Trigger: `/dev-flow:commit` or automatic after merge verification completes.
 

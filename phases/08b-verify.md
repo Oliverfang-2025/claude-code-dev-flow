@@ -1,4 +1,4 @@
-﻿# Phase 08b — Business Closure Verify
+# Phase 08b — Business Closure Verify
 
 > Trigger: `/dev-flow:verify` or automatic after `/dev-flow:e2e` completes (standard / full preset).
 > 来源：吸收 yx-flow verify 阶段，作为 dev-flow 的业务闭环验证环节。

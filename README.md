@@ -1,4 +1,4 @@
-﻿# Claude Code Dev-Flow
+# Claude Code Dev-Flow
 
 > **通用开发全流程编排器**：从需求到 commit，13 个 phase 编排。
 > 通过 `.dev-flow/config.md` 适配任意技术栈（Java/Python/Node/Go/etc.）。
@@ -115,7 +115,7 @@ OK   project.name configured
 OK   stack.language configured
 OK   build.backend_full configured
 OK   paths.plan_dir configured
-WARN config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project
+WARN config still contains generic example values; edit .dev-flow/config.md for your project
 Doctor passed with warnings.
 ```
 
@@ -252,7 +252,7 @@ test_accounts:
 
 完整 230 行 schema 见 [.dev-flow.config.example.md](.dev-flow.config.example.md)。
 
-安装后请把模板中的 `my-project`、`ktg-mes`、`ktg-mes-ui` 等示例值改成真实项目值；doctor 会对这些示例值给出 warning。
+安装后请把模板中的 `my-project`、`example-project`、`your-project` 等通用示例值改成真实项目值；doctor 会对这些通用示例值给出 warning。
 
 ## 🎨 内置能力库
 

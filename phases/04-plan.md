@@ -1,4 +1,4 @@
-﻿# Phase 04 — Implementation Plan
+# Phase 04 — Implementation Plan
 
 > Trigger: `/dev-flow:plan` or automatic after test document generation.
 

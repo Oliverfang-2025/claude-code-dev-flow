@@ -454,6 +454,8 @@ trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure |
 
 ## Part XI: Dev-Flow 集成
 
+被 `/dev-flow:e2e` 编排调用时，先 Read `phases/08-e2e.md` 确认前置条件、P0/P1 门禁和下一阶段路由；本文件负责具体 E2E 执行方法。
+
 ### 执行步骤
 
 1. **Environment Setup** — 按 implement Step 0 模式启动后端+前端
