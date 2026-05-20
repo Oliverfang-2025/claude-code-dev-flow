@@ -10,13 +10,16 @@ version: "2.0.2"
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 09 (merge-verify) = completed
-- quick 通道允许跳过 Phase 08 (e2e) 和 Phase 09 (merge-verify)
-- 前置不满足 → 提示先做缺失阶段 / 用户确认跳过
+- 读取 flow-state 中 `preset` 字段：
+  - **preset=quick**：跳过 Phase 08/09 前置检查，直接进入 commit
+  - **preset=standard/full**：要求 Phase 09 (merge-verify) = completed
+  - **无 preset**（单阶段调用）：要求 Phase 09 = completed，用户确认可跳过
+- 前置不满足 → 按 preset 规则处理（quick 自动跳过，其他提示先做缺失阶段）
 
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 原子提交原则
 
@@ -75,7 +78,7 @@ commit 后提示用户确认是否 push。不自动执行。
 
 ### 执行步骤
 
-Read `phases/10-commit.md`，按指令执行：
+Read `{skill_base}/phases/10-commit.md`，按指令执行：
 
 1. **Review All Changes** — `git diff` 审查所有变更
 2. **Categorize Changes** — 按 Part I 的分组策略分类
@@ -86,8 +89,8 @@ Read `phases/10-commit.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 下一步建议：
 - `/dev-flow:submit-learnings`（可选）

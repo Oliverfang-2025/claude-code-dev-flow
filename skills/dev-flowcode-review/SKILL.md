@@ -12,6 +12,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 审查发起（来自 superpowers:requesting-code-review）
 
@@ -223,16 +224,17 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 执行步骤
 
-Read `phases/07-code-review.md`，按指令执行：
+Read `{skill_base}/phases/07-code-review.md`，按指令执行：
 
 1. **Get Git Diff** — 确定基准 SHA，获取完整 diff
-2. **Load Review Templates** — Read `prompts/review-{role}.md`
+2. **Load Review Templates** — Read `{skill_base}/prompts/review-{role}.md`
 3. **Graph Pre-screening** — 如图谱工具可用，预筛高风险区域
 4. **Parallel Expert Dispatch** — 按预设确定参与专家
 5. **Aggregate Results** — 按严重级别分组
 6. **Auto-Fix Loop** — Critical 自动修复（最多 3 轮）
-7. **Update Flow State** — Phase 07 → completed
-8. **Capture Learning** — 记录审查经验
+7. **Full Preset Spot-Check** — preset=full 时：Critical 修复完成后，派 2 位专家（architect + 最相关领域）抽查修复区域，确认无回归
+8. **Update Flow State** — Phase 07 → completed
+9. **Capture Learning** — 记录审查经验
 
 ### 使用模板
 
@@ -252,8 +254,8 @@ Read `phases/07-code-review.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步（preset 感知）：
 - quick preset → `/dev-flow:commit`

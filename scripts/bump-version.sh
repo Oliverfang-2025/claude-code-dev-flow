@@ -12,11 +12,13 @@ BUMP_TYPE="${1:-patch}"
 DRY_RUN=false
 SYNC_SP_PATH=""
 
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --dry-run) DRY_RUN=true ;;
     --sync-superpowers) shift; SYNC_SP_PATH="${1:-}" ;;
+    major|minor|patch) BUMP_TYPE="$1" ;;
   esac
+  shift
 done
 
 if [ ! -f "$CONFIG" ]; then
@@ -68,16 +70,42 @@ for rel_path in $FILES; do
     continue
   fi
 
+  # Check if this file has a custom linePattern
+  LINE_PATTERN=$(python3 -c "
+import json
+cfg = json.load(open('$CONFIG'))
+for f in cfg.get('files', []):
+    if f['path'] == '$rel_path' and 'linePattern' in f:
+        print(f['linePattern'])
+        break
+" 2>/dev/null || python -c "
+import json
+cfg = json.load(open('$CONFIG'))
+for f in cfg.get('files', []):
+    if f['path'] == '$rel_path' and 'linePattern' in f:
+        print(f['linePattern'])
+        break
+" 2>/dev/null)
+
   if [ "$DRY_RUN" = true ]; then
     echo "  WOULD UPDATE: $rel_path ($CURRENT → $NEW_VERSION)"
   else
-    # Replace version in file
-    if [[ "$(uname)" == "Darwin" ]]; then
-      sed -i '' "s/\"version\": \"$CURRENT\"/\"version\": \"$NEW_VERSION\"/g" "$file"
-      sed -i '' "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$file"
+    if [ -n "$LINE_PATTERN" ]; then
+      # Use linePattern for YAML-style files (e.g., ^version: → version: "NEW")
+      if [[ "$(uname)" == "Darwin" ]]; then
+        sed -i '' "s/\\(${LINE_PATTERN}\\) \"${CURRENT}\"/\\1 \"${NEW_VERSION}\"/g" "$file"
+      else
+        sed -i "s/\\(${LINE_PATTERN}\\) \"${CURRENT}\"/\\1 \"${NEW_VERSION}\"/g" "$file"
+      fi
     else
-      sed -i "s/\"version\": \"$CURRENT\"/\"version\": \"$NEW_VERSION\"/g" "$file"
-      sed -i "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$file"
+      # Default JSON pattern
+      if [[ "$(uname)" == "Darwin" ]]; then
+        sed -i '' "s/\"version\": \"$CURRENT\"/\"version\": \"$NEW_VERSION\"/g" "$file"
+        sed -i '' "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$file"
+      else
+        sed -i "s/\"version\": \"$CURRENT\"/\"version\": \"$NEW_VERSION\"/g" "$file"
+        sed -i "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$file"
+      fi
     fi
     echo "  UPDATED: $rel_path"
   fi

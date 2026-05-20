@@ -17,6 +17,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 完成开发分支（来自 superpowers:finishing-a-development-branch）
 
@@ -254,11 +255,11 @@ git worktree prune  # 自愈：清理任何过时的注册
 
 ### 执行步骤
 
-Read `phases/09-merge-verify.md`，按指令执行：
+Read `{skill_base}/phases/09-merge-verify.md`，按指令执行：
 
-1. **Merge** — 使用 Part I Step 5 选项 1 的完整流程
+1. **Merge** — 读取 flow-state 中 `preset` 字段：有 preset（编排模式）→ 直接执行 Part I Step 5 选项 1（本地合并），不弹出选项菜单；无 preset（单阶段调用）→ 执行 Part I Step 4 呈现选项菜单
 2. **List Changed Files** — 展示合并变更
-3. **Post-Merge Code Review** — 4 专家并行 review（1 轮，最多 3 次修复）
+3. **Post-Merge Code Review** — 按 preset 调整：standard = 1 轮 4 专家；full = 1 轮 4 专家 + Critical 修复后再 1 轮交叉抽查
 4. **Post-Merge E2E** — 全量重跑 P0+P1
 5. **Cleanup** — 使用 Part I Step 6 的 Provenance 检查流程
 6. **Update Flow State** — Phase 09 → completed
@@ -274,7 +275,7 @@ Read `phases/09-merge-verify.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:commit`

@@ -18,6 +18,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 计划编写规范（来自 superpowers:writing-plans）
 
@@ -104,11 +105,12 @@ def function(input):
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: PASS
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: 标记模块完成**
 
-```bash
-git add tests/path/test.py src/path/file.py
-git commit -m "feat: add specific feature"
+```
+# 不在此处执行 git commit
+# commit 由 Phase 10 (dev-flow:commit) 统一处理
+echo "Module complete: {module-name}"
 ```
 ````
 
@@ -139,7 +141,7 @@ git commit -m "feat: add specific feature"
 
 ### 执行步骤
 
-Read `phases/04-plan.md`，按指令执行：
+Read `{skill_base}/phases/04-plan.md`，按指令执行：
 
 1. **Anti-Hallucination Verification** — Glob/Grep 验证所有文件路径
 2. **Generate Implementation Plan** — 基于规范产出任务清单
@@ -153,7 +155,7 @@ Read `phases/04-plan.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:worktree`

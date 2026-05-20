@@ -33,7 +33,7 @@ Create a flow-state tracking file:
 
 - **Path**: `PLAN/YYYYMMDD_NN_xxx-flow-state.md`
 - **Content**: Use the template from `state/flow-state.md`
-- Initialize all 10 phases with status `pending`
+- Initialize all 13 phases (01-12 + 08b) with status `pending`
 - Set Phase 1 status to `in_progress`
 
 ### Step 2: Load Design Template

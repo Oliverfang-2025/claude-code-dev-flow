@@ -250,6 +250,8 @@ Per CLAUDE.md, the following files must NOT be committed:
 
 #### 7.1 读取 flow-state 中的学习记录
 
+**错误处理**：flow-state 不存在或无 learning 区块 → 跳过本步骤，输出"无学习数据可汇总"。.dev-flow/learnings.md 不存在 → 首次创建（含 header 和 Phase 分区模板）。文件损坏（非 markdown 格式）→ 备份为 .dev-flow/learnings.md.bak 后重新创建。
+
 扫描 flow-state 中每个 Phase 的 learning 区块，提取：
 - 编译失败及解决方式
 - Review 发现的问题模式

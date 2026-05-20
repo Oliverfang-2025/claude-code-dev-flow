@@ -16,6 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 执行模式选择
 
@@ -258,9 +259,9 @@ npm test path/to/test.test.ts
 
 ### 每个 Task 的执行循环
 
-1. 派 implementer subagent（附完整 task 文本 + 上下文，**不让 subagent 自己读 plan 文件**）
+1. 派 implementer subagent（附完整 task 文本 + 上下文 + **TDD 指令**，**不让 subagent 自己读 plan 文件**）。TDD 指令内容：必须先写测试确认失败（RED），再写最小实现使其通过（GREEN）。测试优先于实现代码，违反则 subagent 产出无效
 2. Subagent 有问题 → 回答问题并提供额外上下文，然后重新派发
-3. Subagent 完成 → 派 spec reviewer subagent 检查合规性
+3. Subagent 完成 → 派 spec reviewer subagent 检查合规性（含 **TDD 检查**：验证测试文件先于实现文件存在，RED→GREEN 顺序正确。TDD 不合规 → 直接退回重做，不走 code quality review）
    - 不合规 → implementer（同一 subagent）修 → spec reviewer 重新审
    - **spec review 未通过时不开始 code quality review（顺序很重要）**
 4. Spec 合规 → 派 code quality reviewer subagent
@@ -320,7 +321,7 @@ npm test path/to/test.test.ts
 
 ### 执行步骤
 
-Read `phases/06-implement.md`，按指令执行：
+Read `{skill_base}/phases/06-implement.md`，按指令执行：
 
 1. **Environment Self-Check (Step 0)** — 标准环境自检清单：
    - [ ] worktree 目录存在且可写
@@ -349,7 +350,7 @@ Read `phases/06-implement.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:code-review`

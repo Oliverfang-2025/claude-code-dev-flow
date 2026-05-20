@@ -4,7 +4,7 @@
 
 ## Objective
 
-Merge the worktree branch back to the main workspace and perform **1 round** of code review + E2E testing to ensure integration quality.
+Merge the worktree branch back to the main workspace. Code review and E2E testing rounds are **preset-aware**: standard = 1 round each; full = 2 rounds each (1st round + Critical fix + 2nd round cross-verification).
 
 > 与 Phase 07 (WT 内 review) + Phase 08 (WT 内 E2E) 形成总 3 轮上限（review-strategy.md §自动修复循环规则）。Phase 09 不再做第二轮 review/E2E，避免冗余；如有 Critical 残留按 review-strategy 在本阶段内最多再修复 3 次。
 

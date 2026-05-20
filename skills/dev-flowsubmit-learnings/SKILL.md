@@ -16,6 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 经验提取原则（精炼自 superpowers:writing-skills）
 
@@ -57,14 +58,14 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 执行步骤
 
-Read `phases/12-submit-learnings.md`，按指令执行：
+Read `{skill_base}/phases/12-submit-learnings.md`，按指令执行：
 
 1. **Check for New Learnings** — 读取 flow-state 中的 Learnings 表
 2. **Deduplicate** — 按 Part I 的去重规则与 `.dev-flow/learnings.md` 比对
 3. **Merge** — 增量合并新经验到 `.dev-flow/learnings.md`
 4. **Create Branch** — `learning/{YYYYMMDD}-{flow-id}`
 5. **Commit** — 提交 learnings + metrics 变更
-6. **Push + PR** — push 后输出 PR 创建命令（不自动创建 PR）
+6. **Push + PR** — 确定目标仓库：从 `{skill_base}/.git/config` 获取 upstream remote URL（即 dev-flow 插件仓库地址）。push 到该仓库，输出 PR 创建命令（不自动创建 PR）。无 remote 配置时提示用户手动指定
 
 ### 完成动作
 

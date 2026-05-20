@@ -15,6 +15,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## 版本检查
 
@@ -54,7 +55,7 @@ v2.0.0 (2026-05-14)
 
 ## 执行步骤
 
-Read `phases/11-update.md`，按指令执行：
+Read `{skill_base}/phases/11-update.md`，按指令执行：
 
 1. **Check Version** — 读取当前版本，拉取远程标签
 2. **Compare** — 判断是否有更新
@@ -67,7 +68,11 @@ Read `phases/11-update.md`，按指令执行：
 如果更新后发现问题：
 
 ```bash
-cd .claude/skills/dev-flow  # 或 plugin 对应路径
+cd {skill_base}  # 从 flow-state 获取 skill 安装路径
+# Claude Code: .claude/skills/dev-flow
+# Codex: .codex/skills/dev-flow
+# Gemini CLI: gemini-extension.json 注册路径
+# Copilot/Cursor: 插件注册路径
 git checkout <previous-sha>
 ```
 

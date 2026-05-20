@@ -17,6 +17,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ---
 
@@ -90,10 +91,10 @@ After all TC:
 
 ## Part II: 执行步骤
 
-Read `phases/03-test-doc.md`，按指令执行：
+Read `{skill_base}/phases/03-test-doc.md`，按指令执行：
 
 1. **Load Design Document** — Read design-doc
-2. **Load Test Template** — Read `prompts/test-doc-template.md`
+2. **Load Test Template** — Read `{skill_base}/prompts/test-doc-template.md`
 3. **Generate Test Cases** — 基于设计文档生成测试用例
    - P0: 核心业务流程（100% 覆盖）
    - P1: 重要辅助流程（100% 覆盖）
@@ -110,7 +111,7 @@ Read `phases/03-test-doc.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:plan`

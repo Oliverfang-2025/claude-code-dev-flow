@@ -46,7 +46,6 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
    - kebab-case, max 40 characters
    - Example: `feature/20260424-wafer-warehouse-receipt`
 
-### Step 2: Invoke using-git-worktrees Skill
 
 ### Step 2: Create Worktree
 
@@ -112,7 +111,8 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 |-----------|--------|
 | Branch name exists | Append `-v2`, `-v3` |
 | npm install fails | `npm cache clean --force && npm install` |
-| Maven build fails | Do NOT proceed until fixed |
+| Maven build fails | Do NOT proceed until fixed. **询问用户**：1) 修复后重试 2) 删除 worktree 并放弃 3) 保留破损 worktree 手动处理 |
 | EnterWorktree fails | Fall back to `git worktree add` |
+| npm/Maven 失败后 worktree 破损 | 用户选择删除时：`cd {主仓库} && git worktree remove {worktree路径} && git branch -d {分支名}`。确认删除成功后标记 Phase 05 = failed |
 
 

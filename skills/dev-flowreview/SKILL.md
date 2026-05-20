@@ -16,6 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 并行专家调度（来自 superpowers:dispatching-parallel-agents）
 
@@ -96,20 +97,19 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 执行步骤
 
-Read `phases/02-review.md`，按指令执行：
-
+Read `{skill_base}/phases/02-review.md`，按指令执行：
 1. **Load Design Document** — Read design-doc
-2. **Load Review Templates** — Read `prompts/review-{role}.md`
+2. **Load Review Templates** — Read `{skill_base}/prompts/review-{role}.md`
 3. **Determine Expert Panel** — 按 preset 确定参与专家：
    - standard: 2-3 views（按改动类型选最相关）
    - full: 4 views（architect + backend + frontend + database）
 4. **Parallel Expert Dispatch** — 按 Part I 的调度模式并行派发
 5. **Aggregate Results** — 按严重级别分组（Critical / Important / Minor）
 6. **Auto-Fix Loop** — Critical 自动修复（最多 3 轮）
+7. **Full Preset Round 2** — preset=full 时：交叉验证（architect 审 backend 的修复，backend 审 frontend 的修复等），确保修复未引入新问题
+8. **Update Flow State** — Phase 02 → completed
+9. **Capture Learning** — 记录审查经验
 7. **Update Flow State** — Phase 02 → completed
-8. **Capture Learning** — 记录审查经验
-
-### 使用模板
 
 - `prompts/review-architect.md`
 - `prompts/review-backend.md`
@@ -129,7 +129,7 @@ Read `phases/02-review.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:test-doc`

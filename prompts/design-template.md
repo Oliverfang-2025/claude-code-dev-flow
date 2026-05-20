@@ -204,8 +204,8 @@ INSERT statements
 
 ## 11. 前端页面（含 ASCII 线框图 + UI/UX 设计系统）
 
-### 11a. UI/UX 设计系统（由 ui-ux-pro-max 生成）
-<!-- 由 Step 2.5 自动注入，包含：
+### 11a. UI/UX 设计系统（按需填写，如启用 ui-ux-pro-max skill 则自动生成）
+<!-- 按需填写（如前端变更涉及 UI/UX 则填写，否则标注 N/A）。包含：，包含：
 - 推荐风格名称 + 选择理由
 - 完整色板（CSS 变量格式：--primary, --on-primary, --secondary, --accent, --background, --foreground, --card, --muted, --border, --destructive, --ring）
 - 字体方案（标题字体 + 正文字体 + mood + Google Fonts URL）

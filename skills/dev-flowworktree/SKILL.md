@@ -16,6 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: Worktree 管理（来自 superpowers:using-git-worktrees）
 
@@ -184,7 +185,7 @@ npm test / cargo test / pytest / go test ./... / {{config.build.backend_full}}
 
 ### 执行步骤
 
-Read `phases/05-worktree.md`，按指令执行：
+Read `{skill_base}/phases/05-worktree.md`，按指令执行：
 
 1. **Environment Detection** — Step 0 检测当前环境
 2. **Generate Branch Name** — 从实施计划提取描述
@@ -204,7 +205,7 @@ Read `phases/05-worktree.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:implement`

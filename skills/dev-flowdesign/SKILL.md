@@ -16,6 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。后续占位符按 config 替换。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 需求探索（来自 superpowers:brainstorming）
 
@@ -116,10 +117,10 @@ Spec 自审通过后，请用户审阅：
 
 ### 执行步骤
 
-Read `phases/01-design.md`，按指令执行：
+Read `{skill_base}/phases/01-design.md`，按指令执行：
 
 1. **Initialize Flow State** — 创建 `{{config.paths.plan_dir}}YYYYMMDD_NN_xxx-flow-state.md`
-2. **Load Design Template** — Read `prompts/design-template.md`
+2. **Load Design Template** — Read `{skill_base}/prompts/design-template.md`
 3. **Write Design Document** — 按 13 章结构产出设计文档
 4. **Gate Verification** — 13 章完整性 + 场景完整性 + 数据样本 + 线框图
 5. **Update Flow State** — Phase 01 → completed
@@ -138,8 +139,8 @@ Read `phases/01-design.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步（preset 感知）：
 - quick preset → `/dev-flow:plan`

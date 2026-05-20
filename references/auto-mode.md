@@ -32,7 +32,7 @@ G1 任务覆盖      所有 Task Done + 无越界改动 + 需求全实现
 G2 编译+Lint     `{{config.build.backend_full}}` 0 error + lint 0 error
 G3 设计一致性    字段/API/权限三点 = design-doc（任一缺失 → BLOCKED）
 G4 浏览器验证    core path 走通 + console 0 新增 error
-G5 E2E 覆盖      P0 100% + P1 100%（生产环境无不通过的 E2E 用例）
+G5 E2E 覆盖      standard: P0 100% + P1 100%（硬门禁）/ full 额外 P2 ≥ 80%
 
 🟡 软门（SHOULD PASS — 不过可放行但记录风险）
 
@@ -122,7 +122,7 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 01-design ──→ 02-review ──→ 03-test-doc ──→ 04-plan ──→ 05-worktree
                                                                │
                                                                ▼
-13-submit-learnings (可选)
+12-submit-learnings (可选)
        ↑
 10-commit ←── 09-merge-verify ←── 08b-verify ←── 08-e2e ←── 07-code-review ←── 06-implement
                   │    │              │             │

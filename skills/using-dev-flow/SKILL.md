@@ -70,16 +70,17 @@ When a user message matches, invoke the most specific skill first:
 
 ## Three-Tier Preset Routing
 
-| Preset | Files | Skills Executed |
-|--------|-------|-----------------|
-| **quick** (S) | 1-3 files, known pattern | design → plan → worktree → implement → code-review → commit |
-| **standard** (M) | 4-15 files, 1-2 modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit |
-| **full** (L) | 16+ files, 3+ modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit |
+| Preset | Files | Skills Executed | Gate 严格度 |
+|--------|-------|-----------------|------------|
+| **quick** (S) | 1-3 files, known pattern | design → plan → worktree → implement → code-review → commit | 轻量：1 视角 review，跳过 E2E/verify/merge-verify |
+| **standard** (M) | 4-15 files, 1-2 modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit | 标准：1 轮 review，P0+P1 门禁，verify 可选 |
+| **full** (L) | 16+ files, 3+ modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit | 最严：2 轮 review，P0+P1+P2 门禁，verify 必选 |
 
 **full 预设 Iron Law：**
 - Phase 01 (design) 是唯一交互阶段：所有需求问题在此逐一确认
 - design 文档确认后进入无人值守模式：Phase 02~10 自动按序执行，不暂停等待用户
 - 不得跳过任何阶段：跳过 = 违反 Iron Law
+- Gate 严格度提升：review 2 轮交叉验证、code-review Critical 修复后抽查、E2E P2 ≥ 80%、merge-verify 2 轮、verify 必选
 
 **How to choose:** When in doubt, use standard. First-time users should use standard or full. If quick scope exceeds 3 files, escalate to standard.
 ## Red Flags

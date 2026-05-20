@@ -19,6 +19,7 @@ version: "2.0.2"
 2. 解析 frontmatter（YAML）为变量字典 `config`
 3. 后续 Read phase / prompt 文件时，遇 `{{config.path.to.value}}` 占位符 → 用 config 替换
 4. 缓存解析结果，整个会话期内有效
+5. **记录 skill 安装路径**：确定本 skill 的安装根目录（即包含 `phases/`、`prompts/` 等子目录的目录），写入 flow-state 的 `skill_base` 字段。后续所有子 skill 的 `Read phases/NN.md`、`Read prompts/xxx.md` 等引用必须使用 `{skill_base}/phases/NN.md` 绝对路径，确保在 worktree 模式下路径不失效
 
 ### 配置缺失处理
 
@@ -82,6 +83,21 @@ dev-flow v2.0 自包含，不依赖外部 superpowers 插件。所有能力内�
 7. **子 skill 执行** — 严格按 phase 文件步骤
 8. **更新 flow-state** — 完成时调用 `phases/_common.md §update-flow-state`
 9. **提示下一步** — 输出本阶段完成 + 下一步建议命令（根据当前 preset）
+
+## 预设差异矩阵
+
+standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 skill 通过读取 flow-state 中的 `preset` 字段决定行为：
+
+| 维度 | quick | standard | full |
+|------|-------|----------|------|
+| 设计评审 | 跳过 | 1 轮 4 专家并行 | 2 轮：第 1 轮 4 专家 → 修复 → 第 2 轮交叉验证 |
+| 代码审查 | 1 视角精简 | 1 轮 4 专家 | 1 轮 4 专家 + Critical 自动修复后再 1 轮抽查 |
+| E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
+| merge-verify 审查 | 跳过 | 1 轮 | 2 轮（同 code-review 模式）|
+| Phase 08b (verify) | 跳过 | 可选（非 gate） | 必选（gate） |
+| Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-10 不暂停 |
+
+子 skill 读取 preset 的方式：`Read flow-state → 提取 preset 字段 → 按 preset 选择对应行为分支`。
 
 ## 预设编排（Preset Orchestration）
 

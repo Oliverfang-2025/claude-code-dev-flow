@@ -11,11 +11,13 @@ version: "2.0.2"
 ## 前置检查
 
 - 验证 flow-state 中 Phase 08 (e2e) = completed
-- 前置不满足 → 提示先做 e2e / 用户确认跳过
+- **preset 感知**：full 预设下本阶段为必选 gate，不可跳过；standard 预设下为可选
+- 前置不满足 → full: 阻断并提示先完成 e2e / standard: 提示跳过或继续
 
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 业务验证原则（来自 superpowers:verification-before-completion）
 
@@ -66,7 +68,7 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 执行步骤
 
-Read `phases/08b-verify.md`，按指令执行：
+Read `{skill_base}/phases/08b-verify.md`，按指令执行：
 
 1. **Audit Trail Verification** — 审计演示路径可走通
 2. **User Journey Verification** — 用户操作动线不断裂
@@ -78,7 +80,7 @@ Read `phases/08b-verify.md`，按指令执行：
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:merge-verify`

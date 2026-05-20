@@ -16,6 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。配置中应包含：
+n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 - `build.frontend_url` / `build.frontend_port` / `build.backend_port`
 - `e2e.api_prefix` / `e2e.db_connection` / `e2e.test_accounts`
 - `e2e.base_data_requirements`（基础数据需求）
@@ -64,10 +65,18 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 - Data 回查具体化为：API/DB 持久化验证（禁止仅靠 UI toast）
 
 #### 全流程 OK 判定
+#### 全流程 OK 判定（preset 感知）
 
+**standard 门禁：**
 1. P0 用例 100% 通过
-2. 关键数据链完整可追溯
-3. 执行质量达标：无 404、无未处理二次弹框、无 error toast
+2. P1 用例 100% 通过
+3. 关键数据链完整可追溯
+4. 执行质量达标：无 404、无未处理二次弹框、无 error toast
+5. 最终数据产物落盘
+
+**full 额外门禁：**
+6. P2 用例通过率 ≥ 80%
+7. 所有 P2 失败用例必须有归因记录（脚本/环境/业务/数据四类）
 4. 最终数据产物落盘
 
 ### E2E 执行原则
@@ -268,7 +277,7 @@ ELSE:
 2. 环境检查：按 `dev-flow:implement` Step 0 自检模式验证环境；追加 E2E 特有的鉴权三连验证
 3. 测试账号准备：加载配置、验证权限、预热 Session
 4. 基础数据检查：执行 `dev-flow:test-doc` 产出的幂等 SQL（如有）；否则按 config 中 baseDataRequirements 执行
-5. Checkpoint Tag：创建 Git tag `dev-flow-checkpoint-{session_id}`（生命周期由 `dev-flow:commit` Part I-B 管理）
+5. Checkpoint Tag：先验证 git user identity（`git config user.name` + `git config user.email`），缺失则从主仓库或 global config 继承（`git -C {skill_base} config user.name`）。然后创建 Git tag `dev-flow-checkpoint-{session_id}`（生命周期由 `dev-flow:commit` Part I-B 管理）
 
 **门禁：** 环境+账号+基础数据就绪
 
@@ -314,8 +323,8 @@ FOR each TC:
     执行测试 -> 收集诊断 -> 记录产出
     if PASS: 继续
     else:
-      - 暂时性错误 -> 重试 3 次
-      - 测试脚本错误 -> 自动修复循环（最多 3 轮，仅限脚本层：选择器、等待策略、测试数据）
+      - 暂时性错误 -> **retry 计数器**：重试 3 次（仅瞬态：网络抖动、服务闪断、超时）。retry 和 fix 使用独立计数器，retry 不消耗 fix 轮次
+      - 测试脚本错误 -> **fix 计数器**：自动修复循环（最多 3 轮，仅限脚本层：选择器、等待策略、测试数据）。fix 计数器与 retry 计数器独立
       - 生产代码 bug -> 标记 BLOCKED，报告用户（修复由 dev-flow:implement 负责）
       - 落库失败 -> 直接判 FAIL 并定位
 
@@ -485,8 +494,8 @@ output/skill-runs/{session_id}/：manuals/ plans/ script/ data/ reports/
 
 ### 完成动作
 
-Read `phases/_common.md §update-flow-state`
-Read `phases/_common.md §capture-learning`
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
 
 输出完成信息 + 建议下一步: `/dev-flow:verify`
 
