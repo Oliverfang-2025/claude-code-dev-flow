@@ -26,7 +26,7 @@
 | 检查项 | 命令 | 不通过时 |
 |--------|------|---------|
 | worktree 目录存在 | `ls {worktree路径}` | ❌ 标记 BLOCKED |
-| 项目环境变量 | `{{config.build.env_check}}` | `source .env` 或项目自定义 |
+| 项目环境变量 | 按 `config.build.env_check` 中定义的各项逐一检查 | `source .env` 或项目自定义 |
 | 旧构建进程 | `{{config.platform.process_list}}` | `{{config.platform.process_kill}}` |
 | 端口未被占用 | `netstat -ano \| findstr {{config.build.backend_port}} \| findstr LISTENING` | kill 占用进程 |
 | 后端可编译 | `{{config.build.backend_full}}` | 修复后继续 |
