@@ -103,6 +103,7 @@ Read `{skill_base}/phases/02-review.md`，按指令执行：
 3. **Determine Expert Panel** — 按 preset 确定参与专家：
    - standard: 4 专家（architect + backend + frontend + database）并行
    - full: 4 专家（architect + backend + frontend + database）并行
+   - quick: 跳过（Router 规定 quick 不做设计评审）
 4. **Parallel Expert Dispatch** — 按 Part I 的调度模式并行派发
 5. **Aggregate Results** — 按严重级别分组（Critical / Important / Minor）
 6. **Auto-Fix Loop** — Critical 自动修复（最多 3 轮）

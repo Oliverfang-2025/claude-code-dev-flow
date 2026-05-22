@@ -90,7 +90,7 @@ git pull origin main
 grep '"version"' package.json
 
 # 重新体检业务项目配置（从业务项目根目录执行）
-bash .claude/skills/dev-flow/scripts/doctor.sh
+bash {skill_base}/scripts/doctor.sh  # Windows 用 powershell -File {skill_base}/scripts/doctor.ps1
 ```
 
 ### Step 8: Output Result

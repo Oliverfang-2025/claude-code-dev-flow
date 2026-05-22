@@ -7,7 +7,8 @@
     "install-skill-win": "powershell -ExecutionPolicy Bypass -File scripts/install.ps1",
     "doctor": "bash scripts/doctor.sh",
     "doctor-win": "powershell -ExecutionPolicy Bypass -File scripts/doctor.ps1",
-    "version": "bash scripts/bump-version.sh"
+    "version": "bash scripts/bump-version.sh",
+    "version-win": "powershell -ExecutionPolicy Bypass -File scripts/bump-version.ps1"
   },
   "keywords": [
     "claude-code",

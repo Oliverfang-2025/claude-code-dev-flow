@@ -99,16 +99,18 @@ async function apiDel(url) {
   return { resp, body };
 }
 
-/** DB 查询辅助（PostgreSQL 示例，MySQL/其他数据库需替换为对应客户端命令） */
+/** DB 查询辅助（按 config.db.type 分支） */
 async function dbQuery(sql) {
   const { execSync } = require('child_process');
-  const cmd = 'psql "{{config.db.conn_string}}" -t -A -F "|" -c "SET search_path TO {{config.db.schema}}; ' + sql + '"';
+  const dbType = '{{config.db.type}}';
+  let cmd;
+  if (dbType === 'mysql') {
+    cmd = 'mysql --defaults-extra-file=<credentials_file> -e "USE {{config.db.schema}}; ' + sql + ';"';
+  } else {
+    cmd = 'psql "{{config.db.conn_string}}" -t -A -F "|" -c "SET search_path TO {{config.db.schema}}; ' + sql + '"';
+  }
   try {
-    return execSync(cmd, {
-      encoding: 'utf-8',
-      timeout: 10000,
-      env: { ...process.env, PGPASSWORD: process.env[{{config.db.password_env}}] }
-    }).trim();
+    return execSync(cmd, { encoding: 'utf-8', timeout: 10000 }).trim();
   } catch (e) {
     return `DB_ERROR: ${e.message}`;
   }

@@ -144,6 +144,8 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 ### 5. 有头执行可见性门禁
 
 - 用户要求有头测试时，必须使用 headed 模式执行并保留视频、截图、错误上下文
+- **全屏强制**：有头模式下浏览器必须全屏启动（viewport: null + deviceScaleFactor: undefined + --start-maximized），确保完整展示 UI 页面，不允许小窗口执行
+- **模拟人工操作节奏**：有头模式下所有交互动作（点击、输入、选择、导航）必须模拟真实人工操作速度，每个动作间必须插入可见停顿（建议 `slowMo: 300-500ms`），让用户能实时观察每一步操作过程。禁止瞬时批量执行导致操作无法被肉眼追踪
 - 执行结束必须输出失败聚类：环境问题、脚本交互问题、业务门禁问题、数据落库问题
 - 报告必须明确"阻断根因"和"下一步修复入口"，不允许只给表象错误
 - 对上传/导入失败，必须额外记录真实请求 URL、HTTP 状态码、响应体摘要；禁止只记录页面 toast
@@ -392,7 +394,7 @@ FOR each TC:
 | 8 | localStorage 跨域 SecurityError | 先导航到前端页面再读取 |
 | 9 | API 创建绕过复杂弹窗 | 直接 API 创建，刷新后 UI 操作 |
 | 10 | DB 直插未补全校验字段 | DB 直插后补全所有业务校验字段 |
-| 11 | 全屏有头配置 | viewport:null + deviceScaleFactor:undefined + --start-maximized |
+| 11 | 全屏有头配置（强制） | viewport:null + deviceScaleFactor:undefined + --start-maximized + slowMo:300-500ms（见门禁 #5） |
 | 12 | 串行前序失败全部跳过 | 修复前序后重跑整套 |
 
 ---
@@ -409,7 +411,7 @@ specs/ 业务断言 | helpers/ 复用逻辑 | fixtures/ 配置 | artifacts/ 证�
 
 ### 配置基线
 
-trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure | actionTimeout: 10000 | navigationTimeout: 30000 | CI: retries>=2, workers=1
+trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure | actionTimeout: 10000 | navigationTimeout: 30000 | CI: retries>=2, workers=1 | headed: slowMo=300-500ms + viewport=null + --start-maximized
 
 ### Flaky 治理
 
