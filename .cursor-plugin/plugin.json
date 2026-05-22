@@ -1,7 +1,7 @@
 {
   "name": "dev-flow",
   "displayName": "Dev-Flow",
-  "description": "13-phase orchestrated dev workflow from design to commit",
+  "description": "Multi-platform orchestrated dev workflow plugin — design to commit with built-in superpowers methodology. 13-phase. Supports Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode.",
   "version": "2.0.2",
   "author": {
     "name": "oneHealer",

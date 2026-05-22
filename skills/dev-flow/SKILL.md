@@ -1,7 +1,7 @@
 ---
 owner: "oneHealer"
 source: "claude-code-dev-flow"
-name: "dev-flow"
+name: dev-flow
 description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Triggers: '/dev-flow', '/dev-flow:*', 'orchestrated dev workflow', '从设计开始', '完整流程'. Skip for: single-line fixes, doc-only changes, exploration questions."
 version: "2.0.2"
 ---
