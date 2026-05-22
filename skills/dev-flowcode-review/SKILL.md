@@ -205,7 +205,7 @@ Read `.dev-flow/config.md`，缓存 config。
 | Preset | Experts |
 |--------|---------|
 | quick | 1 view（按改动类型选最相关） |
-| standard | 2-3 views |
+| standard | 4 专家（architect + backend + frontend + database） |
 | full | 4 views（architect + backend + frontend + database） |
 
 ### Agent Prompt 结构要求

@@ -17,6 +17,19 @@ version: "2.0.2"
 Read `.dev-flow/config.md`，缓存 config。
 > **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
+### skill_base 推断（无 flow-state 时）
+
+update 可独立触发（无活跃 flow-state）。此时 `skill_base` 按以下优先级推断：
+
+1. `flow-state` 中存在 `skill_base` 字段 → 直接使用
+2. 按平台默认路径推断：
+   - Claude Code → `.claude/skills/dev-flow/`
+   - Codex → `.codex/skills/dev-flow/`
+   - Gemini CLI → `gemini-extension.json` 中注册的路径
+   - Copilot / Cursor → 插件注册路径
+3. 以上均不可用 → 提示用户手动指定 `skill_base`
+
+
 ## 版本检查
 
 ### 检查流程
@@ -61,7 +74,7 @@ Read `{skill_base}/phases/11-update.md`，按指令执行：
 2. **Compare** — 判断是否有更新
 3. **Show Changelog** — 展示变更摘要
 4. **Update** — 用户确认后 `git pull`
-5. **Verify** — 运行 doctor 确认更新成功
+5. **Verify** — 运行 `{skill_base}/scripts/doctor.ps1`（Windows）或 `{skill_base}/scripts/doctor.sh`（Unix）确认更新成功
 
 ### 回滚
 

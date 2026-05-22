@@ -333,7 +333,7 @@ Read `{skill_base}/phases/06-implement.md`，按指令执行：
    - [ ] 数据库可连接（ping / query）
    - [ ] Git 工作区干净或已知 dirty 状态
 2. **Execute Tasks from Plan** — 按 plan-doc 任务清单逐项执行
-   - DDL 优先，后端 Domain→Mapper→Service→Controller，前端 API→Views→Router
+   - DDL 优先，按 `{{config.stack.layer_order}}` 定义的层次顺序执行（默认：DDL → 后端 → 前端 → 集成）。以下为 Java/MyBatis 常见顺序作为参考：Domain → Mapper → Service → Controller
    - 每个模块编译验证
 3. **Three-Layer Verification Gate** — 任务完整性 / 设计一致性 / 代码正确性
 4. **Quality Gate Check** — 4 硬门全过才 commit

@@ -101,8 +101,8 @@ Read `{skill_base}/phases/02-review.md`，按指令执行：
 1. **Load Design Document** — Read design-doc
 2. **Load Review Templates** — Read `{skill_base}/prompts/review-{role}.md`
 3. **Determine Expert Panel** — 按 preset 确定参与专家：
-   - standard: 2-3 views（按改动类型选最相关）
-   - full: 4 views（architect + backend + frontend + database）
+   - standard: 4 专家（architect + backend + frontend + database）并行
+   - full: 4 专家（architect + backend + frontend + database）并行
 4. **Parallel Expert Dispatch** — 按 Part I 的调度模式并行派发
 5. **Aggregate Results** — 按严重级别分组（Critical / Important / Minor）
 6. **Auto-Fix Loop** — Critical 自动修复（最多 3 轮）

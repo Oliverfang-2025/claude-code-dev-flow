@@ -69,7 +69,10 @@ Read `{skill_base}/phases/12-submit-learnings.md`，按指令执行：
 
 ### 完成动作
 
+Read `{skill_base}/phases/_common.md §update-flow-state` — 标记 Phase 12 = completed（如有活跃 flow-state）
+
 输出：
 - 新增了多少条经验
 - 跳过了多少条重复
 - PR 分支名和创建命令
+

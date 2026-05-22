@@ -29,7 +29,7 @@ Read `.dev-flow/config.md`，缓存 config。
 
 1. **.gitignore** — 忽略规则变更（先于所有代码）
 2. **DDL** — 数据库 schema 变更（先于后端，后端依赖表结构）
-3. **后端核心** — Domain → Mapper → Service → Controller（由内向外）
+3. **后端核心** — 按 `{{config.stack.layer_order}}` 定义的层次顺序执行（默认由内向外）。以下为 Java/MyBatis 常见顺序作为参考：Domain → Mapper → Service → Controller
 4. **前端** — API 调用 → 组件 → 路由（由底层到 UI）
 5. **集成** — 配置文件、环境变量、权限 SQL
 6. **E2E 测试** — 测试代码（最后，依赖所有功能就位）
