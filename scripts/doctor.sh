@@ -20,6 +20,14 @@ warn()  { echo -e "${YELLOW}WARN${NC} $1"; WARN=$((WARN+1)); }
 echo "=== dev-flow doctor ==="
 echo
 
+# 外部命令检查
+for cmd in grep awk head sed wc; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "❌ Required command '$cmd' not found" >&2
+    exit 1
+  fi
+done
+
 # 1. config.md exists
 if [ ! -f "$CONFIG" ]; then
   fail "$CONFIG not found. Run install.sh first."

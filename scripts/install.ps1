@@ -60,7 +60,7 @@ if (Test-Path $CONFIG_FILE) {
 # 4. .gitignore
 if (Test-Path ".gitignore") {
     $gitignore = Get-Content ".gitignore" -Raw
-    if ($gitignore -notmatch "\.dev-flow/learnings\.md") {
+    if ($gitignore -notmatch "# dev-flow runtime state") {
         Add-Content ".gitignore" "`n# dev-flow runtime state"
         Add-Content ".gitignore" ".dev-flow/learnings.md"
         Add-Content ".gitignore" ".dev-flow/metrics.md"

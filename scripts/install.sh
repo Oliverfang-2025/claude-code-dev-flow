@@ -27,14 +27,34 @@ command -v git >/dev/null 2>&1 || { echo -e "${RED}ERROR: git is required but wa
 # 1. Verify project root (has .git or package.json or pom.xml etc.)
 if [ ! -d ".git" ] && [ ! -f "package.json" ] && [ ! -f "pom.xml" ] && [ ! -f "build.gradle" ] && [ ! -f "go.mod" ] && [ ! -f "Cargo.toml" ]; then
   echo -e "${YELLOW}⚠️  Warning: not in a project root (no .git / package.json / pom.xml / etc.)${NC}"
-  read -p "Continue anyway? [y/N] " confirm
+  if [ ! -t 0 ]; then
+    confirm="n"
+    echo "Non-interactive mode detected. Use -y flag to auto-confirm."
+    for arg in "$@"; do
+      if [ "$arg" = "-y" ] || [ "$arg" = "--yes" ]; then
+        confirm="y"
+      fi
+    done
+  else
+    read -p "Continue anyway? [y/N] " confirm
+  fi
   [ "$confirm" != "y" ] && exit 1
 fi
 
 # 2. Install dev-flow
 if [ -d "$TARGET" ]; then
   echo -e "${YELLOW}⚠️  $TARGET already exists.${NC}"
-  read -p "Update via git pull? [Y/n] " confirm
+  if [ ! -t 0 ]; then
+    confirm="y"
+    echo "Non-interactive mode detected. Auto-updating."
+    for arg in "$@"; do
+      if [ "$arg" = "-n" ] || [ "$arg" = "--no" ]; then
+        confirm="n"
+      fi
+    done
+  else
+    read -p "Update via git pull? [Y/n] " confirm
+  fi
   if [ "$confirm" != "n" ]; then
     (cd "$TARGET" && git pull origin main)
     echo -e "${GREEN}✅ Updated dev-flow${NC}"
@@ -59,12 +79,8 @@ else
 fi
 
 # 4. Add to .gitignore (project decides whether to track .dev-flow/)
-if [ -f ".gitignore" ] && ! grep -q "^.dev-flow/learnings.md" .gitignore; then
-  echo "" >> .gitignore
-  echo "# dev-flow runtime state (project-local; do not commit)" >> .gitignore
-  echo ".dev-flow/learnings.md" >> .gitignore
-  echo ".dev-flow/metrics.md" >> .gitignore
-  echo ".dev-flow/flow-state/" >> .gitignore
+if [ -f ".gitignore" ] && ! grep -q "# dev-flow runtime state" .gitignore; then
+  printf '\n# dev-flow runtime state (project-local; do not commit)\n.dev-flow/learnings.md\n.dev-flow/metrics.md\n.dev-flow/flow-state/\n' >> .gitignore
   echo -e "${GREEN}✅ Added dev-flow runtime files to .gitignore${NC}"
 fi
 
