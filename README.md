@@ -96,6 +96,15 @@ cp .claude/skills/dev-flow/.dev-flow.config.example.md .dev-flow/config.md
 $EDITOR .dev-flow/config.md
 ```
 
+```powershell
+# PowerShell
+New-Item -ItemType Directory -Force -Path .dev-flow | Out-Null
+Copy-Item .claude/skills/dev-flow/.dev-flow.config.example.md .dev-flow/config.md
+
+# 编辑 .dev-flow/config.md，填入项目实际值
+notepad .dev-flow/config.md
+```
+
 ### 3. 体检
 
 ```bash
@@ -250,7 +259,7 @@ test_accounts:
   - { username: tester, role: user, purpose: "核心流程验证" }
 ```
 
-完整 230 行 schema 见 [.dev-flow.config.example.md](.dev-flow.config.example.md)。
+完整 schema 见 [.dev-flow.config.example.md](.dev-flow.config.example.md)。
 
 安装后请把模板中的 `my-project`、`ktg-mes`、`ktg-mes-ui` 等示例值改成真实项目值；doctor 会对这些示例值给出 warning。
 
@@ -301,14 +310,13 @@ dev-flow v2.0 已精炼整合 [superpowers](https://github.com/anthropics/superp
 
 ```
 🔴 硬门（任一不过 → BLOCKED）
-G1 任务覆盖     全 Task Done + 无越界 + 需求全实现
+G1 任务覆盖     全部 Task Done + 无越界 + 需求全实现
 G2 编译+Lint    {{config.build.backend_full}} 0 error + lint 0 error
-G3 设计一致性    字段/API/权限三点 = design-doc
-G4 浏览器验证    core path 走通 + console 0 新增 error
-G5 E2E 覆盖     P0 100% + P1 100%
+G3 设计一致性    字段/API/权限三点对齐，任一缺失 → BLOCKED
+G4 浏览器验证    core path 通 + console 0 error
 
 🟡 软门（不过可放行但记录风险）
-G6 业务闭环     审计路径 + 用户动线 + 前后端对齐
+G5 业务闭环     审计路径 + 用户动线 + 前后端对齐 + 数据闭环
 ```
 
 详见 `references/auto-mode.md`。
