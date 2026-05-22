@@ -20,6 +20,12 @@
 ### Commit Phase (10)
 <!-- 格式: | 日期 | 提交问题 | 典型原因 | 预防措施 | -->
 
+### Update Phase (11)
+<!-- 格式: | 日期 | 更新问题 | 典型原因 | 预防措施 | -->
+
+### Submit-Learnings Phase (12)
+<!-- 格式: | 日期 | PR 问题 | 典型原因 | 预防措施 | -->
+
 ## Review 常见问题模式
 
 > 当同一类问题出现 ≥ 3 次，自动写入 design-template 和 review prompt 作为预检项。
