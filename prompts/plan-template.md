@@ -27,7 +27,7 @@
 - [ ] 创建 Controller — `{{config.paths.java_src}}controller/...`
 
 ### Phase 3: 前端页面 (P0)
-> 文件路径来自 `{{config.paths.vue_*}}`，扩展名按 `{{config.stack.frontend_ext}}` / `{{config.stack.frontend_api_ext}}`
+> 文件路径来自 `{{config.paths.vue_src}}` / `{{config.paths.vue_api}}` / `{{config.paths.vue_router}}`，扩展名按 `{{config.stack.frontend_ext}}` / `{{config.stack.frontend_api_ext}}`
 
 - [ ] 创建 API 文件 — `{{config.paths.vue_api}}...`
 - [ ] 创建列表页 — `{{config.paths.vue_src}}...`

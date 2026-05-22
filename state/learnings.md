@@ -1,7 +1,7 @@
 # Dev-Flow 学习库
 
 > 本文件由 dev-flow 自动维护，记录跨项目的执行经验。
-> 每次 Phase 12 (submit-learnings) 完成后自动合并更新。禁止手动编辑（除非清理过时条目）。
+> 每次 Phase 12 (submit-learnings) 完成后自动合并更新。正常运行时由 dev-flow 自动维护。迁移场景和首次使用可手动填入已知经验作为种子。
 
 ## Phase 执行经验
 

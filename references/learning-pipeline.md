@@ -1,5 +1,7 @@
 ﻿# Learning Pipeline（学习数据沉淀 + 变更管理）
 
+> 版本历史：v1.0 → v1.1（去除自修改风险）→ v1.2（通用插件化）→ v2.0（多平台 + superpowers 内嵌）。下文中 v1.1/v1.2 标记指历史变更点。
+
 > 从 SKILL.md 抽离的学习机制详细规则。
 > dev-flow v1.2 起去除"自修改 skill 文件"风险，改为只追加 learnings.md + 提示用户提 PR。
 

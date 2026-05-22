@@ -1,5 +1,7 @@
 # Dev-Flow v2.0 设计文档
 
+> ⚠️ **此方案未被采纳。** 实际 v2.0 采用多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌方案。参见 `2026-05-14-dev-flow-multi-platform-plugin-design.md`。本文档保留作为设计历史参考。
+
 > 日期：2026-04-26
 > 状态：专家组审核完成，已修复 Critical/Important 问题
 > 关联：基于现有 claude-dev-flow v1.0 原地升级

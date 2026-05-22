@@ -99,7 +99,7 @@ claude-dev-flow/
 │
 ├── hooks/
 │   └── hooks-cursor.json                 ← Cursor hooks
-└── assets/                               ← 图标等资源
+└── assets/                               ← （未实施）图标等资源
 ```
 
 ## Skill Mapping
