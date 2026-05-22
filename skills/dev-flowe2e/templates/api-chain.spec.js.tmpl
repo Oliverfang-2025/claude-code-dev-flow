@@ -48,10 +48,10 @@ let _authToken = null;
 
 async function loginAndGetToken() {
   if (_authToken) return _authToken;
-  const resp = await fetch('{{config.build.backend_url}}/login', {
+  const resp = await fetch('{{config.e2e.api_prefix}}/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: '{{config.test_accounts.admin_user}}', password: '{{config.test_accounts.admin_pass}}' })
+    body: JSON.stringify({ username: '{{config.test_accounts.0.username}}', password: process.env.TEST_ACCOUNT_PASSWORD || '' })
   });
   const data = await resp.json();
   if (data.token) {
@@ -65,7 +65,6 @@ async function loginAndGetToken() {
 async function getApiContext() {
   if (_apiCtx) return _apiCtx;
   const token = await loginAndGetToken();
-  _apiCtx = playwrightRequest.newContext({
   _apiCtx = await playwrightRequest.newContext({
     extraHTTPHeaders: { Authorization: `Bearer ${token}` }
   });
@@ -100,15 +99,15 @@ async function apiDel(url) {
   return { resp, body };
 }
 
-/** DB 查询辅助 */
+/** DB 查询辅助（PostgreSQL 示例，MySQL/其他数据库需替换为对应客户端命令） */
 async function dbQuery(sql) {
   const { execSync } = require('child_process');
-  const cmd = 'psql -h {{config.db.host}} -U {{config.db.user}} -d {{config.db.name}} -t -A -F "|" -c "SET search_path TO {{config.db.schema}}; ' + sql + '"';
+  const cmd = 'psql "{{config.db.conn_string}}" -t -A -F "|" -c "SET search_path TO {{config.db.schema}}; ' + sql + '"';
   try {
     return execSync(cmd, {
       encoding: 'utf-8',
       timeout: 10000,
-      env: { ...process.env, PGPASSWORD: process.env.DB_PASSWORD || '{{config.db.password}}' }
+      env: { ...process.env, PGPASSWORD: process.env[{{config.db.password_env}}] }
     }).trim();
   } catch (e) {
     return `DB_ERROR: ${e.message}`;
