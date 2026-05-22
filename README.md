@@ -132,7 +132,7 @@ Doctor passed with warnings.
 
 ```
 # 在 Claude Code / Codex 中输入：
-/dev-flow:quick      # S 级：轻量流程，跳过 E2E/merge-verify
+/dev-flow:quick      # S 级：轻量流程，跳过设计评审(review)、测试文档(test-doc)、E2E、merge-verify
 /dev-flow:standard   # M 级：完整主流程，按改动范围减少专家视角
 /dev-flow:full       # L 级：完整主流程，4 专家全量审查
 
@@ -178,7 +178,7 @@ claude-code-dev-flow/
 │   └── dev-flow:{phase}/      ← 13 个子 skill（design / plan / implement / ...）
 ├── phases/                    ← 13 个 phase 执行文件 + _common.md
 ├── prompts/                   ← 设计/测试/计划模板
-├── verifiers/                 ← build / quality-gate / schema-preflight / e2e
+├── verifiers/                 ← build / quality-gate / schema-preflight
 ├── patterns/                  ← orm / frontend / backend / language / workflow
 ├── helpers/                   ← module-nav / db-query / e2e-playwright-patterns
 ├── references/                ← auto-mode / learning-pipeline
@@ -314,9 +314,10 @@ G1 任务覆盖     全部 Task Done + 无越界 + 需求全实现
 G2 编译+Lint    {{config.build.backend_full}} 0 error + lint 0 error
 G3 设计一致性    字段/API/权限三点对齐，任一缺失 → BLOCKED
 G4 浏览器验证    core path 通 + console 0 error
+G5 E2E 覆盖     P0 100% + P1 100%
 
 🟡 软门（不过可放行但记录风险）
-G5 业务闭环     审计路径 + 用户动线 + 前后端对齐 + 数据闭环
+G6 业务闭环     审计路径 + 用户动线 + 前后端对齐 + 数据闭环
 ```
 
 详见 `references/auto-mode.md`。

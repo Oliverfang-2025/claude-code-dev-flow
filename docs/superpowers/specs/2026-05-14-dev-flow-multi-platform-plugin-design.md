@@ -50,9 +50,7 @@ claude-dev-flow/
 ├── .cursor-plugin/
 │   └── plugin.json                       ← Cursor 插件注册
 ├── .opencode/
-│   ├── INSTALL.md                        ← OpenCode 安装说明
-│   └── plugins/
-│       └── dev-flow.js                   ← OpenCode 入口
+│   └── INSTALL.md                        ← OpenCode 安装说明
 ├── .github/
 │   └── copilot-instructions.md           ← Copilot CLI 入口
 │
