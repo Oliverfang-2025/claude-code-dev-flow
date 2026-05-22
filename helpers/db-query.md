@@ -13,7 +13,7 @@
 
 ```bash
 # 查询表
-psql "host={{config.db.conn_string}}" -c "SELECT * FROM {{config.db.schema}}.<table> LIMIT 10;"
+psql "{{config.db.conn_string}}" -c "SELECT * FROM {{config.db.schema}}.<table> LIMIT 10;"
 
 # 查表结构
 psql "{{config.db.conn_string}}" -c "
