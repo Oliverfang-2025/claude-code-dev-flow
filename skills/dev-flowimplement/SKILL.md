@@ -16,7 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
-n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 执行模式选择
 
@@ -304,6 +304,7 @@ npm test path/to/test.test.ts
 
 1. **加载计划** — 读取 plan 文件
 2. **批判性审查** — 识别问题或疑虑。有疑虑 → 开始前向用户提出。无疑虑 → 创建 TodoWrite 继续
+   > **平台适配**：Claude Code 使用 `TodoWrite` 工具；其他平台用本地清单文件（如 `.dev-flow/task-checklist.md`）跟踪状态。
 3. **逐 task 执行** — 每个 task 标 in_progress → 严格按步骤执行 → 运行验证 → 标 completed
 4. **完成开发** — 所有 task 完成并验证后，进入 merge-verify
 

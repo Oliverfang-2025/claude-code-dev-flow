@@ -1,6 +1,6 @@
 ---
 name: dev-flow:submit-learnings
-description: "学习数据提交PR（可选）。Triggers: '/dev-flow:submit-learnings', '提交学习', 'submit learnings'. Merge: dev-flow phase 12 + writing-skills (精简)."
+description: "经验数据去重、合并到 learnings 文件并提交（可选阶段）"
 version: "2.0.2"
 ---
 
@@ -16,7 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
-n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 经验提取原则（精炼自 superpowers:writing-skills）
 

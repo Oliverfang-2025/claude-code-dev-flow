@@ -17,7 +17,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
-n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 业务验证原则（来自 superpowers:verification-before-completion）
 
@@ -77,6 +77,10 @@ Read `{skill_base}/phases/08b-verify.md`，按指令执行：
 5. **Gate Verification** — 按业务验证 Gate Function 逐项验证
 6. **Update Flow State** — Phase 08b → completed
 7. **Capture Learning** — 记录验证经验
+
+### 使用模板
+
+- `prompts/verify-checklist.md` — 业务验证清单模板
 
 ### 完成动作
 

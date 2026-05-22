@@ -12,7 +12,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
-n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 审查发起（来自 superpowers:requesting-code-review）
 
@@ -233,7 +233,7 @@ Read `{skill_base}/phases/07-code-review.md`，按指令执行：
 5. **Aggregate Results** — 按严重级别分组
 6. **Auto-Fix Loop** — Critical 自动修复（最多 3 轮）
 7. **Full Preset Spot-Check** — preset=full 时：Critical 修复完成后，派 2 位专家（architect + 最相关领域）抽查修复区域，确认无回归
-8. **Update Flow State** — Phase 07 → completed
+8. **Update Flow State** — 编排模式（flow-state 有 preset）→ Phase 07 → completed；独立触发（无 preset）→ 不更新 flow-state 的 Phase 编号
 9. **Capture Learning** — 记录审查经验
 
 ### 使用模板

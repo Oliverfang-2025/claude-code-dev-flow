@@ -1,6 +1,6 @@
 ---
 name: dev-flow:e2e
-description: "测试文档→Playwright脚本→执行→报告。Triggers: '/dev-flow:e2e', '跑 E2E', '测试', 'e2e'. Refactored: 8→5 Phase, decoupled from upstream stages."
+description: "测试文档→Playwright脚本→执行→报告"
 version: "2.0.2"
 ---
 
@@ -16,7 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。配置中应包含：
-n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 - `build.frontend_url` / `build.frontend_port` / `build.backend_port`
 - `e2e.api_prefix` / `e2e.db_connection` / `e2e.test_accounts`
 - `e2e.base_data_requirements`（基础数据需求）
@@ -64,7 +64,6 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 - Evidence 具体化为：Playwright 截图 + 视频 + chain-data errorContext
 - Data 回查具体化为：API/DB 持久化验证（禁止仅靠 UI toast）
 
-#### 全流程 OK 判定
 #### 全流程 OK 判定（preset 感知）
 
 **standard 门禁：**
@@ -77,7 +76,6 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 **full 额外门禁：**
 6. P2 用例通过率 ≥ 80%
 7. 所有 P2 失败用例必须有归因记录（脚本/环境/业务/数据四类）
-4. 最终数据产物落盘
 
 ### E2E 执行原则
 

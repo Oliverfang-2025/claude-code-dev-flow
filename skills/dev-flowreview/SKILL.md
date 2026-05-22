@@ -16,7 +16,7 @@ version: "2.0.2"
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
-n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 并行专家调度（来自 superpowers:dispatching-parallel-agents）
 
@@ -109,7 +109,6 @@ Read `{skill_base}/phases/02-review.md`，按指令执行：
 7. **Full Preset Round 2** — preset=full 时：交叉验证（architect 审 backend 的修复，backend 审 frontend 的修复等），确保修复未引入新问题
 8. **Update Flow State** — Phase 02 → completed
 9. **Capture Learning** — 记录审查经验
-7. **Update Flow State** — Phase 02 → completed
 
 - `prompts/review-architect.md`
 - `prompts/review-backend.md`

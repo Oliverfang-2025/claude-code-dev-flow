@@ -11,14 +11,14 @@ version: "2.0.2"
 ## 前置检查
 
 - 验证 flow-state 中 Phase 01 (design) = completed
-- quick 通道允许跳过 Phase 02 (review) 和 Phase 03 (test-doc)
+- quick 预设下本阶段前置仅要求 Phase 01 (design) = completed
 - standard/full 通道必须先完成 Phase 02 (review) 和 Phase 03 (test-doc)
 - 前置不满足 → 提示先做缺失阶段 / 用户确认跳过
 
 ## 项目配置
 
 Read `.dev-flow/config.md`，缓存 config。
-n> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 
 ## Part I: 计划编写规范（来自 superpowers:writing-plans）
 
