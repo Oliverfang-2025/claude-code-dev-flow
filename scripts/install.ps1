@@ -70,12 +70,12 @@ if (Test-Path ".gitignore") {
 # 5. Run doctor
 Write-Host ""
 Write-Host "→ Running doctor to validate config ..." -ForegroundColor Blue
-if (Get-Command bash -ErrorAction SilentlyContinue) {
-    & bash "$TARGET/scripts/doctor.sh"
-} elseif (Test-Path "$TARGET/scripts/doctor.ps1") {
+if (Test-Path "$TARGET/scripts/doctor.ps1") {
     & "$TARGET/scripts/doctor.ps1"
+} elseif (Get-Command bash -ErrorAction SilentlyContinue) {
+    & bash "$TARGET/scripts/doctor.sh"
 } else {
-    Write-Host "WARN: bash not found and doctor.ps1 is unavailable. Install Git Bash or run doctor later." -ForegroundColor Yellow
+    Write-Host "WARN: doctor.ps1 not found and bash not available. Install Git Bash or run doctor later." -ForegroundColor Yellow
 }
 
 Write-Host ""

@@ -26,9 +26,15 @@ if [ ! -f "$CONFIG" ]; then
   exit 1
 fi
 
+# Python 可用性前置检查
+if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then
+  echo "ERROR: python3 or python is required but not found." >&2
+  exit 1
+fi
+
 # Get current version
-CURRENT=$(python3 -c "import json; print(json.load(open('$CONFIG'))['currentVersion'])" 2>/dev/null || \
-           python -c "import json; print(json.load(open('$CONFIG'))['currentVersion'])" 2>/dev/null)
+CURRENT=$(python3 -c "import json; print(json.load(open('$CONFIG'))['currentVersion'])" || \
+           python -c "import json; print(json.load(open('$CONFIG'))['currentVersion'])")
 
 if [ -z "$CURRENT" ]; then
   echo "ERROR: Could not parse currentVersion from .version-bump.json"
@@ -56,14 +62,19 @@ import json
 cfg = json.load(open('$CONFIG'))
 for f in cfg.get('files', []):
     print(f['path'])
-" 2>/dev/null || python -c "
+" || python -c "
 import json
 cfg = json.load(open('$CONFIG'))
 for f in cfg.get('files', []):
     print(f['path'])
-" 2>/dev/null)
+")
 
-for rel_path in $FILES; do
+if [ -z "$FILES" ]; then
+  echo "WARNING: No files listed in .version-bump.json. Nothing to bump."
+fi
+
+while IFS= read -r rel_path; do
+  [ -z "$rel_path" ] && continue
   file="$ROOT_DIR/$rel_path"
   if [ ! -f "$file" ]; then
     echo "  SKIP: $rel_path (not found)"
@@ -78,14 +89,14 @@ for f in cfg.get('files', []):
     if f['path'] == '$rel_path' and 'linePattern' in f:
         print(f['linePattern'])
         break
-" 2>/dev/null || python -c "
+" || python -c "
 import json
 cfg = json.load(open('$CONFIG'))
 for f in cfg.get('files', []):
     if f['path'] == '$rel_path' and 'linePattern' in f:
         print(f['linePattern'])
         break
-" 2>/dev/null)
+")
 
   if [ "$DRY_RUN" = true ]; then
     echo "  WOULD UPDATE: $rel_path ($CURRENT → $NEW_VERSION)"
@@ -109,7 +120,7 @@ for f in cfg.get('files', []):
     fi
     echo "  UPDATED: $rel_path"
   fi
-done
+done <<< "$FILES"
 
 # Update .version-bump.json itself
 if [ "$DRY_RUN" = false ]; then

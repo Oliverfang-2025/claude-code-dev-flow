@@ -96,8 +96,28 @@ if ($Frontmatter -match "ktg-mes|ktg-mes-ui|my-project|yxjs-cim01-wt") {
 
 if ($Frontmatter -match "(?m)^project_rules:") {
     Ok "project_rules section present"
+    # 验证 project_rules 引用的文件是否存在
+    $RulePaths = [regex]::Matches($Frontmatter, '\.claude/rules/[a-z_-]+\.md') | ForEach-Object { $_.Value } | Sort-Object -Unique
+    foreach ($path in $RulePaths) {
+        if (Test-Path $path) {
+            Ok "  found: $path"
+        } else {
+            Warn "  missing: $path (rule not in this project)"
+        }
+    }
 } else {
     Warn "project_rules section absent (M/L phase Required Reading skipped)"
+}
+
+# 检查未解析的 {{config.*}} 占位符
+if (Test-Path ".claude/skills/dev-flow") {
+    $Unresolved = Get-ChildItem -Path ".claude/skills/dev-flow" -Recurse -Filter "*.md" -File |
+        Where-Object { $_.FullName -notmatch 'node_modules|\.dev-flow\.config\.example\.md|REFACTOR_NOTES\.md|_common\.md' } |
+        Select-String -Pattern '{{config\.' -SimpleMatch |
+        Select-Object -ExpandProperty Path -Unique
+    if ($Unresolved.Count -gt 0) {
+        Ok "Placeholders detected in $($Unresolved.Count) files (will be replaced at runtime)"
+    }
 }
 
 if ((Test-Path ".claude/skills/dev-flow/SKILL.md") -or (Test-Path "skills/dev-flow/SKILL.md")) {
