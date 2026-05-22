@@ -42,7 +42,9 @@ if (Test-Path $TARGET) {
     Write-Host "→ Cloning dev-flow to $TARGET ..." -ForegroundColor Blue
     New-Item -ItemType Directory -Force -Path (Split-Path $TARGET) | Out-Null
     git clone --depth 1 $REPO $TARGET
-    Write-Host "✅ Cloned dev-flow" -ForegroundColor Green
+    $VERSION = (Get-Content "$TARGET/package.json" | ConvertFrom-Json).version
+    if (-not $VERSION) { $VERSION = "unknown" }
+    Write-Host "✅ Cloned dev-flow v$VERSION" -ForegroundColor Green
 }
 
 # 3. Create .dev-flow/config.md

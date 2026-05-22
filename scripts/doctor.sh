@@ -134,8 +134,8 @@ else
   warn "project_rules section absent (M/L phase Required Reading skipped)"
 fi
 
-# 9. SKILL.md exists
-if [ -f ".claude/skills/dev-flow/SKILL.md" ]; then
+# 9. SKILL.md exists (check both installed and dev-repo paths)
+if [ -f ".claude/skills/dev-flow/SKILL.md" ] || [ -f "skills/dev-flow/SKILL.md" ]; then
   ok "SKILL.md present"
 else
   fail "SKILL.md missing — dev-flow not properly installed"

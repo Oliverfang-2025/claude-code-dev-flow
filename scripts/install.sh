@@ -5,7 +5,7 @@
 # Or:
 #   git clone <url> .claude/skills/dev-flow && bash .claude/skills/dev-flow/scripts/install.sh
 
-set -e
+set -euo pipefail
 
 REPO="https://gitee.com/oneHealer/claude-code-dev-flow.git"
 TARGET=".claude/skills/dev-flow"
@@ -36,7 +36,7 @@ if [ -d "$TARGET" ]; then
   echo -e "${YELLOW}⚠️  $TARGET already exists.${NC}"
   read -p "Update via git pull? [Y/n] " confirm
   if [ "$confirm" != "n" ]; then
-    cd "$TARGET" && git pull origin main && cd - > /dev/null
+    (cd "$TARGET" && git pull origin main)
     echo -e "${GREEN}✅ Updated dev-flow${NC}"
   fi
 else
