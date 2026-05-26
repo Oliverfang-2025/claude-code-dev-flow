@@ -142,7 +142,16 @@ else
   warn "project_rules section absent (M/L phase Required Reading skipped)"
 fi
 
-# 9. SKILL.md exists (check both installed and dev-repo paths)
+# 9. Python check (required by pre-commit hook encoding checks)
+if command -v python3 >/dev/null 2>&1; then
+  ok "python3 found (pre-commit encoding checks available)"
+elif command -v python >/dev/null 2>&1; then
+  ok "python found (pre-commit encoding checks available)"
+else
+  warn "python not found (pre-commit encoding checks will be skipped)"
+fi
+
+# 10. SKILL.md exists (check both installed and dev-repo paths)
 if [ -f ".claude/skills/dev-flow/SKILL.md" ] || [ -f "skills/dev-flow/SKILL.md" ]; then
   ok "SKILL.md present"
 else

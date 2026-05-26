@@ -69,7 +69,42 @@ if (Test-Path ".gitignore") {
     }
 }
 
-# 5. Run doctor
+# 5. Deploy pre-commit hook
+$HOOK_TARGET = ".githooks"
+if (-not (Test-Path $HOOK_TARGET)) {
+    New-Item -ItemType Directory -Force -Path $HOOK_TARGET | Out-Null
+}
+if (Test-Path "$HOOK_TARGET/pre-commit") {
+    Write-Host "   $HOOK_TARGET/pre-commit already exists. Checking for dev-flow checks." -ForegroundColor Yellow
+    $hookContent = Get-Content "$HOOK_TARGET/pre-commit" -Raw -ErrorAction SilentlyContinue
+    if ($hookContent -notmatch "dev-flow status check") {
+        Write-Host "   Appending dev-flow status check to existing hook..." -ForegroundColor Blue
+        Add-Content "$HOOK_TARGET/pre-commit" ""
+        Add-Content "$HOOK_TARGET/pre-commit" "# ============================================================================="
+        Add-Content "$HOOK_TARGET/pre-commit" "# dev-flow status check (appended by dev-flow installer)"
+        Add-Content "$HOOK_TARGET/pre-commit" "# ============================================================================="
+        Add-Content "$HOOK_TARGET/pre-commit" "FLOW_STATE_FILES=``git diff --cached --name-only --diff-filter=ACM | grep -E 'flow-state\.md$'```"
+        Add-Content "$HOOK_TARGET/pre-commit" 'if [ -n "$FLOW_STATE_FILES" ]; then'
+        Add-Content "$HOOK_TARGET/pre-commit" '    for fs in $FLOW_STATE_FILES; do'
+        Add-Content "$HOOK_TARGET/pre-commit" '        if grep -q "status:.*\(in_progress\|pending\|failed\)" "$fs" 2>/dev/null; then'
+        Add-Content "$HOOK_TARGET/pre-commit" '            echo "WARNING: flow-state file has incomplete phases: $fs"'
+        Add-Content "$HOOK_TARGET/pre-commit" '        fi'
+        Add-Content "$HOOK_TARGET/pre-commit" '    done'
+        Add-Content "$HOOK_TARGET/pre-commit" 'fi'
+        Write-Host "   Appended dev-flow status check to existing hook" -ForegroundColor Green
+    }
+} else {
+    Copy-Item "$TARGET/hooks/pre-commit" "$HOOK_TARGET/pre-commit"
+    Write-Host "   Deployed pre-commit hook to $HOOK_TARGET/" -ForegroundColor Green
+}
+# Set hooksPath
+$currentHooks = git config --get core.hooksPath 2>$null
+if ($currentHooks -ne $HOOK_TARGET) {
+    git config core.hooksPath $HOOK_TARGET
+    Write-Host "   Set git core.hooksPath to $HOOK_TARGET" -ForegroundColor Green
+}
+
+# 6. Run doctor
 Write-Host ""
 Write-Host "→ Running doctor to validate config ..." -ForegroundColor Blue
 if (Test-Path "$TARGET/scripts/doctor.ps1") {

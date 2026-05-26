@@ -19,6 +19,7 @@ Generate a detailed implementation plan with task-level granularity, verified fi
 1. `.claude/rules/design-plan-anti-hallucination.md` — **完整 Phase 0**：引用清单 → 批量核实 → 输出差异表 → 硬性卡点；写 Task 前清单中所有 ⬜ 必须关闭
 2. `.claude/rules/schema-preflight.md` — DDL 任务前执行 Step 2 DIFF；Change Manifest 嵌入 plan
 3. `.claude/rules/agent-strategy.md` §实施前核实协议 — 计划中每个 Task 的"30 秒检查"要求
+4. `{{config.project_rules.doc_lifecycle}}` — 文档命名/状态/归档规范；如未配置则 Read `{skill_base}/references/governance/doc-lifecycle.md`
 
 ## Step-by-Step Instructions
 

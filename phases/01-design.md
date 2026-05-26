@@ -13,6 +13,7 @@ Gather requirements interactively and produce a comprehensive design document fo
 1. `.claude/rules/design-plan-anti-hallucination.md` — Phase 0 引用清单门控；写表/字段/方法名前必须 Read/Grep 核实，禁止凭记忆
 2. `.claude/rules/design-compliance-ux-gate.md` — 合规闭环 + 操作闭环 + 对齐三 Gate；M/L 级业务模块 PLAN 必含审计应答卡片与操作动线
 3. `.claude/rules/schema-preflight.md` — 涉及表结构描述时执行 Step 1 SNAPSHOT，禁止凭记忆写字段类型/约束
+4. `{{config.project_rules.doc_lifecycle}}` — 文档命名/状态/归档规范；如未配置则 Read `{skill_base}/references/governance/doc-lifecycle.md`
 
 ## Step-by-Step Instructions
 

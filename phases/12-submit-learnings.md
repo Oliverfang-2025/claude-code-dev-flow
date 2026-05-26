@@ -17,6 +17,10 @@
 - 当前在主仓库 `{{project_root}}`
 - `.claude/skills/dev-flow/` 已纳入版本控制（`.gitignore` 例外规则已配置）
 
+## Required Reading
+
+1. `{{config.project_rules.feedback_lifecycle}}` — Feedback → Rules 升级路径与归档流程；如未配置则 Read `{skill_base}/references/governance/feedback-lifecycle.md`
+
 ## Step-by-Step Instructions
 
 ### Step 1: Detect Changes

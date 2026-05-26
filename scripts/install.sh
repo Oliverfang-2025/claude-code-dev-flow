@@ -84,10 +84,52 @@ if [ -f ".gitignore" ] && ! grep -q "# dev-flow runtime state" .gitignore; then
   echo -e "${GREEN}✅ Added dev-flow runtime files to .gitignore${NC}"
 fi
 
-# 5. Run doctor
+# 5. Deploy pre-commit hook
+HOOK_TARGET=".githooks"
+if [ ! -d "$HOOK_TARGET" ]; then
+    mkdir -p "$HOOK_TARGET"
+fi
+if [ -f "$HOOK_TARGET/pre-commit" ]; then
+    echo -e "${YELLOW}⚠️  $HOOK_TARGET/pre-commit already exists. Checking for dev-flow checks.${NC}"
+    if ! grep -q "# dev-flow status check" "$HOOK_TARGET/pre-commit" 2>/dev/null; then
+        echo -e "${BLUE}→ Appending dev-flow checks to existing pre-commit hook...${NC}"
+        echo "" >> "$HOOK_TARGET/pre-commit"
+        echo "# =============================================================================" >> "$HOOK_TARGET/pre-commit"
+        echo "# dev-flow status check (appended by dev-flow installer)" >> "$HOOK_TARGET/pre-commit"
+        echo "# =============================================================================" >> "$HOOK_TARGET/pre-commit"
+        # Append only the status check portion (Layer 3)
+        cat >> "$HOOK_TARGET/pre-commit" << 'HOOK_EOF'
+FLOW_STATE_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E 'flow-state\.md$' || true)
+if [ -n "$FLOW_STATE_FILES" ]; then
+    for fs in $FLOW_STATE_FILES; do
+        if grep -q 'status:.*\(in_progress\|pending\|failed\)' "$fs" 2>/dev/null; then
+            echo "WARNING: flow-state file has incomplete phases: $fs"
+            echo "         Make sure you are not committing before all phases are completed."
+        fi
+    done
+fi
+HOOK_EOF
+        echo -e "${GREEN}✅ Appended dev-flow status check to existing hook${NC}"
+    fi
+else
+    cp "$TARGET/hooks/pre-commit" "$HOOK_TARGET/pre-commit"
+    chmod +x "$HOOK_TARGET/pre-commit"
+    echo -e "${GREEN}✅ Deployed pre-commit hook to $HOOK_TARGET/${NC}"
+fi
+# Set hooksPath (only if not already configured)
+CURRENT_HOOKS=$(git config --get core.hooksPath 2>/dev/null || true)
+if [ "$CURRENT_HOOKS" != "$HOOK_TARGET" ]; then
+    git config core.hooksPath "$HOOK_TARGET"
+    echo -e "${GREEN}✅ Set git core.hooksPath to $HOOK_TARGET${NC}"
+fi
+
+# 6. Run doctor
 echo
 echo -e "${BLUE}→ Running doctor to validate config ...${NC}"
 bash "$TARGET/scripts/doctor.sh" || true
+
+# Update hook step reference in doctor output
+echo ""
 
 echo
 echo -e "${GREEN}=== Installation complete ===${NC}"

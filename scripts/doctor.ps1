@@ -120,6 +120,15 @@ if (Test-Path ".claude/skills/dev-flow") {
     }
 }
 
+# Python check (required by pre-commit hook encoding checks)
+if (Get-Command python3 -ErrorAction SilentlyContinue) {
+    Ok "python3 found (pre-commit encoding checks available)"
+} elseif (Get-Command python -ErrorAction SilentlyContinue) {
+    Ok "python found (pre-commit encoding checks available)"
+} else {
+    Warn "python not found (pre-commit encoding checks will be skipped)"
+}
+
 if ((Test-Path ".claude/skills/dev-flow/SKILL.md") -or (Test-Path "skills/dev-flow/SKILL.md")) {
     Ok "SKILL.md present"
 } else {

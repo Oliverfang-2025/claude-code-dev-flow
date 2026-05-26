@@ -16,6 +16,7 @@ Execute all code changes from the implementation plan in the correct order, with
 1. `.claude/rules/agent-strategy.md` §实施前核实协议
 2. `.claude/rules/agent-strategy.md` §Subagent 实施后兜底协议
 3. `.claude/rules/schema-preflight.md` Step 3 ALIGN + Step 4 ALIGN-ALL
+4. `{{config.project_rules.refactor_discipline}}` — 重构纪律（不留兜底默认值）；如未配置则 Read `{skill_base}/references/governance/refactor-discipline.md`
 
 ## Step-by-Step Instructions
 

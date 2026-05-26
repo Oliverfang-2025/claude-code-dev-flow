@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## [2.1.0] - 2026-05-26
+
+### 治理规则泛化（MES 项目实战经验 → 通用规则）
+
+#### 新增
+- `phases/_common.md` 新增 §completion-evidence（完成证据三列法）— 全局加载
+- `phases/_common.md` 新增 §clarification-threshold（澄清阈值）— 全局加载
+- `references/governance/refactor-discipline.md`（重构纪律：不留兜底默认值）
+- `references/governance/feedback-lifecycle.md`（Feedback → Rules 升级路径与归档）
+- `references/governance/output-paths.md`（产物输出路径规范）
+- `references/governance/doc-lifecycle.md`（文档状态机与归档）
+- `hooks/pre-commit`（BOM/CRLF/编码检查 + 临时文件拦截 + dev-flow 状态检查）
+- Phase 01/04 Required Reading 追加 doc-lifecycle 引用
+- Phase 06 Required Reading 追加 refactor-discipline 引用
+- Phase 12 Required Reading 追加 feedback-lifecycle 引用
+- `.dev-flow.config.example.md` 新增 `refactor_discipline` / `feedback_lifecycle` / `output_paths` 配置字段
+- `scripts/doctor.sh` + `doctor.ps1` 追加 Python 依赖检测
+- `scripts/install.sh` + `install.ps1` 追加 pre-commit hook 部署步骤
+
+#### 变更
+- Phase Required Reading 遵循"项目级优先 → dev-flow 内置兜底"的加载优先级
+- 泛化质量标准：所有 governance 文件不含任何项目特定名词/命令/路径
+
+---
+
 ## [2.0.2] - 2026-05-15
 
 ### E2E 方法论合并 + 阶段解耦
