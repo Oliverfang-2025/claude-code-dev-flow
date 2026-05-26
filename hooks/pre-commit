@@ -1,0 +1,133 @@
+#!/bin/sh
+#
+# Pre-commit hook: reject files with BOM, non-UTF-8 encoding, or CRLF line endings.
+# Also blocks temporary artifacts from being committed.
+# Uses Python for cross-platform compatibility (Windows/Linux/Mac).
+#
+# Install: git config core.hooksPath .githooks
+# Or: use dev-flow install script (automatic)
+#
+
+# Get list of staged files (added or modified)
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -z "$staged_files" ]; then
+    exit 0
+fi
+
+# Check if Python is available
+PYTHON=""
+if command -v python3 >/dev/null 2>&1; then
+    PYTHON="python3"
+elif command -v python >/dev/null 2>&1; then
+    PYTHON="python"
+fi
+
+errors=0
+
+# =============================================================================
+# Layer 1: Encoding checks (requires Python)
+# =============================================================================
+if [ -n "$PYTHON" ]; then
+    echo "$staged_files" | $PYTHON -c "
+import sys, subprocess, os, fnmatch
+
+TEXT_EXTS = {'.java', '.xml', '.vue', '.js', '.ts', '.sql', '.yml', '.yaml',
+             '.properties', '.conf', '.md', '.json', '.css', '.html', '.txt', '.sh', '.py',
+             '.go', '.rs', '.toml', '.c', '.cpp', '.h', '.hpp'}
+SKIP_DIRS = ('node_modules/', 'target/', 'dist/', 'vendor/', '__pycache__/', '.git/')
+
+errors = 0
+files = sys.stdin.read().strip().split('\n')
+
+for f in files:
+    f = f.strip()
+    if not f:
+        continue
+
+    ext = os.path.splitext(f)[1].lower()
+    if ext not in TEXT_EXTS:
+        continue
+
+    if any(f.startswith(d) for d in SKIP_DIRS):
+        continue
+
+    try:
+        raw = subprocess.check_output(['git', 'show', ':' + f], stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        continue
+
+    # Check BOM
+    if raw[:3] == b'\xef\xbb\xbf':
+        print('ERROR: {} has UTF-8 BOM marker.'.format(f))
+        errors += 1
+
+    # Check CRLF
+    if b'\r\n' in raw:
+        print('ERROR: {} contains CRLF line endings.'.format(f))
+        errors += 1
+
+    # Check valid UTF-8
+    try:
+        raw.decode('utf-8')
+    except UnicodeDecodeError:
+        print('ERROR: {} is not valid UTF-8.'.format(f))
+        errors += 1
+
+if errors > 0:
+    print('')
+    print('Commit rejected: {} encoding issue(s) found.'.format(errors))
+    print('Fix the issues and try again.')
+    sys.exit(1)
+" || errors=1
+fi
+
+# =============================================================================
+# Layer 2: Block temporary artifacts
+# =============================================================================
+BLOCKED_ROOT_FILE_PATTERNS='.tmp-*.log logs-*.txt tmp-*.json tmp_*.json *.png *.jpg *.jpeg *.webp *.bmp'
+BLOCKED_PATH_PREFIXES='.playwright-mcp/ .tmp/ screenshots/ tmpfat tmpm tmpupd/ tomcat-temp/ tmp- tmp_'
+
+echo "$staged_files" | while IFS= read -r f; do
+    f=$(echo "$f" | tr -d '[:space:]')
+    [ -z "$f" ] && continue
+
+    # Check blocked path prefixes
+    for prefix in $BLOCKED_PATH_PREFIXES; do
+        case "$f" in
+            "$prefix"*)
+                echo "ERROR: temporary artifact not allowed in commit: $f"
+                echo "       Move it to .tmp/ (local only) or remove it before commit."
+                errors=1
+                ;;
+        esac
+    done
+
+    # Check blocked root file patterns (only for root-level files)
+    if [ "$(echo "$f" | tr -cd '/' | wc -c)" -eq 0 ]; then
+        for pattern in $BLOCKED_ROOT_FILE_PATTERNS; do
+            case "$(basename "$f")" in
+                $pattern)
+                    echo "ERROR: temporary artifact not allowed in commit: $f"
+                    errors=1
+                    ;;
+            esac
+        done
+    fi
+done
+
+# =============================================================================
+# Layer 3: dev-flow status check (non-blocking warning)
+# =============================================================================
+FLOW_STATE_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E 'flow-state\.md$' || true)
+
+if [ -n "$FLOW_STATE_FILES" ]; then
+    for fs in $FLOW_STATE_FILES; do
+        if grep -q 'status:.*\(in_progress\|pending\|failed\)' "$fs" 2>/dev/null; then
+            echo "WARNING: flow-state file has incomplete phases: $fs"
+            echo "         Make sure you are not committing before all phases are completed."
+        fi
+    done
+fi
+
+exit $errors
