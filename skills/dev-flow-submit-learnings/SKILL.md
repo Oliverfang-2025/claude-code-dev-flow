@@ -1,7 +1,7 @@
 ---
 name: dev-flow:submit-learnings
 description: "经验数据去重、合并到 learnings 文件并提交（可选阶段）"
-version: "2.1.0"
+version: "2.1.1"
 ---
 
 # Submit-Learnings: 学习数据提交

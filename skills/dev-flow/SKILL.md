@@ -1,230 +1,231 @@
-﻿---
+---
 owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
-description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Triggers: '/dev-flow', '/dev-flow:*', 'orchestrated dev workflow', '浠庤璁″紑濮?, '瀹屾暣娴佺▼'. Skip for: single-line fixes, doc-only changes, exploration questions."
-version: "2.1.0"
+description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Triggers: '/dev-flow', '/dev-flow:*', 'orchestrated dev workflow', '从设计开始', '完整流程'. Skip for: single-line fixes, doc-only changes, exploration questions."
+version: "2.1.1"
 ---
 
-# Dev-Flow: 閫氱敤寮€鍙戝叏娴佺▼缂栨帓
+# Dev-Flow: 通用开发全流程编排
 
-> 浣跨敤 `/dev-flow:{phase}` 瑙﹀彂瀵瑰簲闃舵銆?3 涓?phase锛岄€氳繃 flow-state 鏂囦欢杩借釜杩涘害銆?
-> dev-flow v2.0 璧蜂负澶氬钩鍙拌嚜鍖呭惈鎻掍欢锛氶」鐩€氳繃 `.dev-flow/config.md` 娉ㄥ叆宸紓锛屾湰浣撲笉缁戝畾鍏蜂綋鎶€鏈爤锛屽唴缃?superpowers 鏂规硶璁恒€?
+> 使用 `/dev-flow:{phase}` 触发对应阶段。13 个 phase，通过 flow-state 文件追踪进度。
+> dev-flow v2.0 起为多平台自包含插件：项目通过 `.dev-flow/config.md` 注入差异，本体不绑定具体技术栈，内置 superpowers 方法论。
 
-## 椤圭洰閰嶇疆鍔犺浇锛堝惎鍔ㄦ椂绗竴姝ワ級
+## 项目配置加载（启动时第一步）
 
-浠讳綍 `/dev-flow:*` 鍛戒护瑙﹀彂鏃讹紝**绗竴姝ュ繀椤?*锛?
+任何 `/dev-flow:*` 命令触发时，**第一步必须**：
 
-1. `Read .dev-flow/config.md`锛堥」鐩牴鐩綍锛?
-2. 瑙ｆ瀽 frontmatter锛圷AML锛変负鍙橀噺瀛楀吀 `config`
-3. 鍚庣画 Read phase / prompt 鏂囦欢鏃讹紝閬?`{{config.path.to.value}}` 鍗犱綅绗?鈫?鐢?config 鏇挎崲
-4. 缂撳瓨瑙ｆ瀽缁撴灉锛屾暣涓細璇濇湡鍐呮湁鏁?
-5. **璁板綍 skill 瀹夎璺緞**锛氱‘瀹氭湰 skill 鐨勫畨瑁呮牴鐩綍锛堝嵆鍖呭惈 `phases/`銆乣prompts/` 绛夊瓙鐩綍鐨勭洰褰曪級锛屽啓鍏?flow-state 鐨?`skill_base` 瀛楁銆傚悗缁墍鏈夊瓙 skill 鐨?`Read phases/NN.md`銆乣Read prompts/xxx.md` 绛夊紩鐢ㄥ繀椤讳娇鐢?`{skill_base}/phases/NN.md` 缁濆璺緞锛岀‘淇濆湪 worktree 妯″紡涓嬭矾寰勪笉澶辨晥
+1. `Read .dev-flow/config.md`（项目根目录）
+2. 解析 frontmatter（YAML）为变量字典 `config`
+3. 后续 Read phase / prompt 文件时，遇 `{{config.path.to.value}}` 占位符 → 用 config 替换
+4. 缓存解析结果，整个会话期内有效
+5. **记录 skill 安装路径**：确定本 skill 的安装根目录（即包含 `phases/`、`prompts/` 等子目录的目录），写入 flow-state 的 `skill_base` 字段。后续所有子 skill 的 `Read phases/NN.md`、`Read prompts/xxx.md` 等引用必须使用 `{skill_base}/phases/NN.md` 绝对路径，确保在 worktree 模式下路径不失效
 
-### 閰嶇疆缂哄け澶勭悊
+### 配置缺失处理
 
-| 鎯呭喌 | 琛屼负 |
+| 情况 | 行为 |
 |------|------|
-| `.dev-flow/config.md` 涓嶅瓨鍦?| 寮曞鐢ㄦ埛澶嶅埗 `.dev-flow.config.example.md` 淇敼 |
-| 蹇呭～瀛楁缂哄け锛坧roject / stack / build / paths锛墊 鍒楀嚭缂哄け瀛楁 鈫?鍚戠敤鎴锋彁闂?|
-| 鍗犱綅绗﹀紩鐢ㄦ湭瀹氫箟瀛楁 | 璀﹀憡 + 鐢?`<MISSING:foo.bar>` 鏇挎崲缁х画 |
+| `.dev-flow/config.md` 不存在 | 引导用户复制 `.dev-flow.config.example.md` 修改 |
+| 必填字段缺失（project / stack / build / paths）| 列出缺失字段 → 向用户提问 |
+| 占位符引用未定义字段 | 警告 + 用 `<MISSING:foo.bar>` 替换继续 |
 
-瀹屾暣 schema 瑙佸悓鐩綍 `.dev-flow.config.example.md`銆?
+完整 schema 见同目录 `.dev-flow.config.example.md`。
 
-## 涓夋。棰勮璺敱
+## 三档预设路由
 
-| 棰勮 | 閫傜敤 | 璺戝摢浜?Phase | 鍏ュ彛 |
+| 预设 | 适用 | 跑哪些 Phase | 入口 |
 |------|------|------------|------|
-| **quick** | S锛?-3 鏂囦欢 / 宸茬煡妯″紡 | 01 鈫?04 鈫?05 鈫?06 鈫?07 鈫?10 | `/dev-flow:quick` |
-| **standard** | M锛?-15 鏂囦欢 / 1-2 妯″潡 | 01 鈫?02 鈫?03 鈫?04 鈫?05 鈫?06 鈫?07 鈫?08 鈫?08b 鈫?09 鈫?10 | `/dev-flow:standard` |
-| **full** | L锛?6+ 鏂囦欢 / 3+ 妯″潡 | 01 鈫?02 鈫?03 鈫?04 鈫?05 鈫?06 鈫?07 鈫?08 鈫?08b 鈫?09 鈫?10 | `/dev-flow:full` |
+| **quick** | S：1-3 文件 / 已知模式 | 01 → 04 → 05 → 06 → 07 → 10 | `/dev-flow:quick` |
+| **standard** | M：4-15 文件 / 1-2 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:standard` |
+| **full** | L：16+ 文件 / 3+ 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:full` |
 
-涓嶇‘瀹氭椂鍊惧悜 standard锛涙柊鎵嬮娆′娇鐢ㄥ缓璁?standard 鎴?full銆俼uick 涓嶆槸鈥滆烦杩囨祦绋嬧€濓紝鑰屾槸杞婚噺娴佺▼锛氫粛鍒涘缓 design/plan/worktree/flow-state锛屼絾璺宠繃璁捐涓撳璇勫銆佹祴璇曟枃妗ｃ€丒2E銆乵erge-verify銆?
+不确定时倾向 standard；新手首次使用建议 standard 或 full。quick 不是“跳过流程”，而是轻量流程：仍创建 design/plan/worktree/flow-state，但跳过设计专家评审、测试文档、E2E、merge-verify。
 
-## 闃舵閫熸煡
+## 阶段速查
 
-| # | 鍛戒护 | 鍋氫粈涔?| 鐙珛鍙敤 |
+| # | 命令 | 做什么 | 独立可用 |
 |---|------|--------|---------|
-| 01 | `/dev-flow:design` | 浜や簰寮忛渶姹傛⒊鐞?鈫?13 绔犺璁℃枃妗?| 鏂颁换鍔¤捣鐐?|
-| 02 | `/dev-flow:review` | 4 涓撳骞惰璇勫璁捐鏂囨。 | 闇€ 01 |
-| 03 | `/dev-flow:test-doc` | 璁捐鏂囨。 鈫?娴嬭瘯鐢ㄤ緥 + 骞傜瓑鏁版嵁 SQL | 闇€ 02 |
-| 04 | `/dev-flow:plan` | 闃插够瑙夋牳瀹?+ 浠诲姟绾у疄鏂借鍒?| 闇€ 03 |
-| 05 | `/dev-flow:worktree` | 闅旂 git worktree + 鐜鍒濆鍖?| 闇€ 04 |
-| 06 | `/dev-flow:implement` | 鎸夎鍒掓墽琛屼唬鐮佷慨鏀癸紝妯″潡绾х紪璇戦獙璇?| 闇€ 05 |
-| 07 | `/dev-flow:code-review` | 4 涓撳骞惰瀹?git diff锛孋ritical 鑷姩淇 | **浠绘剰闃舵瑙﹀彂** |
-| 08 | `/dev-flow:e2e` | 娴嬭瘯鏂囨。 鈫?Playwright 鈫?鎵ц 鈫?鎶ュ憡 | 闇€ 07 |
-| 08b | `/dev-flow:verify` | 涓氬姟闂幆楠岃瘉锛堝璁?鍔ㄧ嚎/瀵归綈/鏁版嵁锛?| 闇€ 08 |
-| 09 | `/dev-flow:merge-verify` | 鍚堝苟鍥炰富宸ヤ綔鍖?+ 1 杞?review/E2E | 闇€ 08b |
-| 10 | `/dev-flow:commit` | 鍘熷瓙鎻愪氦鎷嗗垎锛堜笉 push锛墊 闇€ 09 |
-| 11 | `/dev-flow:update` | 妫€鏌?+ 瀹夎 dev-flow 鏇存柊 | 鐙珛 |
-| 12 | `/dev-flow:submit-learnings` | learning 鏁版嵁鎻愪氦 PR | Phase 10 鍚庡彲閫?|
+| 01 | `/dev-flow:design` | 交互式需求梳理 → 13 章设计文档 | 新任务起点 |
+| 02 | `/dev-flow:review` | 4 专家并行评审设计文档 | 需 01 |
+| 03 | `/dev-flow:test-doc` | 设计文档 → 测试用例 + 幂等数据 SQL | 需 02 |
+| 04 | `/dev-flow:plan` | 防幻觉核实 + 任务级实施计划 | 需 03 |
+| 05 | `/dev-flow:worktree` | 隔离 git worktree + 环境初始化 | 需 04 |
+| 06 | `/dev-flow:implement` | 按计划执行代码修改，模块级编译验证 | 需 05 |
+| 07 | `/dev-flow:code-review` | 4 专家并行审 git diff，Critical 自动修复 | **任意阶段触发** |
+| 08 | `/dev-flow:e2e` | 测试文档 → Playwright → 执行 → 报告 | 需 07 |
+| 08b | `/dev-flow:verify` | 业务闭环验证（审计/动线/对齐/数据） | 需 08 |
+| 09 | `/dev-flow:merge-verify` | 合并回主工作区 + 1 轮 review/E2E | 需 08b |
+| 10 | `/dev-flow:commit` | 原子提交拆分（不 push）| 需 09 |
+| 11 | `/dev-flow:update` | 检查 + 安装 dev-flow 更新 | 独立 |
+| 12 | `/dev-flow:submit-learnings` | learning 数据提交 PR | Phase 10 后可选 |
 
-## 鍐呯疆鑳藉姏搴?
+## 内置能力库
 
-dev-flow v2.0 鑷寘鍚紝涓嶄緷璧栧閮?superpowers 鎻掍欢銆傛墍鏈夎兘鍔涘唴宓屼簬瀛?skill 涓細
+dev-flow v2.0 自包含，不依赖外部 superpowers 插件。所有能力内嵌于子 skill 中：
 
-| Verifiers锛堜富鍔ㄩ獙璇侊級| `verifiers/` | build / quality-gate / schema-preflight |
-| Patterns锛堟寜 stack 鍚敤锛墊 `patterns/` | orm/mybatis 路 frontend/vue2-element 路 backend/ruoyi-error 路 language/jdk8-compat 路 workflow/{fullstack-module,coding-standards} |
-| Helpers锛堝伐鍏凤級| `helpers/` | module-nav 路 db-query 路 e2e-playwright-patterns |
-| E2E 娴嬭瘯 | `skills/dev-flow-e2e/` | Playwright 鍏ㄦ祦绋?+ 妯℃澘 |
+| Verifiers（主动验证）| `verifiers/` | build / quality-gate / schema-preflight |
+| Patterns（按 stack 启用）| `patterns/` | orm/mybatis · frontend/vue2-element · backend/ruoyi-error · language/jdk8-compat · workflow/{fullstack-module,coding-standards} |
+| Helpers（工具）| `helpers/` | module-nav · db-query · e2e-playwright-patterns |
+| E2E 测试 | `skills/dev-flow-e2e/` | Playwright 全流程 + 模板 |
 
-鎸?`{{config.stack.*}}` + `{{config.patterns_enabled}}` 鍚敤瀵瑰簲鍐呭銆?
+按 `{{config.stack.*}}` + `{{config.patterns_enabled}}` 启用对应内容。
 
-## 鎵ц娴佺▼
+## 执行流程
 
-1. **鍔犺浇椤圭洰閰嶇疆** 鈥?`Read .dev-flow/config.md` 鈫?缂撳瓨 config锛堣涓婃柟锛?
-2. **瑙ｆ瀽鍙傛暟** 鈥?鎻愬彇闃舵鍚嶏紙绗竴涓啋鍙峰悗鐨勮瘝锛夊拰鍓╀綑鍙傛暟
-3. **鏃犲弬妫€娴?* 鈥?娌℃湁闃舵鍚?鈫?鎵ц銆屾棤鍙傝皟鐢ㄨ涓恒€?
-4. **鏌ユ壘/鍒涘缓 flow-state**锛?
-   - 鎵弿 `{{config.paths.plan_dir}}*-flow-state.md`
-   - 鎵惧埌鏈畬鎴?鈫?缁х画锛沝esign 闃舵涓旀棤娲昏穬 鈫?鍒涘缓鏂帮紱鍏朵粬闃舵涓旀壘涓嶅埌 鈫?鎻愮ず鍏?`/dev-flow:design`
-5. **鍓嶇疆妫€鏌?* 鈥?楠岃瘉鍓嶇疆闃舵 = `completed`锛坈ode-review 闄ゅ锛?
-6. **璋冪敤瀛?skill** 鈥?Skill("dev-flow:{phase}") 鎴?Read 瀵瑰簲 skill 鏂囦欢
-7. **瀛?skill 鎵ц** 鈥?涓ユ牸鎸?phase 鏂囦欢姝ラ
-8. **鏇存柊 flow-state** 鈥?瀹屾垚鏃惰皟鐢?`phases/_common.md 搂update-flow-state`
-9. **鎻愮ず涓嬩竴姝?* 鈥?杈撳嚭鏈樁娈靛畬鎴?+ 涓嬩竴姝ュ缓璁懡浠わ紙鏍规嵁褰撳墠 preset锛?
+1. **加载项目配置** — `Read .dev-flow/config.md` → 缓存 config（见上方）
+2. **解析参数** — 提取阶段名（第一个冒号后的词）和剩余参数
+3. **无参检测** — 没有阶段名 → 执行「无参调用行为」
+4. **查找/创建 flow-state**：
+   - 扫描 `{{config.paths.plan_dir}}*-flow-state.md`
+   - 找到未完成 → 继续；design 阶段且无活跃 → 创建新；其他阶段且找不到 → 提示先 `/dev-flow:design`
+5. **前置检查** — 验证前置阶段 = `completed`（code-review 除外）
+6. **调用子 skill** — Skill("dev-flow:{phase}") 或 Read 对应 skill 文件
+7. **子 skill 执行** — 严格按 phase 文件步骤
+8. **更新 flow-state** — 完成时调用 `phases/_common.md §update-flow-state`
+9. **提示下一步** — 输出本阶段完成 + 下一步建议命令（根据当前 preset）
 
-## 棰勮宸紓鐭╅樀
+## 预设差异矩阵
 
-standard 鍜?full 璧扮浉鍚岀殑闃舵閾撅紝浣?**gate 涓ユ牸搴︿笉鍚?*銆傚悇瀛?skill 閫氳繃璇诲彇 flow-state 涓殑 `preset` 瀛楁鍐冲畾琛屼负锛?
+standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 skill 通过读取 flow-state 中的 `preset` 字段决定行为：
 
-| 缁村害 | quick | standard | full |
+| 维度 | quick | standard | full |
 |------|-------|----------|------|
-| 璁捐璇勫 | 璺宠繃 | 1 杞?4 涓撳骞惰 | 2 杞細绗?1 杞?4 涓撳 鈫?淇 鈫?绗?2 杞氦鍙夐獙璇?|
-| 浠ｇ爜瀹℃煡 | 1 瑙嗚绮剧畝 | 1 杞?4 涓撳 | 1 杞?4 涓撳 + Critical 鑷姩淇鍚庡啀 1 杞娊鏌?|
-| E2E 闂ㄧ | 璺宠繃 | P0 100% + P1 100% | P0 100% + P1 100% + P2 鈮?80% |
-| merge-verify 瀹℃煡 | 璺宠繃 | 1 杞?| 2 杞紙鍚?code-review 妯″紡锛墊
-| Phase 08b (verify) | 璺宠繃 | 鍙€夛紙闈?gate锛?| 蹇呴€夛紙gate锛?|
-| Iron Law | 鏃?| 鏃?| Phase 01 纭鍚庢棤浜哄€煎畧锛?2-10 涓嶆殏鍋?|
+| 设计评审 | 跳过 | 1 轮 4 专家并行 | 2 轮：第 1 轮 4 专家 → 修复 → 第 2 轮交叉验证 |
+| 代码审查 | 1 视角精简 | 1 轮 4 专家 | 1 轮 4 专家 + Critical 自动修复后再 1 轮抽查 |
+| E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
+| merge-verify 审查 | 跳过 | 1 轮 | 2 轮（同 code-review 模式）|
+| Phase 08b (verify) | 跳过 | 可选（非 gate） | 必选（gate） |
+| Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-10 不暂停 |
 
-瀛?skill 璇诲彇 preset 鐨勬柟寮忥細`Read flow-state 鈫?鎻愬彇 preset 瀛楁 鈫?鎸?preset 閫夋嫨瀵瑰簲琛屼负鍒嗘敮`銆?
+子 skill 读取 preset 的方式：`Read flow-state → 提取 preset 字段 → 按 preset 选择对应行为分支`。
 
-## 棰勮缂栨帓锛圥reset Orchestration锛?
+## 预设编排（Preset Orchestration）
 
-褰撶敤鎴疯Е鍙?`/dev-flow:quick`銆乣/dev-flow:standard` 鎴?`/dev-flow:full` 鏃讹紝**鑷姩鎸夊簭鎵ц鏁存潯閾?*锛?
-
-```
-quick:    01 鈫?04 鈫?05 鈫?06 鈫?07 鈫?10
-standard: 01 鈫?02 鈫?03 鈫?04 鈫?05 鈫?06 鈫?07 鈫?08 鈫?08b 鈫?09 鈫?10
-full:     01 鈫?02 鈫?03 鈫?04 鈫?05 鈫?06 鈫?07 鈫?08 鈫?08b 鈫?09 鈫?10
-```
-
-### full 棰勮寮哄埗鎬ц鍒欙紙Iron Law锛?
-
-`/dev-flow:full` 鍚姩鏃讹紝蹇呴』鍚戠敤鎴峰睍绀轰互涓嬭鍒欏苟鑾峰緱鏄庣‘鍚屾剰鍚庢墠鑳藉紑濮嬫墽琛岋細
+当用户触发 `/dev-flow:quick`、`/dev-flow:standard` 或 `/dev-flow:full` 时，**自动按序执行整条链**：
 
 ```
-鈿狅笍  Full 妯″紡寮哄埗鎬ц鍒欙細
-
-1. Phase 01 (design) 鏄敮涓€涓庢偍浜や簰纭鐨勯樁娈?
-   - 鎵€鏈夐渶姹傞棶棰樺皢鍦?design 闃舵閫愪竴涓庢偍纭
-   - 鎮ㄧ殑闇€姹傜‘璁ゆ槸鍚庣画鎵€鏈夐樁娈电殑鍞竴渚濇嵁
-
-2. design 鏂囨。缁忔偍纭杈撳嚭鍚庯紝杩涘叆鏃犱汉鍊煎畧鎵ц妯″紡
-   - Phase 02 ~ 10 灏嗚嚜鍔ㄦ寜搴忔墽琛岋紝涓嶅啀鏆傚仠绛夊緟鎮ㄧ殑纭
-   - 姣忎釜闃舵瀹屾垚鍚庤緭鍑鸿繘搴︼細鉁?Phase NN: {name} 瀹屾垚 鈫?鑷姩杩涘叆 Phase NN: {next_name}
-   - 浠呭湪闃舵澶辫触锛圔LOCKED锛夋椂鏆傚仠绛夊緟鎮ㄧ殑鎸囩ず
-
-3. 鎵€鏈夐樁娈靛繀椤讳弗鏍兼寜搴忔墽琛岋紝涓嶅緱璺宠繃浠讳綍闃舵
-   - 璺宠繃 = 杩濆弽 Iron Law锛岀瓑鍚屼簬鏈獙璇佸氨澹扮О瀹屾垚
-
-纭寮€濮嬶紵(杈撳叆 "纭" 鎴栨弿杩版偍鐨勯渶姹?
+quick:    01 → 04 → 05 → 06 → 07 → 10
+standard: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10
+full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10
 ```
 
-**full 棰勮浜や簰妯″紡鍒囨崲**锛?
+### full 预设强制性规则（Iron Law）
 
-| 闃舵 | 妯″紡 | 琛屼负 |
+`/dev-flow:full` 启动时，必须向用户展示以下规则并获得明确同意后才能开始执行：
+
+```
+⚠️  Full 模式强制性规则：
+
+1. Phase 01 (design) 是唯一与您交互确认的阶段
+   - 所有需求问题将在 design 阶段逐一与您确认
+   - 您的需求确认是后续所有阶段的唯一依据
+
+2. design 文档经您确认输出后，进入无人值守执行模式
+   - Phase 02 ~ 10 将自动按序执行，不再暂停等待您的确认
+   - 每个阶段完成后输出进度：✅ Phase NN: {name} 完成 → 自动进入 Phase NN: {next_name}
+   - 仅在阶段失败（BLOCKED）时暂停等待您的指示
+
+3. 所有阶段必须严格按序执行，不得跳过任何阶段
+   - 跳过 = 违反 Iron Law，等同于未验证就声称完成
+
+确认开始？(输入 "确认" 或描述您的需求)
+```
+
+**full 预设交互模式切换**：
+
+| 阶段 | 模式 | 行为 |
 |------|------|------|
-| Phase 01 design | **浜や簰妯″紡** | 閫愪竴鎻愰棶锛岀瓑寰呯敤鎴峰洖绛旓紱鏂规瀵规瘮锛岀瓑寰呯敤鎴烽€夋嫨锛涜璁℃枃妗ｈ緭鍑猴紝绛夊緟鐢ㄦ埛瀹℃壒 |
-| Phase 02 ~ 10 | **鏃犱汉鍊煎畧妯″紡** | 鑷姩鎸夊簭鎵ц锛屼粎杈撳嚭杩涘害鍜岀粨鏋滐紱澶辫触鏃舵殏鍋滐紱鎴愬姛鏃惰嚜鍔ㄨ繘鍏ヤ笅涓€闃舵 |
+| Phase 01 design | **交互模式** | 逐一提问，等待用户回答；方案对比，等待用户选择；设计文档输出，等待用户审批 |
+| Phase 02 ~ 10 | **无人值守模式** | 自动按序执行，仅输出进度和结果；失败时暂停；成功时自动进入下一阶段 |
 
-**鏃犱汉鍊煎畧妯″紡涓嬬殑鍞竴渚嬪**锛堝厑璁告殏鍋滐級锛?
-- 闃舵鎵ц澶辫触涓旀棤娉曡嚜鍔ㄦ仮澶嶏紙BLOCKED锛?
-- 闇€瑕佺敤鎴锋彁渚涘閮ㄤ俊鎭紙鏁版嵁搴撳瘑鐮併€丄PI Key 绛夛級
-- 闇€瑕佺敤鎴锋墜鍔ㄨВ鍐?git 鍐茬獊
+**无人值守模式下的唯一例外**（允许暂停）：
+- 阶段执行失败且无法自动恢复（BLOCKED）
+- 需要用户提供外部信息（数据库密码、API Key 等）
+- 需要用户手动解决 git 冲突
 
-### 缂栨帓瑙勫垯
+### 编排规则
 
-1. 鍦?flow-state 涓褰曞綋鍓?preset锛坄preset: quick` / `standard` / `full`锛?
-2. 姣忎釜闃舵瀹屾垚鍚庯紝璇诲彇 flow-state 涓殑 preset锛岀‘瀹氫笅涓€涓樁娈?
-3. **鑷姩璋冪敤涓嬩竴涓瓙 skill**锛堜笉绛夌敤鎴锋墜鍔ㄨ緭鍏ヤ笅涓€涓懡浠わ級
-4. 閬囧埌 BLOCKED / 鐢ㄦ埛鎷掔粷 鈫?鏆傚仠缂栨帓锛岃緭鍑哄綋鍓嶇姸鎬?
-5. 姣忎釜闃舵瀹屾垚鏃惰緭鍑猴細`鉁?Phase NN: {name} 瀹屾垚 鈫?鑷姩杩涘叆 Phase NN: {next_name}`
+1. 在 flow-state 中记录当前 preset（`preset: quick` / `standard` / `full`）
+2. 每个阶段完成后，读取 flow-state 中的 preset，确定下一个阶段
+3. **自动调用下一个子 skill**（不等用户手动输入下一个命令）
+4. 遇到 BLOCKED / 用户拒绝 → 暂停编排，输出当前状态
+5. 每个阶段完成时输出：`✅ Phase NN: {name} 完成 → 自动进入 Phase NN: {next_name}`
 
-### preset 鎰熺煡鐨勪笅涓€姝ユ槧灏?
+### preset 感知的下一步映射
 
-| 褰撳墠闃舵瀹屾垚 | quick 涓嬩竴姝?| standard/full 涓嬩竴姝?|
+| 当前阶段完成 | quick 下一步 | standard/full 下一步 |
 |-------------|-------------|---------------------|
 | 01 design | 04 plan | 02 review |
-| 02 review | 鈥?| 03 test-doc |
-| 03 test-doc | 鈥?| 04 plan |
+| 02 review | — | 03 test-doc |
+| 03 test-doc | — | 04 plan |
 | 04 plan | 05 worktree | 05 worktree |
 | 05 worktree | 06 implement | 06 implement |
 | 06 implement | 07 code-review | 07 code-review |
 | 07 code-review | **10 commit** | 08 e2e |
-| 08 e2e | 鈥?| 08b verify |
-| 08b verify | 鈥?| 09 merge-verify |
-| 09 merge-verify | 鈥?| 10 commit |
-| 10 commit | 馃帀 瀹屾垚 | 馃帀 瀹屾垚 |
+| 08 e2e | — | 08b verify |
+| 08b verify | — | 09 merge-verify |
+| 09 merge-verify | — | 10 commit |
+| 10 commit | 🎉 完成 | 🎉 完成 |
 
-**鏃?preset 棰勮鐨勫崟闃舵璋冪敤**锛堝 `/dev-flow:design`锛夛細
-- 鎵ц鍗曚釜闃舵
-- 瀹屾垚鍚庢牴鎹?flow-state 涓殑 preset锛堝鏈夛級寤鸿涓嬩竴姝?
-- 鏃?preset 鈫?寤鸿瀹屾暣鐨?standard 閾句笅涓€姝?
-## 鏃犲弬璋冪敤琛屼负
+**无 preset 预设的单阶段调用**（如 `/dev-flow:design`）：
+- 执行单个阶段
+- 完成后根据 flow-state 中的 preset（如有）建议下一步
+- 无 preset → 建议完整的 standard 链下一步
+## 无参调用行为
 
-鐢ㄦ埛杈撳叆 `/dev-flow` 涓嶅甫闃舵鍙傛暟鏃讹細
+用户输入 `/dev-flow` 不带阶段参数时：
 
-1. **鎵弿娲昏穬 flow-state**锛歚Glob {{config.paths.plan_dir}}*-flow-state.md`
-2. 鏈夋椿璺?flow-state 鈫?**楠岃瘉瀹屾暣鎬?*锛堣涓嬫柟 flow-state 瀹归敊锛夆啋 杈撳嚭杩涘害姒傝锛堝凡瀹屾垚 / 杩涜涓?/ 寰呭姙 phase锛?
-3. 鏃犳椿璺?鈫?杈撳嚭鍙敤鎿嶄綔娓呭崟
-4. **璇㈤棶鐢ㄦ埛鎰忓浘**
+1. **扫描活跃 flow-state**：`Glob {{config.paths.plan_dir}}*-flow-state.md`
+2. 有活跃 flow-state → **验证完整性**（见下方 flow-state 容错）→ 输出进度概览（已完成 / 进行中 / 待办 phase）
+3. 无活跃 → 输出可用操作清单
+4. **询问用户意图**
 
-## flow-state 瀹归敊
+## flow-state 容错
 
-璇诲彇 flow-state 鏃舵墽琛屽畬鏁存€ф牎楠岋細
+读取 flow-state 时执行完整性校验：
 
-1. **鏂囦欢闈炵┖** 鈥?绌烘枃浠?鈫?鎻愮ず "flow-state 鎹熷潖锛屽缓璁垹闄ゅ悗閲嶆柊 `/dev-flow:design`"
-2. **鍖呭惈 Phase 鐘舵€?* 鈥?鑷冲皯鏈変竴涓?`### Phase NN` 娈佃惤 鈫?鏃犲垯瑙嗕负鎹熷潖
-3. **Preset 鍙瘑鍒?* 鈥?`preset:` 瀛楁涓?`quick` / `standard` / `full` 涔嬩竴 鈫?缂哄け鍒欓粯璁?`standard`
-4. **鎹熷潖鎭㈠** 鈥?鎻愮ず鐢ㄦ埛閫夋嫨锛歚1) 鍒犻櫎骞堕噸鏂板紑濮?2) 鎵嬪姩淇 flow-state`
+1. **文件非空** — 空文件 → 提示 "flow-state 损坏，建议删除后重新 `/dev-flow:design`"
+2. **包含 Phase 状态** — 至少有一个 `### Phase NN` 段落 → 无则视为损坏
+3. **Preset 可识别** — `preset:` 字段为 `quick` / `standard` / `full` 之一 → 缺失则默认 `standard`
+4. **损坏恢复** — 提示用户选择：`1) 删除并重新开始 2) 手动修复 flow-state`
 
-## flow-state 鏂囦欢鍛藉悕
+## flow-state 文件命名
 
-鏍煎紡锛歚{{config.paths.plan_dir}}YYYYMMDD_NN_xxx-flow-state.md`
-- `YYYYMMDD`锛氬垱寤烘棩鏈?
-- `NN`锛氬綋鏃ュ簭鍙?
-- `xxx`锛氬姛鑳界畝绉?
+格式：`{{config.paths.plan_dir}}YYYYMMDD_NN_xxx-flow-state.md`
+- `YYYYMMDD`：创建日期
+- `NN`：当日序号
+- `xxx`：功能简称
 
-## 鐗规畩瑙勫垯
+## 特殊规则
 
-- `/dev-flow:code-review` 浠绘剰闃舵瑙﹀彂锛屼笉瑕佹眰鍓嶇疆
-- `/dev-flow:design` 鎬绘槸鍒涘缓鏂?flow-state锛堟柊浠诲姟锛?
-- 闃舵渚濊禆涓嶆弧瓒?鈫?鎻愮ず鍏堝仛缂哄け闃舵
-- quick/standard 棰勮锛氱敤鎴峰潥鎸佽烦杩?鈫?鏍囪 skipped 鍚庣户缁?
-- full 棰勮锛氫笉寰楄烦杩囦换浣曢樁娈碉紙Iron Law锛夛紝璺宠繃 = 缁堟娴佺▼
+- `/dev-flow:code-review` 任意阶段触发，不要求前置
+- `/dev-flow:design` 总是创建新 flow-state（新任务）
+- 阶段依赖不满足 → 提示先做缺失阶段
+- quick/standard 预设：用户坚持跳过 → 标记 skipped 后继续
+- full 预设：不得跳过任何阶段（Iron Law），跳过 = 终止流程
 
-## 璇︾粏瑙勫垯绱㈠紩锛堟寜闇€ Read锛?
+## 详细规则索引（按需 Read）
 
-| 涓婚 | 璺緞 |
+| 主题 | 路径 |
 |------|------|
-| 鏃犱汉鍊煎畧妯″紡 / 璐ㄩ噺闂ㄦ帶 / 閿欒澶勭悊 | `references/auto-mode.md` |
-| 瀛︿範鏁版嵁 / 搴﹂噺 / PR 鎻愪氦娴佺▼ | `references/learning-pipeline.md` |
-| Phase 鍏变韩姝ラ锛坙oad-learning / capture / update-state / Gate锛?| `phases/_common.md` |
-| 閰嶇疆鏂囦欢瀹屾暣 schema | `.dev-flow.config.example.md` |
+| 无人值守模式 / 质量门控 / 错误处理 | `references/auto-mode.md` |
+| 学习数据 / 度量 / PR 提交流程 | `references/learning-pipeline.md` |
+| Phase 共享步骤（load-learning / capture / update-state / Gate） | `phases/_common.md` |
+| 配置文件完整 schema | `.dev-flow.config.example.md` |
 
-## 鐗堟湰
+## 版本
 
-褰撳墠锛?.1.0锛?026-05-26 娌荤悊瑙勫垯娉涘寲 + pre-commit hook锛?
-- v1.0.0 鈫?v1.1.0锛歱hase 鑷寘鍚寲锛堣В澶栭儴 skill 璋冪敤锛?
-- v1.1.0 鈫?v1.2.0锛氶€氱敤鎻掍欢鍖栵紙71 澶勭‖缂栫爜 鈫?鍗犱綅绗︼紱13 涓?L1 skill 澶嶅埢锛?
-- v1.2.0 鈫?v2.0.0锛氬骞冲彴鎻掍欢 + 瀛?skill 鎷嗗垎 + superpowers 鏂规硶璁哄唴宓?+ 鑷寘鍚?
-- v2.0.0 鈫?v2.0.1锛?3 涓瓙 skill 瀹屾暣鍖?+ superpowers 10 鏂规硶璁烘暣鍚?+ Full Iron Law
-- v2.0.1 鈫?v2.0.2锛欵2E 鏂规硶璁哄悎骞?+ Phase 瑙ｈ€?+ 5 妯℃澘鍗囩骇 + checkpoint tag
-- v2.0.2 鈫?v2.1.0锛氭不鐞嗚鍒欐硾鍖栵紙瀹屾垚璇佹嵁+婢勬竻闃堝€?閲嶆瀯绾緥+Feedback鐢熷懡鍛ㄦ湡+浜х墿璺緞+鏂囨。鐘舵€佹満锛? pre-commit hook
+当前：2.1.1（2026-06-11 技能目录 kebab-case 归一化 + 全量审计修复）
+- v1.0.0 → v1.1.0：phase 自包含化（解外部 skill 调用）
+- v1.1.0 → v1.2.0：通用插件化（71 处硬编码 → 占位符；13 个 L1 skill 复刻）
+- v1.2.0 → v2.0.0：多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌 + 自包含
+- v2.0.0 → v2.0.1：13 个子 skill 完整化 + superpowers 10 方法论整合 + Full Iron Law
+- v2.0.1 → v2.0.2：E2E 方法论合并 + Phase 解耦 + 5 模板升级 + checkpoint tag
+- v2.0.2 → v2.1.0：治理规则泛化（完成证据+澄清阈值+重构纪律+Feedback生命周期+产物路径+文档状态机）+ pre-commit hook
+- v2.1.0 → v2.1.1：技能目录 Unicode 归一化为 kebab-case + 专家组审计修复 9 项
 
-瀹夎璺緞锛堝悇骞冲彴锛夛細
+安装路径（各平台）：
 - Claude Code: `.claude/skills/dev-flow/`
 - Codex: `.codex/skills/dev-flow/`
-- Gemini CLI: gemini-extension.json 娉ㄥ唽
-- Copilot CLI / Cursor: 鎻掍欢娉ㄥ唽
+- Gemini CLI: gemini-extension.json 注册
+- Copilot CLI / Cursor: 插件注册

@@ -1,7 +1,7 @@
 ---
 name: dev-flow:update
 description: "检查并安装dev-flow更新。Triggers: '/dev-flow:update', '更新 dev-flow', 'update dev-flow'. Merge: dev-flow phase 11."
-version: "2.1.0"
+version: "2.1.1"
 ---
 
 # Update: dev-flow 版本更新

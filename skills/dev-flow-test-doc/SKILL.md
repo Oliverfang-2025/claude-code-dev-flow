@@ -1,7 +1,7 @@
 ---
 name: dev-flow:test-doc
 description: "设计文档→测试用例+幂等数据SQL。Triggers: '/dev-flow:test-doc', '写测试文档', 'test doc'. Merge: dev-flow phase 03 + testing methodology."
-version: "2.1.0"
+version: "2.1.1"
 ---
 
 # Test-Doc: 测试文档

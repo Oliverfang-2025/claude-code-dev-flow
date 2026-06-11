@@ -1,5 +1,26 @@
 ﻿# CHANGELOG
 
+## [2.1.1] - 2026-06-11
+
+### 技能目录 kebab-case 归一化 + 全量审计修复
+
+#### 变更
+- 13 个子 skill 目录从 Unicode U+F03A 变更为 kebab-case (dev-flow-design, 等)
+- 更新所有路径引用 15 个文件
+- 保留 skill 逻辑名 (name: dev-flow:design) 和 CLI 触发 (/dev-flow:design) 不变
+
+#### 修复
+- .gitignore 补全 8 条忽略规则
+- plan-template.md 扩展为 14 个精确 Task
+- 去重: submit-learnings 学习规则引用 learning-pipeline.md
+- 去重: verify 借口表引用 _common.md §gate-verification
+- fullstack-module.md 标题修正: 9 文件 → 11 文件
+- review-architect.md 去 MES 硬编码
+- verifiers/build.md 修复死引用
+- ruoyi-error.md 补充 MySQL 对应码
+
+---
+
 ## [2.1.0] - 2026-05-26
 
 ### 娌荤悊瑙勫垯娉涘寲锛圡ES 椤圭洰瀹炴垬缁忛獙 鈫?閫氱敤瑙勫垯锛?

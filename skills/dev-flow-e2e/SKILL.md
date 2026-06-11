@@ -1,7 +1,7 @@
 ﻿---
 name: dev-flow:e2e
 description: "娴嬭瘯鏂囨。鈫扨laywright鑴氭湰鈫掓墽琛屸啋鎶ュ憡"
-version: "2.1.0"
+version: "2.1.1"
 ---
 
 # E2E: 绔埌绔祴璇?
