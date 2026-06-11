@@ -42,7 +42,7 @@
 | `LocalDateTime`, `Date` | `java.time.*` / `java.util.Date` |
 | `@Override`, `@Deprecated` | 内置无需 import |
 
-按 `{{config.stack.backend_framework}}` 追加项目特定 import 映射（详见 `patterns/backend/{framework}.md`，可选）。
+按 `{{config.stack.backend_framework}}` 追加项目特定 import 映射（详见 `patterns/backend/{{config.stack.backend_framework}}-error.md`，如 ruoyi → `patterns/backend/ruoyi-error.md`，可选）。
 
 #### TypeScript / JavaScript 项目
 

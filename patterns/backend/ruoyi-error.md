@@ -43,6 +43,7 @@ public AjaxResult handleException(Exception e) {
 | 23502 | NOT NULL 违反 | `"<字段中文名>不能为空"` |
 | 23514 | CHECK 违反 | `"<字段中文名>取值不合法"` |
 | 23503 | FK 违反 | `"<引用对象>不存在或被引用"` |
+<!-- MySQL 对应码: 1062(唯一冲突) | 1048(NOT NULL) | 3819(CHECK) | 1452(外键) -->
 
 ## 反模式
 

@@ -413,7 +413,7 @@ dev-flow 欢迎 PR！
 - **v2.0.0**（2026-05-14）多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌
   - 6 平台适配：Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode
   - 插件市场注册（`.claude-plugin/marketplace.json`），支持 `/plugin install` 安装
-  - 拆分 `skills/dev-flow:*` 13 个子 skill
+  - 拆分 `skills/dev-flow-*` 13 个子 skill
   - Preset Orchestration 编排逻辑（quick/standard/full 自动链接）
   - 专家组审计修复（10 项 CRITICAL/HIGH/MEDIUM 问题）
 - **v1.2.0**（2026-05-10）通用插件化重构

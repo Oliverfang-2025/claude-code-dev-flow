@@ -1,9 +1,9 @@
-# Fullstack New Module — 9 文件标准序列
+# Fullstack New Module — 11 文件标准序列
 
 > 启用条件：业务模块新建 CRUD 页面。来源：复刻自 JS-CIM `fullstack-new-module`。
 > 文件路径全部来自 `{{config.paths.*}}`。
 
-## 9 文件创建顺序
+## 11 文件创建顺序
 
 | # | 文件 | 路径模板 | 备注 |
 |---|------|---------|------|

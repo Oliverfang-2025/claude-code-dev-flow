@@ -99,8 +99,8 @@ Context: merged code in main workspace
 ### Step 4: Post-Merge E2E
 
 **调用 E2E 测试能力**重新执行全量测试（自包含，v2.0）：
-- Claude Code: `Skill("dev-flow:e2e")` 或 Read `skills/dev-flow:e2e/SKILL.md`
-- 其他平台: Read `skills/dev-flow:e2e/SKILL.md` 并按其 8 阶段执行
+- Claude Code: `Skill("dev-flow:e2e")` 或 Read `skills/dev-flow-e2e/SKILL.md`
+- 其他平台: Read `skills/dev-flow-e2e/SKILL.md` 并按其 8 阶段执行
 
 附加以下约束：
 1. 在主工作区执行

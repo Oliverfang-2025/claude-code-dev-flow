@@ -1,7 +1,7 @@
 ---
 name: dev-flow:submit-learnings
 description: "经验数据去重、合并到 learnings 文件并提交（可选阶段）"
-version: "2.0.2"
+version: "2.1.0"
 ---
 
 # Submit-Learnings: 学习数据提交
@@ -39,14 +39,7 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 去重规则
 
-写入 `.dev-flow/learnings.md` 前必须执行语义比对：
-
-| 情况 | 处理 |
-|------|------|
-| 相同语义 | 跳过（不重复添加） |
-| 部分重叠 | 合并（保留新条目的额外细节） |
-| 全新内容 | 追加 |
-| 冲突内容 | 以新替旧（保留旧条目摘要在历史区） |
+增量去重规则详见 `references/learning-pipeline.md §增量去重规则`。
 
 ### 不硬凑
 

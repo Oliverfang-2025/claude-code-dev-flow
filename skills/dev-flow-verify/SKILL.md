@@ -1,7 +1,7 @@
 ---
 name: dev-flow:verify
 description: "业务闭环验证（审计/动线/对齐/数据）。Triggers: '/dev-flow:verify', '验证', '业务验证', 'verify'. Merge: superpowers:verification-before-completion v5.1.0 (实例化) + dev-flow phase 08b."
-version: "2.0.2"
+version: "2.1.0"
 ---
 
 # Verify: 业务闭环验证
@@ -55,13 +55,7 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 借口 vs 现实
 
-| 借口 | 现实 |
-|------|------|
-| "逻辑上没问题" | 运行验证 |
-| "之前测过了" | 重新跑，代码可能变了 |
-| "这个很小不影响" | 每个闭环项独立判断 |
-| "测试通过了" | 测试通过 ≠ 业务闭环验证通过 |
-| "Lint 通过了" | Lint ≠ 业务正确性 |
+> 完整借口 vs 现实对照表见 `phases/_common.md §gate-verification`。
 
 ## Part II: Dev-Flow 业务验证执行
 > **与 e2e 的职责分界**：verify 不重新执行 Playwright 全链路测试。verify 复用 e2e 产物（报告 + chain-data + 截图/视频）做业务层面的闭环审查。如果确实需要补充验证点，应复用 e2e 的 spec 文件和 fixture，不重新编写。verify 的 Data Integrity Verification scope 为生产数据闭环验证（非 e2e 测试数据回收）。

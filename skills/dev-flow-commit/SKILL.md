@@ -1,7 +1,7 @@
 ---
 name: dev-flow:commit
 description: "原子提交拆分（不自动push）。Triggers: '/dev-flow:commit', '提交', 'commit'. Merge: dev-flow phase 10 + atomic commit strategy."
-version: "2.0.2"
+version: "2.1.0"
 ---
 
 # Commit: 原子提交

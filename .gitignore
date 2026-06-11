@@ -5,3 +5,11 @@ node_modules/
 Thumbs.db
 dev-flow-project-summary.html
 project-summary.html
+.worktrees/
+.tmp/
+.e2e-sessions/
+e2e-screenshots/
+.reports/
+.history/
+*.prev
+output/

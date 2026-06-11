@@ -1,7 +1,7 @@
 ---
 name: dev-flow:merge-verify
 description: "worktree合并回主工作区 + 1轮review + 1轮E2E。Triggers: '/dev-flow:merge-verify', '合并验证', 'merge'. Merge: superpowers:finishing-a-development-branch v5.1.0 + dev-flow phase 09."
-version: "2.0.2"
+version: "2.1.0"
 ---
 
 # Merge-Verify: 合并验证
