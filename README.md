@@ -3,7 +3,7 @@
 > **通用开发全流程编排器**：从需求到 commit，13 个 phase 编排。
 > 通过 `.dev-flow/config.md` 适配任意技术栈（Java/Python/Node/Go/etc.）。
 
-[![Version](https://img.shields.io/badge/version-2.0.2-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.1.2-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
 
@@ -175,7 +175,7 @@ claude-code-dev-flow/
 │   ├── using-dev-flow/        ← 引导 skill（平台检测 + 路由表 + 工具映射）
 │   │   └── references/        ← codex-tools / gemini-tools / copilot-tools
 │   ├── dev-flow/              ← 主路由 skill（三档预设 + 阶段编排）
-│   └── dev-flow:{phase}/      ← 13 个子 skill（design / plan / implement / ...）
+│   └── dev-flow-{phase}/      ← 13 个子 skill（design / plan / implement / ...）
 ├── phases/                    ← 13 个 phase 执行文件 + _common.md
 ├── prompts/                   ← 设计/测试/计划模板
 ├── verifiers/                 ← build / quality-gate / schema-preflight
@@ -276,8 +276,8 @@ dev-flow 自给自足，内置 12 个能力（无需安装其他项目级 skill�
 - **orm/mybatis** — MyBatis 6 步规范
 - **frontend/vue2-element** — Vue 2 + Element UI 陷阱速查
 - **language/jdk8-compat** — JDK 8 兼容性禁用 API 表
-- **backend/ruoyi-error** — RuoYi ServiceException 5 类型
-- **workflow/fullstack-module** — 9 文件全栈 CRUD 标准序列
+- **backend/ruoyi-error** — RuoYi ServiceException 5 类型 + DB 约束错误提示映射
+- **workflow/fullstack-module** — 11 文件全栈 CRUD 标准序列
 - **workflow/coding-standards** — KISS/YAGNI/SOLID/DRY + 命名规范
 
 ### Helpers（3 - 工具）
@@ -395,6 +395,14 @@ dev-flow 欢迎 PR！
 
 ## 📜 版本历史
 
+- **v2.1.1**（2026-06-11）技能目录 kebab-case 归一化 + 全量编码修复
+  - 13 个子 skill 目录从 Unicode 冒号变更为 kebab-case（`dev-flow-{phase}`），全平台兼容
+  - 修复 PowerShell 编码操作导致的 12 个文件 UTF-8 乱码
+  - 保留 skill 逻辑名（`dev-flow:design`）和 CLI 触发（`/dev-flow:design`）不变
+- **v2.1.0**（2026-05-26）治理规则泛化
+  - 完成证据三列法、澄清阈值、重构纪律、Feedback 生命周期、产物路径规范、文档状态机
+  - pre-commit hook（BOM/CRLF/编码检查 + 临时文件拦截 + 状态检查）
+  - 治理规则全盘脱离 MES 项目特定内容，成为通用能力
 - **v2.0.2**（2026-05-15）E2E 方法论合并 + 阶段解耦
   - 合并 MES 项目 E2E 实战经验：16 条强制门禁、API 驱动全链路模式、10 个 Playwright 实战模式、测试数据清理
   - 5 个 E2E 模板从骨架升级为完整模板（spec.js 735 行、api-chain 361 行、test-plan 406 行、operations-manual 143 行、business-flow 64 行）

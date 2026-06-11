@@ -3,7 +3,7 @@ owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
 description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Triggers: '/dev-flow', '/dev-flow:*', 'orchestrated dev workflow', '从设计开始', '完整流程'. Skip for: single-line fixes, doc-only changes, exploration questions."
-version: "2.1.1"
+version: "2.1.2"
 ---
 
 # Dev-Flow: 通用开发全流程编排
@@ -215,7 +215,7 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 
 ## 版本
 
-当前：2.1.1（2026-06-11 技能目录 kebab-case 归一化 + 全量审计修复）
+当前：2.1.2（2026-06-11 README 更新 + 全量编码修复）
 - v1.0.0 → v1.1.0：phase 自包含化（解外部 skill 调用）
 - v1.1.0 → v1.2.0：通用插件化（71 处硬编码 → 占位符；13 个 L1 skill 复刻）
 - v1.2.0 → v2.0.0：多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌 + 自包含
@@ -223,6 +223,7 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 - v2.0.1 → v2.0.2：E2E 方法论合并 + Phase 解耦 + 5 模板升级 + checkpoint tag
 - v2.0.2 → v2.1.0：治理规则泛化（完成证据+澄清阈值+重构纪律+Feedback生命周期+产物路径+文档状态机）+ pre-commit hook
 - v2.1.0 → v2.1.1：技能目录 Unicode 归一化为 kebab-case + 专家组审计修复 9 项
+- v2.1.1 → v2.1.2：README 同步更新 + 全量编码修复
 
 安装路径（各平台）：
 - Claude Code: `.claude/skills/dev-flow/`
