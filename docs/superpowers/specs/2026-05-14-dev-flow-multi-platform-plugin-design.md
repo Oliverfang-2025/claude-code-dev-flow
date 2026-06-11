@@ -1,4 +1,4 @@
-﻿# Dev-Flow Multi-Platform Plugin Design
+# Dev-Flow Multi-Platform Plugin Design
 
 **Date**: 2026-05-14
 **Status**: Approved
@@ -6,257 +6,257 @@
 
 ## Motivation
 
-dev-flow 褰撳墠浠呭湪 Claude Code 涓彲鐢紝瀹夎鏂瑰紡涓鸿剼鏈鍒躲€傜洰鏍囨槸鍙傜収 superpowers 椤圭洰鏋舵瀯锛屽皢 dev-flow 閲嶆瀯涓猴細
+dev-flow 当前仅在 Claude Code 中可用，安装方式为脚本复制。目标是参照 superpowers 项目架构，将 dev-flow 重构为：
 
-1. **澶氬钩鍙版彃浠?* 鈥?鏀寔 Claude Code銆丆odex CLI/App銆丆ursor銆丟emini CLI銆丱penCode銆丆opilot CLI 鍏?6 涓钩鍙?
-2. **澶?skill 鏋舵瀯** 鈥?浠庡崟涓ぇ skill 鎷嗗垎涓?15+ 鐙珛 skill锛堜富鎺?+ 瀛?skill锛?
-3. **鑷寘鍚秴闆?* 鈥?澧為噺鍚堝苟 superpowers 鐨?skill 鍐呭锛屽畨瑁呭悗涓嶄緷璧?superpowers
-4. **npm 瀹夎涓轰富** 鈥?涓€琛屽懡浠ゅ畨瑁咃紝鍚勫钩鍙拌嚜鍔ㄨ瘑鍒?
+1. **多平台插件** — 支持 Claude Code、Codex CLI/App、Cursor、Gemini CLI、OpenCode、Copilot CLI 共 6 个平台
+2. **多 skill 架构** — 从单个大 skill 拆分为 15+ 独立 skill（主控 + 子 skill）
+3. **自包含超集** — 增量合并 superpowers 的 skill 内容，安装后不依赖 superpowers
+4. **npm 安装为主** — 一行命令安装，各平台自动识别
 
 ## Decisions
 
-| # | 鍐崇瓥 | 閫夋嫨 | 鐞嗙敱 |
+| # | 决策 | 选择 | 理由 |
 |---|------|------|------|
-| D1 | 浠ｇ爜缁勭粐 | 鍗曚粨搴撳叏骞冲彴 | 鍜?superpowers 涓€鑷达紝缁存姢鎴愭湰浣?|
-| D2 | 瀹夎鏂瑰紡 | npm 瀹夎涓轰富 | 鍚勫钩鍙版彃浠跺競鍦烘渶鍏煎 |
-| D3 | skill 缁撴瀯 | 澶?skill 鎷嗗垎 | 姣忎釜 phase 鐙珛 skill锛屽彲鍗曠嫭瑙﹀彂 |
-| D4 | 鎷嗗垎绮掑害 | 鎸夌嫭绔嬪姛鑳芥媶锛垀10-12 涓?skill锛?| 涓?superpowers 瀵归綈锛屽彲鐙珛瑙﹀彂 |
-| D5 | 涓绘帶 skill | 淇濈暀璺敱鍣?+ flow-state | dev-flow 鏈変弗鏍?phase 渚濊禆鍜岃法浼氳瘽缁仛闇€姹?|
-| D6 | flow-state | 缁х画鐢?markdown 鏂囦欢 | 闇€瑕佽法浼氳瘽鎸佷箙鍖栨柇鐐圭画鍋?|
-| D7 | 鍏变韩鍐呭 | 淇濈暀椤跺眰 phases/prompts/ 鍏变韩搴?| 鍚?skill 閫氳繃 Read 寮曠敤锛屼笉閲嶅 |
-| D8 | superpowers 鍚堝苟 | 澧為噺宓屽叆瀵瑰簲瀛?skill | 涓嶄骇鐢熻繍琛屾椂渚濊禆锛岃嚜鍖呭惈 |
-| D9 | 鐗堟湰绠＄悊 | 鐓ф惉 superpowers bump-version.sh | 缁熶竴绠＄悊澶氭枃浠剁増鏈彿 |
-| D10 | 鍙戝竷娓犻亾 | 淇濇寔 gitee 鍗曚粨搴?| 鐢ㄦ埛宸叉湁浠撳簱鍜屼娇鐢ㄤ範鎯?|
-| D11 | 鐗堟湰鍙?| 浠?2.0.0 璧疯烦 | 鏋舵瀯绾ч噸澶ч噸鏋?|
+| D1 | 代码组织 | 单仓库全平台 | 和 superpowers 一致，维护成本低 |
+| D2 | 安装方式 | npm 安装为主 | 各平台插件市场最兼容 |
+| D3 | skill 结构 | 多 skill 拆分 | 每个 phase 独立 skill，可单独触发 |
+| D4 | 拆分粒度 | 按独立功能拆（~10-12 个 skill） | 与 superpowers 对齐，可独立触发 |
+| D5 | 主控 skill | 保留路由器 + flow-state | dev-flow 有严格 phase 依赖和跨会话续做需求 |
+| D6 | flow-state | 继续用 markdown 文件 | 需要跨会话持久化断点续做 |
+| D7 | 共享内容 | 保留顶层 phases/prompts/ 共享库 | 各 skill 通过 Read 引用，不重复 |
+| D8 | superpowers 合并 | 增量嵌入对应子 skill | 不产生运行时依赖，自包含 |
+| D9 | 版本管理 | 照搬 superpowers bump-version.sh | 统一管理多文件版本号 |
+| D10 | 发布渠道 | 保持 gitee 单仓库 | 用户已有仓库和使用习惯 |
+| D11 | 版本号 | 从 2.0.0 起跳 | 架构级重大重构 |
 
 ## Directory Structure
 
 ```
 claude-dev-flow/
-鈹溾攢鈹€ package.json                          鈫?npm 鍏ュ彛锛坣ame: "claude-code-dev-flow"锛?
-鈹溾攢鈹€ .version-bump.json                    鈫?鐗堟湰鍚屾閰嶇疆
-鈹溾攢鈹€ CLAUDE.md                             鈫?@寮曠敤 skills/using-dev-flow/SKILL.md
-鈹溾攢鈹€ GEMINI.md                             鈫?@寮曠敤 skills/using-dev-flow/SKILL.md + gemini-tools.md
-鈹溾攢鈹€ AGENTS.md                             鈫?@寮曠敤 skills/using-dev-flow/SKILL.md + codex-tools.md
-鈹溾攢鈹€ gemini-extension.json                 鈫?Gemini CLI 鎻掍欢娉ㄥ唽
-鈹溾攢鈹€ README.md
-鈹溾攢鈹€ LICENSE
-鈹溾攢鈹€ CHANGELOG.md
-鈹?
-鈹溾攢鈹€ .claude-plugin/
-鈹?  鈹斺攢鈹€ plugin.json                       鈫?Claude Code 鎻掍欢娉ㄥ唽
-鈹溾攢鈹€ .codex-plugin/
-鈹?  鈹斺攢鈹€ plugin.json                       鈫?Codex 鎻掍欢娉ㄥ唽
-鈹溾攢鈹€ .cursor-plugin/
-鈹?  鈹斺攢鈹€ plugin.json                       鈫?Cursor 鎻掍欢娉ㄥ唽
-鈹溾攢鈹€ .opencode/
-鈹?  鈹斺攢鈹€ INSTALL.md                        鈫?OpenCode 瀹夎璇存槑
-鈹溾攢鈹€ .github/
-鈹?  鈹斺攢鈹€ copilot-instructions.md           鈫?Copilot CLI 鍏ュ彛
-鈹?
-鈹溾攢鈹€ skills/
-鈹?  鈹溾攢鈹€ using-dev-flow/
-鈹?  鈹?  鈹溾攢鈹€ SKILL.md                      鈫?寮曞 skill锛堢被浼?using-superpowers锛?
-鈹?  鈹?  鈹斺攢鈹€ references/
-鈹?  鈹?      鈹溾攢鈹€ codex-tools.md
-鈹?  鈹?      鈹溾攢鈹€ copilot-tools.md
-鈹?  鈹?      鈹斺攢鈹€ gemini-tools.md
-鈹?  鈹溾攢鈹€ dev-flow/SKILL.md                 鈫?涓绘帶锛氳矾鐢?+ flow-state + 涓夋。棰勮
-鈹?  鈹溾攢鈹€ dev-flow:design/SKILL.md          鈫?Phase 01
-鈹?  鈹溾攢鈹€ dev-flow:review/SKILL.md          鈫?Phase 02
-鈹?  鈹溾攢鈹€ dev-flow:test-doc/SKILL.md        鈫?Phase 03
-鈹?  鈹溾攢鈹€ dev-flow:plan/SKILL.md            鈫?Phase 04
-鈹?  鈹溾攢鈹€ dev-flow:worktree/SKILL.md        鈫?Phase 05
-鈹?  鈹溾攢鈹€ dev-flow:implement/SKILL.md       鈫?Phase 06
-鈹?  鈹溾攢鈹€ dev-flow:code-review/SKILL.md     鈫?Phase 07
-鈹?  鈹溾攢鈹€ dev-flow:e2e/
-鈹?  鈹?  鈹溾攢鈹€ SKILL.md                      鈫?Phase 08
-鈹?  鈹?  鈹斺攢鈹€ templates/
-鈹?  鈹?      鈹溾攢鈹€ api-chain.spec.js.tmpl
-鈹?  鈹?      鈹溾攢鈹€ business-flow.md.tmpl
-鈹?  鈹?      鈹溾攢鈹€ operations-manual.md.tmpl
-鈹?  鈹?      鈹溾攢鈹€ spec.js.tmpl
-鈹?  鈹?      鈹斺攢鈹€ test-plan.md.tmpl
-鈹?  鈹溾攢鈹€ dev-flow:verify/SKILL.md          鈫?Phase 08b
-鈹?  鈹溾攢鈹€ dev-flow:merge-verify/SKILL.md    鈫?Phase 09
-鈹?  鈹溾攢鈹€ dev-flow:commit/SKILL.md          鈫?Phase 10
-鈹?  鈹溾攢鈹€ dev-flow:update/SKILL.md          鈫?Phase 11
-鈹?  鈹斺攢鈹€ dev-flow:submit-learnings/SKILL.md鈫?Phase 12
-鈹?
-鈹溾攢鈹€ phases/                               鈫?鍏变韩鎵ц鎸囦护锛堝悇 skill 閫氳繃 Read 寮曠敤锛?
-鈹溾攢鈹€ prompts/                              鈫?鍏变韩妯℃澘
-鈹溾攢鈹€ verifiers/                            鈫?鍏变韩楠岃瘉鍣?
-鈹溾攢鈹€ patterns/                             鈫?鍏变韩妯″紡
-鈹溾攢鈹€ helpers/                              鈫?鍏变韩宸ュ叿
-鈹溾攢鈹€ state/                                鈫?鍏变韩鐘舵€佹ā鏉?
-鈹溾攢鈹€ references/                           鈫?鍏变韩鍙傝€冩枃妗?
-鈹?
-鈹溾攢鈹€ scripts/
-鈹?  鈹溾攢鈹€ bump-version.sh                   鈫?鐗堟湰鍚屾
-鈹?  鈹溾攢鈹€ doctor.sh                         鈫?鐜璇婃柇
-鈹?  鈹溾攢鈹€ install.sh                        鈫?Claude Code 瀹夎锛堝吋瀹癸級
-鈹?  鈹斺攢鈹€ install.ps1                       鈫?Windows 瀹夎锛堝吋瀹癸級
-鈹?
-鈹溾攢鈹€ hooks/
-鈹?  鈹斺攢鈹€ hooks-cursor.json                 鈫?Cursor hooks
-鈹斺攢鈹€ assets/                               鈫?锛堟湭瀹炴柦锛夊浘鏍囩瓑璧勬簮
+├── package.json                          ← npm 入口（name: "claude-code-dev-flow"）
+├── .version-bump.json                    ← 版本同步配置
+├── CLAUDE.md                             ← @引用 skills/using-dev-flow/SKILL.md
+├── GEMINI.md                             ← @引用 skills/using-dev-flow/SKILL.md + gemini-tools.md
+├── AGENTS.md                             ← @引用 skills/using-dev-flow/SKILL.md + codex-tools.md
+├── gemini-extension.json                 ← Gemini CLI 插件注册
+├── README.md
+├── LICENSE
+├── CHANGELOG.md
+│
+├── .claude-plugin/
+│   └── plugin.json                       ← Claude Code 插件注册
+├── .codex-plugin/
+│   └── plugin.json                       ← Codex 插件注册
+├── .cursor-plugin/
+│   └── plugin.json                       ← Cursor 插件注册
+├── .opencode/
+│   └── INSTALL.md                        ← OpenCode 安装说明
+├── .github/
+│   └── copilot-instructions.md           ← Copilot CLI 入口
+│
+├── skills/
+│   ├── using-dev-flow/
+│   │   ├── SKILL.md                      ← 引导 skill（类似 using-superpowers）
+│   │   └── references/
+│   │       ├── codex-tools.md
+│   │       ├── copilot-tools.md
+│   │       └── gemini-tools.md
+│   ├── dev-flow/SKILL.md                 ← 主控：路由 + flow-state + 三档预设
+│   ├── dev-flow:design/SKILL.md          ← Phase 01
+│   ├── dev-flow:review/SKILL.md          ← Phase 02
+│   ├── dev-flow:test-doc/SKILL.md        ← Phase 03
+│   ├── dev-flow:plan/SKILL.md            ← Phase 04
+│   ├── dev-flow:worktree/SKILL.md        ← Phase 05
+│   ├── dev-flow:implement/SKILL.md       ← Phase 06
+│   ├── dev-flow:code-review/SKILL.md     ← Phase 07
+│   ├── dev-flow:e2e/
+│   │   ├── SKILL.md                      ← Phase 08
+│   │   └── templates/
+│   │       ├── api-chain.spec.js.tmpl
+│   │       ├── business-flow.md.tmpl
+│   │       ├── operations-manual.md.tmpl
+│   │       ├── spec.js.tmpl
+│   │       └── test-plan.md.tmpl
+│   ├── dev-flow:verify/SKILL.md          ← Phase 08b
+│   ├── dev-flow:merge-verify/SKILL.md    ← Phase 09
+│   ├── dev-flow:commit/SKILL.md          ← Phase 10
+│   ├── dev-flow:update/SKILL.md          ← Phase 11
+│   └── dev-flow:submit-learnings/SKILL.md← Phase 12
+│
+├── phases/                               ← 共享执行指令（各 skill 通过 Read 引用）
+├── prompts/                              ← 共享模板
+├── verifiers/                            ← 共享验证器
+├── patterns/                             ← 共享模式
+├── helpers/                              ← 共享工具
+├── state/                                ← 共享状态模板
+├── references/                           ← 共享参考文档
+│
+├── scripts/
+│   ├── bump-version.sh                   ← 版本同步
+│   ├── doctor.sh                         ← 环境诊断
+│   ├── install.sh                        ← Claude Code 安装（兼容）
+│   └── install.ps1                       ← Windows 安装（兼容）
+│
+├── hooks/
+│   └── hooks-cursor.json                 ← Cursor hooks
+└── assets/                               ← （未实施）图标等资源
 ```
 
 ## Skill Mapping
 
-| skill name | 鏉ユ簮 | description 瑙﹀彂璇?|
+| skill name | 来源 | description 触发词 |
 |---|---|---|
-| `using-dev-flow` | 鏂板锛堝弬鐓?using-superpowers锛?| 浼氳瘽鍚姩寮曞锛屾暀 AI 浣曟椂璋冪敤鍚?skill |
-| `dev-flow` | 鐜版湁 SKILL.md 閲嶆瀯 | `/dev-flow`銆佷笁妗ｉ璁俱€乫low-state 绠＄悊 |
-| `dev-flow:design` | commands/design.md + phases/01-design.md + superpowers:brainstorming | "闇€姹傛⒊鐞?銆?璁捐"銆?浠庤璁″紑濮? |
-| `dev-flow:review` | commands/review.md + phases/02-review.md + superpowers:requesting-code-review + dispatching-parallel-agents | "璇勫璁捐"銆?design review" |
-| `dev-flow:test-doc` | commands/test-doc.md + phases/03-test-doc.md | "鍐欐祴璇曟枃妗?銆?test doc" |
-| `dev-flow:plan` | commands/plan.md + phases/04-plan.md + superpowers:writing-plans | "鍋氳鍒?銆?plan"銆?瀹炴柦璁″垝" |
-| `dev-flow:worktree` | commands/worktree.md + phases/05-worktree.md + superpowers:using-git-worktrees | "寤?worktree"銆侀殧绂诲紑鍙?|
-| `dev-flow:implement` | commands/implement.md + phases/06-implement.md + superpowers:executing-plans + subagent-driven-development + test-driven-development | "瀹炵幇"銆?implement" |
-| `dev-flow:code-review` | commands/code-review.md + phases/07-code-review.md + superpowers:requesting-code-review + dispatching-parallel-agents + receiving-code-review | "瀹℃煡浠ｇ爜"銆?code review" |
-| `dev-flow:e2e` | e2e-test SKILL.md 閫氱敤鍖?+ phases/08-e2e.md + verifiers/e2e.md | "璺?E2E"銆?娴嬭瘯" |
-| `dev-flow:verify` | phases/08b-verify.md + superpowers:verification-before-completion | "楠岃瘉"銆?涓氬姟楠岃瘉" |
-| `dev-flow:merge-verify` | phases/09-merge-verify.md + superpowers:finishing-a-development-branch | "鍚堝苟楠岃瘉"銆?merge" |
-| `dev-flow:commit` | phases/10-commit.md + commands/commit.md | "鎻愪氦"銆?commit" |
-| `dev-flow:update` | phases/11-update.md + commands/update.md | "鏇存柊 dev-flow" |
-| `dev-flow:submit-learnings` | phases/12-submit-learnings.md + superpowers:writing-skills锛堢簿绠€锛?| "鎻愪氦瀛︿範鏁版嵁" |
+| `using-dev-flow` | 新增（参照 using-superpowers） | 会话启动引导，教 AI 何时调用各 skill |
+| `dev-flow` | 现有 SKILL.md 重构 | `/dev-flow`、三档预设、flow-state 管理 |
+| `dev-flow:design` | commands/design.md + phases/01-design.md + superpowers:brainstorming | "需求梳理"、"设计"、"从设计开始" |
+| `dev-flow:review` | commands/review.md + phases/02-review.md + superpowers:requesting-code-review + dispatching-parallel-agents | "评审设计"、"design review" |
+| `dev-flow:test-doc` | commands/test-doc.md + phases/03-test-doc.md | "写测试文档"、"test doc" |
+| `dev-flow:plan` | commands/plan.md + phases/04-plan.md + superpowers:writing-plans | "做计划"、"plan"、"实施计划" |
+| `dev-flow:worktree` | commands/worktree.md + phases/05-worktree.md + superpowers:using-git-worktrees | "建 worktree"、隔离开发 |
+| `dev-flow:implement` | commands/implement.md + phases/06-implement.md + superpowers:executing-plans + subagent-driven-development + test-driven-development | "实现"、"implement" |
+| `dev-flow:code-review` | commands/code-review.md + phases/07-code-review.md + superpowers:requesting-code-review + dispatching-parallel-agents + receiving-code-review | "审查代码"、"code review" |
+| `dev-flow:e2e` | e2e-test SKILL.md 通用化 + phases/08-e2e.md + verifiers/e2e.md | "跑 E2E"、"测试" |
+| `dev-flow:verify` | phases/08b-verify.md + superpowers:verification-before-completion | "验证"、"业务验证" |
+| `dev-flow:merge-verify` | phases/09-merge-verify.md + superpowers:finishing-a-development-branch | "合并验证"、"merge" |
+| `dev-flow:commit` | phases/10-commit.md + commands/commit.md | "提交"、"commit" |
+| `dev-flow:update` | phases/11-update.md + commands/update.md | "更新 dev-flow" |
+| `dev-flow:submit-learnings` | phases/12-submit-learnings.md + superpowers:writing-skills（精简） | "提交学习数据" |
 
 ## Skill Internal Structure
 
 ### Sub-skill Unified Template
 
-姣忎釜瀛?skill 鐨?SKILL.md 閬靛惊缁熶竴缁撴瀯锛?
+每个子 skill 的 SKILL.md 遵循统一结构：
 
 ```yaml
 ---
 name: dev-flow:{phase}
-description: "{瑙﹀彂璇嶅垪琛▆"
+description: "{触发词列表}"
 ---
 ```
 
 ```markdown
-# {Phase 鍚嶇О}
+# {Phase 名称}
 
-{涓€鍙ヨ瘽姒傝堪}
+{一句话概述}
 
-## 鍓嶇疆妫€鏌?
-- 楠岃瘉 flow-state 涓墠缃樁娈?= completed锛坈ode-review 闄ゅ锛?
-- 鍓嶇疆涓嶆弧瓒?鈫?鎻愮ず鍏堝仛缂哄け闃舵 / 鐢ㄦ埛纭璺宠繃
+## 前置检查
+- 验证 flow-state 中前置阶段 = completed（code-review 除外）
+- 前置不满足 → 提示先做缺失阶段 / 用户确认跳过
 
-## 椤圭洰閰嶇疆
-Read .dev-flow/config.md锛岀紦瀛?config
+## 项目配置
+Read .dev-flow/config.md，缓存 config
 
-## 鎵ц姝ラ
-Read phases/{NN}-{phase}.md锛屾寜鎸囦护鎵ц
-鍗犱綅绗︽寜 config 鏇挎崲
+## 执行步骤
+Read phases/{NN}-{phase}.md，按指令执行
+占位符按 config 替换
 
-## 浣跨敤妯℃澘
-{鏈?phase 寮曠敤鐨?prompts/ 鏂囦欢}
+## 使用模板
+{本 phase 引用的 prompts/ 文件}
 
-## 骞冲彴閫傞厤
-{涓撴湁宸ュ叿闄嶇骇瑙勫垯}
+## 平台适配
+{专有工具降级规则}
 
-## 瀹屾垚鍔ㄤ綔
-Read phases/_common.md 搂update-flow-state
-Read phases/_common.md 搂capture-learning
-杈撳嚭瀹屾垚淇℃伅 + 寤鸿涓嬩竴姝?
+## 完成动作
+Read phases/_common.md §update-flow-state
+Read phases/_common.md §capture-learning
+输出完成信息 + 建议下一步
 ```
 
-### using-dev-flow锛堝紩瀵?skill锛?
+### using-dev-flow（引导 skill）
 
-鍙傜収 superpowers:using-superpowers锛垀120 琛岋級锛屾牳蹇冨唴瀹癸細
-1. 骞冲彴妫€娴?鈥?鍔犺浇瀵瑰簲 references/{platform}-tools.md
-2. 瑙﹀彂瑙勫垯 鈥?1% 鍘熷垯锛氭湁浠讳綍鍙兘娑夊強寮€鍙戜换鍔″氨妫€鏌?skill
-3. skill 浼樺厛绾ц〃 鈥?鎸夊満鏅垪鍑鸿璋冪敤鍝釜 skill
-4. 涓夋。棰勮璺敱璇存槑 鈥?quick/standard/full 鍒ゆ柇鏍囧噯
-5. 骞冲彴宸ュ叿鏄犲皠 鈥?Agent() 鈫?spawn_agent() 绛夋浛鎹㈣鍒?
+参照 superpowers:using-superpowers（~120 行），核心内容：
+1. 平台检测 — 加载对应 references/{platform}-tools.md
+2. 触发规则 — 1% 原则：有任何可能涉及开发任务就检查 skill
+3. skill 优先级表 — 按场景列出该调用哪个 skill
+4. 三档预设路由说明 — quick/standard/full 判断标准
+5. 平台工具映射 — Agent() → spawn_agent() 等替换规则
 
-### dev-flow锛堜富鎺?skill锛?
+### dev-flow（主控 skill）
 
-浠庣幇鏈?SKILL.md 閲嶆瀯锛?*鍙繚鐣欒矾鐢卞拰 flow-state 绠＄悊**锛?
+从现有 SKILL.md 重构，**只保留路由和 flow-state 管理**：
 
 ```
-鐢ㄦ埛杈撳叆 鈫?瑙ｆ瀽鍙傛暟 鈫?鍔犺浇 config 鈫?鏌ユ壘/鍒涘缓 flow-state
-  鈹?
-  鈹溾攢 鏃犲弬 鈫?鎵弿 flow-state 鈫?杩涘害姒傝 / 鎿嶄綔娓呭崟
-  鈹溾攢 quick 鈫?璋冪敤 implement 鈫?code-review 鈫?commit
-  鈹溾攢 standard 鈫?design 鈫?plan 鈫?worktree 鈫?implement 鈫?code-review 鈫?e2e 鈫?verify 鈫?merge-verify 鈫?commit
-  鈹溾攢 full 鈫?design 鈫?review 鈫?test-doc 鈫?plan 鈫?... 鈫?commit
-  鈹斺攢 鍗曚釜 phase 鈫?璋冪敤瀵瑰簲瀛?skill
+用户输入 → 解析参数 → 加载 config → 查找/创建 flow-state
+  │
+  ├─ 无参 → 扫描 flow-state → 进度概览 / 操作清单
+  ├─ quick → 调用 implement → code-review → commit
+  ├─ standard → design → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit
+  ├─ full → design → review → test-doc → plan → ... → commit
+  └─ 单个 phase → 调用对应子 skill
 ```
 
-### dev-flow:design锛堣璁?skill 绀轰緥锛?
+### dev-flow:design（设计 skill 示例）
 
 ```markdown
-# Design: 闇€姹傛⒊鐞嗕笌璁捐鏂囨。
+# Design: 需求梳理与设计文档
 
-> 鍚堝苟鑷?superpowers:brainstorming v5.1.0 + dev-flow phase 01
+> 合并自 superpowers:brainstorming v5.1.0 + dev-flow phase 01
 
-## Part I: Brainstorming锛堟潵鑷?superpowers锛?
-{brainstorming SKILL.md 鍏ㄦ枃}
+## Part I: Brainstorming（来自 superpowers）
+{brainstorming SKILL.md 全文}
 
-## Part II: Design Document锛坉ev-flow 澧為噺锛?
-{phases/01-design.md 鍐呭}
-- 鍔犺浇 .dev-flow/config.md 娉ㄥ叆鎶€鏈爤
-- 浣跨敤 prompts/design-template.md 浜у嚭 13 绔犺璁℃枃妗?
-- 鍒涘缓 flow-state 鏂囦欢
+## Part II: Design Document（dev-flow 增量）
+{phases/01-design.md 内容}
+- 加载 .dev-flow/config.md 注入技术栈
+- 使用 prompts/design-template.md 产出 13 章设计文档
+- 创建 flow-state 文件
 ```
 
 ## Superpowers Merge Mapping
 
 ### Skills merged into sub-skills
 
-| superpowers skill | dev-flow 瀛?skill | 鍚堝苟鏂瑰紡 |
+| superpowers skill | dev-flow 子 skill | 合并方式 |
 |---|---|---|
-| `brainstorming` (164 琛? | `dev-flow:design` | 鍏ㄦ枃浣滀负鍓嶅崐娈碉紝dev-flow 13 绔犳ā鏉夸綔涓哄悗鍗婃澧為噺 |
-| `writing-plans` (152 琛? | `dev-flow:plan` | 鍏ㄦ枃宓屽叆锛宒ev-flow 闃插够瑙夋牳瀹?+ config 鍗犱綅绗︽浛鎹㈠閲?|
-| `using-git-worktrees` (215 琛? | `dev-flow:worktree` | 鍏ㄦ枃宓屽叆锛宒ev-flow 鐜鍒濆鍖?+ config 璺緞澧為噺 |
-| `executing-plans` (70 琛? + `subagent-driven-development` (279 琛? + `test-driven-development` (371 琛? | `dev-flow:implement` | 涓変釜 skill 鍚堝苟宓屽叆锛宒ev-flow 妯″潡绾х紪璇戦獙璇?+ verifier 澧為噺 |
-| `requesting-code-review` (103 琛? + `dispatching-parallel-agents` (182 琛? | `dev-flow:code-review` + `dev-flow:review` | 骞惰璋冨害閫昏緫宓屽叆涓よ€?|
-| `receiving-code-review` (213 琛? | `dev-flow:code-review` | 宓屽叆 code-review skill |
-| `finishing-a-development-branch` (251 琛? | `dev-flow:merge-verify` | 鍏ㄦ枃宓屽叆锛宒ev-flow 2 杞?review + 2 杞?E2E 澧為噺 |
-| `writing-skills` (655 琛岋紝绮剧畝) | `dev-flow:submit-learnings` | skill 浼樺寲閮ㄥ垎宓屽叆瀛︿範鎻愪氦 |
+| `brainstorming` (164 行) | `dev-flow:design` | 全文作为前半段，dev-flow 13 章模板作为后半段增量 |
+| `writing-plans` (152 行) | `dev-flow:plan` | 全文嵌入，dev-flow 防幻觉核实 + config 占位符替换增量 |
+| `using-git-worktrees` (215 行) | `dev-flow:worktree` | 全文嵌入，dev-flow 环境初始化 + config 路径增量 |
+| `executing-plans` (70 行) + `subagent-driven-development` (279 行) + `test-driven-development` (371 行) | `dev-flow:implement` | 三个 skill 合并嵌入，dev-flow 模块级编译验证 + verifier 增量 |
+| `requesting-code-review` (103 行) + `dispatching-parallel-agents` (182 行) | `dev-flow:code-review` + `dev-flow:review` | 并行调度逻辑嵌入两者 |
+| `receiving-code-review` (213 行) | `dev-flow:code-review` | 嵌入 code-review skill |
+| `finishing-a-development-branch` (251 行) | `dev-flow:merge-verify` | 全文嵌入，dev-flow 2 轮 review + 2 轮 E2E 增量 |
+| `writing-skills` (655 行，精简) | `dev-flow:submit-learnings` | skill 优化部分嵌入学习提交 |
 
 ### Capabilities embedded into shared layer
 
-| superpowers 鑳藉姏 | 宓屽叆浣嶇疆 | 鐞嗙敱 |
+| superpowers 能力 | 嵌入位置 | 理由 |
 |---|---|---|
-| `verification-before-completion` (139 琛? | `phases/_common.md 搂gate-verification` | 姣忎釜 phase 閮介渶瑕?|
-| `systematic-debugging` (296 琛? | `phases/_common.md 搂error-handling` | 閿欒鍏滃簳 |
-| `test-driven-development` (371 琛? | 鍚屾椂宓屽叆 `phases/06-implement.md 搂TDD` | implement 鐨勫瓙娴佺▼ |
+| `verification-before-completion` (139 行) | `phases/_common.md §gate-verification` | 每个 phase 都需要 |
+| `systematic-debugging` (296 行) | `phases/_common.md §error-handling` | 错误兜底 |
+| `test-driven-development` (371 行) | 同时嵌入 `phases/06-implement.md §TDD` | implement 的子流程 |
 
 ### Runtime dependency
 
 ```
-dev-flow 瀹夎鍚庯細
-  鉁?鑷寘鍚?鈥?涓嶉渶瑕?superpowers 宸插畨瑁?
-  鉁?鍙笌 superpowers 鍏卞瓨 鈥?skill name 涓嶅悓锛坉ev-flow:design vs brainstorming锛夛紝涓嶅啿绐?
-  鉁?鐗堟湰杩借釜 鈥?姣忎釜瀛?skill 鏍囨敞鍚堝苟鐨?superpowers 鐗堟湰锛堝綋鍓?v5.1.0锛?
+dev-flow 安装后：
+  ✅ 自包含 — 不需要 superpowers 已安装
+  ✅ 可与 superpowers 共存 — skill name 不同（dev-flow:design vs brainstorming），不冲突
+  ✅ 版本追踪 — 每个子 skill 标注合并的 superpowers 版本（当前 v5.1.0）
 ```
 
 ## E2E Skill Incremental Merge
 
 ### Source comparison
 
-| 鏉ユ簮 | 琛屾暟 | 鐗圭偣 |
+| 来源 | 行数 | 特点 |
 |---|---|---|
-| `.claude/skills/e2e-test/SKILL.md` | 1434 | 瀹屾暣鐗堬紝鍚?8 闃舵銆佹櫤鑳芥ā鍧楄瘑鍒€侀摼寮忎緷璧栥€佷細璇濆鐩橀槻鍥炲綊 |
-| `e2e-test/SKILL.md` | 1433 | 鍚屼笂锛堜粎 frontmatter 鍜屽瘑鐮佷笉鍚岋級 |
-| `verifiers/e2e.md` | ~120 | 绮剧畝鐗堝鍒?|
-| `helpers/e2e-playwright-patterns.md` | ~80 | Playwright 妯″紡閫熸煡 |
-| `phases/08-e2e.md` | ~100 | Phase 08 鎵ц鎸囦护 |
+| `.claude/skills/e2e-test/SKILL.md` | 1434 | 完整版，含 8 阶段、智能模块识别、链式依赖、会话复盘防回归 |
+| `e2e-test/SKILL.md` | 1433 | 同上（仅 frontmatter 和密码不同） |
+| `verifiers/e2e.md` | ~120 | 精简版复刻 |
+| `helpers/e2e-playwright-patterns.md` | ~80 | Playwright 模式速查 |
+| `phases/08-e2e.md` | ~100 | Phase 08 执行指令 |
 
 ### Merge strategy
 
-1. **浠?e2e-test SKILL.md 涓轰富浣?*锛?434 琛岋級锛岄€氱敤鍖栧鐞嗭細
-   - 鍘绘帀 MES 纭紪鐮?鈫?`{{config.test.*}}` 鍗犱綅绗?
-   - 妯″潡鏄犲皠琛?鈫?浠?`config.e2e.module_map` 璇诲彇
-   - 瀵嗙爜/URL 鈫?鍙傛暟鍖?
-2. **鍘婚噸鍒犻櫎** `verifiers/e2e.md` 鍜?`helpers/e2e-playwright-patterns.md`锛堝唴瀹瑰凡鍖呭惈鍦ㄤ富浣撲腑锛?
-3. **phases/08-e2e.md 鐨?Gate + flow-state 閫昏緫** 鈫?鍚堝苟鍒?`dev-flow:e2e` SKILL.md 鏈熬
-4. **妯℃澘鏂囦欢** 鈫?绉诲叆 `skills/dev-flow-e2e/templates/`
-5. **MES 涓撶敤 playbook**锛坵m-material-zone-e2e-playbook.md 绛夛級鈫?涓嶅悎鍏ワ紝鐣欑粰椤圭洰绾?config 鎵╁睍
+1. **以 e2e-test SKILL.md 为主体**（1434 行），通用化处理：
+   - 去掉 MES 硬编码 → `{{config.test.*}}` 占位符
+   - 模块映射表 → 从 `config.e2e.module_map` 读取
+   - 密码/URL → 参数化
+2. **去重删除** `verifiers/e2e.md` 和 `helpers/e2e-playwright-patterns.md`（内容已包含在主体中）
+3. **phases/08-e2e.md 的 Gate + flow-state 逻辑** → 合并到 `dev-flow:e2e` SKILL.md 末尾
+4. **模板文件** → 移入 `skills/dev-flow-e2e/templates/`
+5. **MES 专用 playbook**（wm-material-zone-e2e-playbook.md 等）→ 不合入，留给项目级 config 扩展
 
 ### Generalization example
 
@@ -289,7 +289,7 @@ env: { ...process.env, PGPASSWORD: '{{config.test.db_password}}' }
     "longDescription": "Self-contained development pipeline merging superpowers methodology with 13-phase orchestration. Includes brainstorming, TDD, systematic debugging, code review, E2E testing, and atomic commits.",
     "category": "Coding",
     "capabilities": ["Interactive", "Read", "Write"],
-    "defaultPrompt": ["I want to build a new feature", "甯垜寮€鍙戜竴涓柊鍔熻兘", "淇釜 bug", "浠庤璁″紑濮?, "瀹屾暣娴佺▼"],
+    "defaultPrompt": ["I want to build a new feature", "帮我开发一个新功能", "修个 bug", "从设计开始", "完整流程"],
     "websiteURL": "https://gitee.com/oneHealer/claude-code-dev-flow",
     "brandColor": "#4CAF50",
     "logo": "./assets/dev-flow-icon.png"
@@ -299,7 +299,7 @@ env: { ...process.env, PGPASSWORD: '{{config.test.db_password}}' }
 
 ### .codex-plugin/plugin.json
 
-鍚?.claude-plugin 缁撴瀯锛宻kills 鎸囧悜 `./skills/`锛宨nterface 鐩稿悓銆?
+同 .claude-plugin 结构，skills 指向 `./skills/`，interface 相同。
 
 ### .cursor-plugin/plugin.json
 
@@ -333,7 +333,7 @@ env: { ...process.env, PGPASSWORD: '{{config.test.db_password}}' }
 
 ### .opencode/INSTALL.md
 
-瀹夎鍛戒护锛歚{ "plugin": ["dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git"] }`
+安装命令：`{ "plugin": ["dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git"] }`
 
 ### .github/copilot-instructions.md
 
@@ -341,7 +341,7 @@ env: { ...process.env, PGPASSWORD: '{{config.test.db_password}}' }
 
 ### Platform entry files
 
-| 鏂囦欢 | 鍐呭 |
+| 文件 | 内容 |
 |---|---|
 | `CLAUDE.md` | `@./skills/using-dev-flow/SKILL.md` |
 | `GEMINI.md` | `@./skills/using-dev-flow/SKILL.md` + `@./skills/using-dev-flow/references/gemini-tools.md` |
@@ -359,12 +359,12 @@ codex plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.g
 # Gemini CLI
 gemini plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
 
-# OpenCode 鈥?opencode.json 涓坊鍔?plugin 琛?
+# OpenCode — opencode.json 中添加 plugin 行
 
-# npm 閫氱敤
+# npm 通用
 npm install dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
 
-# 鍏煎鏃ф柟寮?
+# 兼容旧方式
 bash scripts/install.sh / powershell scripts/install.ps1
 ```
 
@@ -392,105 +392,105 @@ bash scripts/install.sh / powershell scripts/install.ps1
 
 ### Modified files (~9)
 
-| 鏂囦欢 | 鏀瑰姩 |
+| 文件 | 改动 |
 |---|---|
-| `phases/_common.md` | 鏂板骞冲彴閫傞厤娈碉紙Skill/AskUserQuestion 鏉′欢鍒嗘敮锛? 宓屽叆 verification-before-completion + systematic-debugging |
-| `phases/05-worktree.md` | 鏂板 Step 0 鐜妫€娴嬶紙鍐呰仈 git 鍛戒护锛?|
-| `phases/06-implement.md` | 鍥捐氨宸ュ叿闄嶇骇鏍囨敞 + TDD 娈靛祵鍏?|
-| `phases/07-code-review.md` | Skill() 鈫?鏉′欢鍒嗘敮 |
-| `phases/08-e2e.md` | Skill() 鈫?鏉′欢鍒嗘敮 |
-| `phases/08b-verify.md` | AskUserQuestion 鈫?鏉′欢鍒嗘敮 |
-| `phases/09-merge-verify.md` | Skill() 鈫?鏉′欢鍒嗘敮 |
-| `phases/10-commit.md` | AskUserQuestion 鈫?鏉′欢鍒嗘敮 |
-| `phases/12-submit-learnings.md` | AskUserQuestion 鈫?鏉′欢鍒嗘敮 |
+| `phases/_common.md` | 新增平台适配段（Skill/AskUserQuestion 条件分支）+ 嵌入 verification-before-completion + systematic-debugging |
+| `phases/05-worktree.md` | 新增 Step 0 环境检测（内联 git 命令） |
+| `phases/06-implement.md` | 图谱工具降级标注 + TDD 段嵌入 |
+| `phases/07-code-review.md` | Skill() → 条件分支 |
+| `phases/08-e2e.md` | Skill() → 条件分支 |
+| `phases/08b-verify.md` | AskUserQuestion → 条件分支 |
+| `phases/09-merge-verify.md` | Skill() → 条件分支 |
+| `phases/10-commit.md` | AskUserQuestion → 条件分支 |
+| `phases/12-submit-learnings.md` | AskUserQuestion → 条件分支 |
 
 ### Unchanged shared files
 
-- `phases/01-design.md`銆乣phases/03-test-doc.md`銆乣phases/11-update.md`
-- 鍏ㄩ儴 `prompts/*.md`
-- 鍏ㄩ儴 `patterns/**/*.md`
-- `helpers/module-nav.md`銆乣helpers/db-query.md`
+- `phases/01-design.md`、`phases/03-test-doc.md`、`phases/11-update.md`
+- 全部 `prompts/*.md`
+- 全部 `patterns/**/*.md`
+- `helpers/module-nav.md`、`helpers/db-query.md`
 - `state/*.md`
-- `references/auto-mode.md`銆乣references/learning-pipeline.md`
+- `references/auto-mode.md`、`references/learning-pipeline.md`
 
 ## Files to Delete
 
-| 璺緞 | 鍘熷洜 |
+| 路径 | 原因 |
 |---|---|
-| `commands/` | 閫昏緫宸插悎骞跺埌鍚勫瓙 skill |
-| `codex/` | 宸叉媶鍒嗚瀺鍏?skills/ + .codex-plugin/ |
-| `SKILL.md`锛堟牴鐩綍锛?| 閲嶆瀯涓?skills/dev-flow/SKILL.md |
-| `.claude/settings.json` | npm 瀹夎妯″紡涓嶉渶瑕?|
-| `.claude/settings.local.json` | 鍚屼笂 |
-| `verifiers/e2e.md` | 宸插悎鍏?skills/dev-flow-e2e/ |
-| `helpers/e2e-playwright-patterns.md` | 宸插悎鍏?skills/dev-flow-e2e/ |
+| `commands/` | 逻辑已合并到各子 skill |
+| `codex/` | 已拆分融入 skills/ + .codex-plugin/ |
+| `SKILL.md`（根目录） | 重构为 skills/dev-flow/SKILL.md |
+| `.claude/settings.json` | npm 安装模式不需要 |
+| `.claude/settings.local.json` | 同上 |
+| `verifiers/e2e.md` | 已合入 skills/dev-flow-e2e/ |
+| `helpers/e2e-playwright-patterns.md` | 已合入 skills/dev-flow-e2e/ |
 
 ## Migration Order
 
 ```
-Phase 1: 楠ㄦ灦鎼缓
-  鈫?鐩綍缁撴瀯 + 鎵€鏈?plugin.json + package.json + CLAUDE.md/GEMINI.md/AGENTS.md
+Phase 1: 骨架搭建
+  → 目录结构 + 所有 plugin.json + package.json + CLAUDE.md/GEMINI.md/AGENTS.md
 
-Phase 2: 寮曞 skill
-  鈫?using-dev-flow/SKILL.md + references/*.md
+Phase 2: 引导 skill
+  → using-dev-flow/SKILL.md + references/*.md
 
-Phase 3: 涓绘帶 skill
-  鈫?閲嶆瀯 SKILL.md 鈫?skills/dev-flow/SKILL.md
+Phase 3: 主控 skill
+  → 重构 SKILL.md → skills/dev-flow/SKILL.md
 
-Phase 4: 瀛?skill锛堟寜渚濊禆椤哄簭锛?
-  鈫?dev-flow:design 鈫?dev-flow:plan 鈫?dev-flow:worktree 鈫?dev-flow:implement
-  鈫?dev-flow:review 鈫?dev-flow:code-review
-  鈫?dev-flow:test-doc 鈫?dev-flow:e2e 鈫?dev-flow:verify 鈫?dev-flow:merge-verify
-  鈫?dev-flow:commit 鈫?dev-flow:update 鈫?dev-flow:submit-learnings
+Phase 4: 子 skill（按依赖顺序）
+  → dev-flow:design → dev-flow:plan → dev-flow:worktree → dev-flow:implement
+  → dev-flow:review → dev-flow:code-review
+  → dev-flow:test-doc → dev-flow:e2e → dev-flow:verify → dev-flow:merge-verify
+  → dev-flow:commit → dev-flow:update → dev-flow:submit-learnings
 
-Phase 5: 鍏变韩灞傞€傞厤
-  鈫?淇敼 phases/_common.md 绛夊叡浜枃浠剁殑骞冲彴閫傞厤
-  鈫?鍒犻櫎搴熷純鏂囦欢/鐩綍
+Phase 5: 共享层适配
+  → 修改 phases/_common.md 等共享文件的平台适配
+  → 删除废弃文件/目录
 
-Phase 6: 宸ュ叿閾?
-  鈫?bump-version.sh + .version-bump.json
-  鈫?鏇存柊 README.md銆丆HANGELOG.md
+Phase 6: 工具链
+  → bump-version.sh + .version-bump.json
+  → 更新 README.md、CHANGELOG.md
 
-Phase 7: 楠岃瘉
-  鈫?鏈湴 npm install 娴嬭瘯
-  鈫?Claude Code 绔埌绔?/dev-flow:quick 娴嬭瘯
+Phase 7: 验证
+  → 本地 npm install 测试
+  → Claude Code 端到端 /dev-flow:quick 测试
 ```
 
 ## Sub-skill Platform Adaptation Summary
 
-| skill | 闇€骞冲彴閫傞厤鐨勪笓鏈夊伐鍏?|
+| skill | 需平台适配的专有工具 |
 |---|---|
-| `dev-flow:design` | `Skill("brainstorming")` 鈫?鐩存帴宓屽叆锛屾棤闇€璋冪敤 |
-| `dev-flow:review` | `AskUserQuestion`銆乣Agent()` 骞惰 |
-| `dev-flow:plan` | `Skill("writing-plans")` 鈫?鐩存帴宓屽叆 |
-| `dev-flow:worktree` | `EnterWorktree` 鈫?`git worktree add` |
-| `dev-flow:implement` | `Skill("executing-plans")` 鈫?宓屽叆銆佸浘璋卞伐鍏烽檷绾?|
-| `dev-flow:code-review` | `Skill("requesting-code-review")` 鈫?宓屽叆銆乣Agent()` 骞惰 |
-| `dev-flow:e2e` | `Skill("e2e-test")` 鈫?宓屽叆銆侀厤缃€氱敤鍖?|
+| `dev-flow:design` | `Skill("brainstorming")` → 直接嵌入，无需调用 |
+| `dev-flow:review` | `AskUserQuestion`、`Agent()` 并行 |
+| `dev-flow:plan` | `Skill("writing-plans")` → 直接嵌入 |
+| `dev-flow:worktree` | `EnterWorktree` → `git worktree add` |
+| `dev-flow:implement` | `Skill("executing-plans")` → 嵌入、图谱工具降级 |
+| `dev-flow:code-review` | `Skill("requesting-code-review")` → 嵌入、`Agent()` 并行 |
+| `dev-flow:e2e` | `Skill("e2e-test")` → 嵌入、配置通用化 |
 | `dev-flow:verify` | `AskUserQuestion` |
-| `dev-flow:merge-verify` | `Skill("finishing-a-development-branch")` 鈫?宓屽叆銆亀orktree 鎿嶄綔 |
-| `dev-flow:commit` | `AskUserQuestion`锛堢敤鎴风‘璁ゆ彁浜わ級 |
-| `dev-flow:submit-learnings` | `AskUserQuestion`锛坧ush 鍓嶇‘璁わ級 |
-| `dev-flow:test-doc` | 鏃犱笓鏈夊伐鍏?|
-| `dev-flow:update` | 鏃犱笓鏈夊伐鍏?|
+| `dev-flow:merge-verify` | `Skill("finishing-a-development-branch")` → 嵌入、worktree 操作 |
+| `dev-flow:commit` | `AskUserQuestion`（用户确认提交） |
+| `dev-flow:submit-learnings` | `AskUserQuestion`（push 前确认） |
+| `dev-flow:test-doc` | 无专有工具 |
+| `dev-flow:update` | 无专有工具 |
 
 ## Superpowers Version Sync Strategy
 
-褰?superpowers 鍙戝竷鏂扮増鏈椂锛?
-1. `bump-version.sh` 澧炲姞 `--sync-superpowers <path>` 閫夐」
-2. 瀵规瘮姣忎釜鍚堝苟鐐圭殑 diff锛屾爣璁伴渶瑕佹洿鏂扮殑鍐呭
-3. 鎵嬪姩 review 鍚庡悎骞讹紙skill 鍐呭闇€閫傞厤 dev-flow 鐨?config 娉ㄥ叆鍜?flow-state 閫昏緫锛?
+当 superpowers 发布新版本时：
+1. `bump-version.sh` 增加 `--sync-superpowers <path>` 选项
+2. 对比每个合并点的 diff，标记需要更新的内容
+3. 手动 review 后合并（skill 内容需适配 dev-flow 的 config 注入和 flow-state 逻辑）
 
 ## .dev-flow/config.md Schema Additions
 
-闇€鏂板浠ヤ笅瀛楁浠ユ敮鎸?e2e 閫氱敤鍖栵細
+需新增以下字段以支持 e2e 通用化：
 
 ```yaml
 e2e:
-  module_map:        # 妯″潡鍚嶇О鍒拌矾寰勭殑鏄犲皠
-    鐗╂枡绠＄悊: /mes/md/material
-    宸ユ绠＄悊: /mes/pro/step
-  test_accounts:     # 娴嬭瘯璐﹀彿鐭╅樀
+  module_map:        # 模块名称到路径的映射
+    物料管理: /mes/md/material
+    工步管理: /mes/pro/step
+  test_accounts:     # 测试账号矩阵
     - username: admin
       password: "{{env.TEST_ADMIN_PASSWORD}}"
       role: admin

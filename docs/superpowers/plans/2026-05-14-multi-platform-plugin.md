@@ -1,4 +1,4 @@
-﻿# Multi-Platform Plugin Restructuring Implementation Plan
+# Multi-Platform Plugin Restructuring Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -56,12 +56,12 @@
 | 3 | `phases/_common.md` | Add platform adaptation section + embed verification-before-completion + systematic-debugging |
 | 4 | `phases/05-worktree.md` | Already has Step 0 environment detection (verify) |
 | 5 | `phases/06-implement.md` | Add graph tool degradation annotations + TDD section |
-| 6 | `phases/07-code-review.md` | Skill() 鈫?conditional branch |
-| 7 | `phases/08-e2e.md` | Skill() 鈫?conditional branch |
-| 8 | `phases/08b-verify.md` | AskUserQuestion 鈫?conditional branch |
-| 9 | `phases/09-merge-verify.md` | Skill() 鈫?conditional branch |
-| 10 | `phases/10-commit.md` | AskUserQuestion 鈫?conditional branch |
-| 11 | `phases/12-submit-learnings.md` | AskUserQuestion 鈫?conditional branch |
+| 6 | `phases/07-code-review.md` | Skill() → conditional branch |
+| 7 | `phases/08-e2e.md` | Skill() → conditional branch |
+| 8 | `phases/08b-verify.md` | AskUserQuestion → conditional branch |
+| 9 | `phases/09-merge-verify.md` | Skill() → conditional branch |
+| 10 | `phases/10-commit.md` | AskUserQuestion → conditional branch |
+| 11 | `phases/12-submit-learnings.md` | AskUserQuestion → conditional branch |
 
 ### Files to delete (~3 directories + files)
 
@@ -150,7 +150,7 @@ git commit -m "chore: create directory structure for v2.0 multi-platform plugin"
     "longDescription": "Self-contained development pipeline merging superpowers methodology with 13-phase orchestration. Includes brainstorming, TDD, systematic debugging, code review, E2E testing, and atomic commits.",
     "category": "Coding",
     "capabilities": ["Interactive", "Read", "Write"],
-    "defaultPrompt": ["I want to build a new feature", "甯垜寮€鍙戜竴涓柊鍔熻兘", "淇釜 bug", "浠庤璁″紑濮?, "瀹屾暣娴佺▼"],
+    "defaultPrompt": ["I want to build a new feature", "帮我开发一个新功能", "修个 bug", "从设计开始", "完整流程"],
     "websiteURL": "https://gitee.com/oneHealer/claude-code-dev-flow",
     "brandColor": "#4CAF50",
     "logo": "./assets/dev-flow-icon.png"
@@ -177,7 +177,7 @@ git commit -m "chore: create directory structure for v2.0 multi-platform plugin"
     "longDescription": "Self-contained development pipeline merging superpowers methodology with 13-phase orchestration. Includes brainstorming, TDD, systematic debugging, code review, E2E testing, and atomic commits.",
     "category": "Coding",
     "capabilities": ["Interactive", "Read", "Write"],
-    "defaultPrompt": ["I want to build a new feature", "甯垜寮€鍙戜竴涓柊鍔熻兘", "淇釜 bug", "浠庤璁″紑濮?, "瀹屾暣娴佺▼"]
+    "defaultPrompt": ["I want to build a new feature", "帮我开发一个新功能", "修个 bug", "从设计开始", "完整流程"]
   }
 }
 ```
@@ -299,7 +299,7 @@ Change version to "2.0.0" and update description:
 {
   "name": "claude-code-dev-flow",
   "version": "2.0.0",
-  "description": "Multi-platform orchestrated dev workflow plugin 鈥?Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode. 13-phase with built-in superpowers methodology.",
+  "description": "Multi-platform orchestrated dev workflow plugin — Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode. 13-phase with built-in superpowers methodology.",
   "scripts": {
     "install-skill": "bash scripts/install.sh",
     "install-skill-win": "powershell -ExecutionPolicy Bypass -File scripts/install.ps1",
@@ -419,11 +419,11 @@ git commit -m "feat: rewrite CLAUDE.md as plugin entry + add GEMINI.md + AGENTS.
 - Create: `skills/using-dev-flow/references/copilot-tools.md`
 - Create: `skills/using-dev-flow/references/gemini-tools.md`
 
-This is the boot guide skill 鈥?modeled after superpowers:using-superpowers. It teaches the AI when and how to use each sub-skill.
+This is the boot guide skill — modeled after superpowers:using-superpowers. It teaches the AI when and how to use each sub-skill.
 
 - [ ] **Step 1: Create skills/using-dev-flow/SKILL.md**
 
-Content: Boot guide with platform detection, trigger rules, skill priority table, preset routing, and platform tool mapping. See spec 搂using-dev-flow for structure. Key sections:
+Content: Boot guide with platform detection, trigger rules, skill priority table, preset routing, and platform tool mapping. See spec §using-dev-flow for structure. Key sections:
 - Frontmatter with name/description/version
 - Platform detection (load references/{platform}-tools.md)
 - 1% trigger rule
@@ -434,7 +434,7 @@ Content: Boot guide with platform detection, trigger rules, skill priority table
 - [ ] **Step 2: Create skills/using-dev-flow/references/codex-tools.md**
 
 Migrate content from existing `codex/references/platform-tools.md`, adapting to shared format. Key sections:
-- Tool mapping table (Agent()鈫抯pawn_agent(), Skill()鈫扲ead file, AskUserQuestion鈫抎irect output, etc.)
+- Tool mapping table (Agent()→spawn_agent(), Skill()→Read file, AskUserQuestion→direct output, etc.)
 - Environment detection (worktree/sandbox)
 - MCP graph tool degradation
 - Multi-agent configuration
@@ -473,7 +473,7 @@ git commit -m "feat: add using-dev-flow guide skill + platform tool references"
 **Files:**
 - Create: `skills/dev-flow/SKILL.md`
 
-Refactor from existing root `SKILL.md` 鈥?keeping only routing and flow-state management logic. Content source: current SKILL.md minus upstream dependency section (now self-contained). Key sections:
+Refactor from existing root `SKILL.md` — keeping only routing and flow-state management logic. Content source: current SKILL.md minus upstream dependency section (now self-contained). Key sections:
 - Frontmatter (name: dev-flow, version: 2.0.0)
 - Project config loading
 - Three-tier preset routing (quick/standard/full)
@@ -485,7 +485,7 @@ Refactor from existing root `SKILL.md` 鈥?keeping only routing and flow-state m
 - Built-in capability library reference
 - No upstream skill dependencies (self-contained)
 
-- [ ] **Step 1: Create skills/dev-flow/SKILL.md** 鈥?adapt current root SKILL.md content into the new structure, removing upstream dependency references and adding self-contained note.
+- [ ] **Step 1: Create skills/dev-flow/SKILL.md** — adapt current root SKILL.md content into the new structure, removing upstream dependency references and adding self-contained note.
 
 - [ ] **Step 2: Verify frontmatter**
 
@@ -513,7 +513,7 @@ Merges: superpowers:brainstorming + current commands/design.md + phases/01-desig
 - Part I: Brainstorming (from superpowers)
 - Part II: Design Document (from dev-flow phase 01)
 
-- [ ] **Step 1: Create skills/dev-flow-design/SKILL.md** with unified sub-skill template structure (see spec 搂Sub-skill Unified Template). Frontmatter triggers: "闇€姹傛⒊鐞?, "璁捐", "浠庤璁″紑濮?, "design".
+- [ ] **Step 1: Create skills/dev-flow-design/SKILL.md** with unified sub-skill template structure (see spec §Sub-skill Unified Template). Frontmatter triggers: "需求梳理", "设计", "从设计开始", "design".
 
 - [ ] **Step 2: Commit**
 
@@ -531,7 +531,7 @@ git commit -m "feat: add dev-flow:design sub-skill (Phase 01)"
 
 Merges: superpowers:requesting-code-review + dispatching-parallel-agents + phases/02-review.md.
 
-- [ ] **Step 1: Create skills/dev-flow-review/SKILL.md** 鈥?4-expert parallel review of design documents. Includes parallel agent dispatch logic from superpowers:dispatching-parallel-agents.
+- [ ] **Step 1: Create skills/dev-flow-review/SKILL.md** — 4-expert parallel review of design documents. Includes parallel agent dispatch logic from superpowers:dispatching-parallel-agents.
 
 - [ ] **Step 2: Commit**
 
@@ -585,7 +585,7 @@ git commit -m "feat: add dev-flow:plan sub-skill (Phase 04)"
 
 Merges: superpowers:using-git-worktrees + phases/05-worktree.md.
 
-- [ ] **Step 1: Create skills/dev-flow-worktree/SKILL.md** 鈥?includes environment detection (Step 0 already in phases/05-worktree.md), worktree creation, environment setup.
+- [ ] **Step 1: Create skills/dev-flow-worktree/SKILL.md** — includes environment detection (Step 0 already in phases/05-worktree.md), worktree creation, environment setup.
 
 - [ ] **Step 2: Commit**
 
@@ -603,7 +603,7 @@ git commit -m "feat: add dev-flow:worktree sub-skill (Phase 05)"
 
 Merges: superpowers:executing-plans + subagent-driven-development + test-driven-development + phases/06-implement.md. Largest merge (3 superpowers skills).
 
-- [ ] **Step 1: Create skills/dev-flow-implement/SKILL.md** 鈥?embed TDD workflow from superpowers, subagent-driven development patterns, and the executing-plans methodology.
+- [ ] **Step 1: Create skills/dev-flow-implement/SKILL.md** — embed TDD workflow from superpowers, subagent-driven development patterns, and the executing-plans methodology.
 
 - [ ] **Step 2: Commit**
 
@@ -621,7 +621,7 @@ git commit -m "feat: add dev-flow:implement sub-skill (Phase 06)"
 
 Merges: superpowers:requesting-code-review + dispatching-parallel-agents + receiving-code-review + phases/07-code-review.md.
 
-- [ ] **Step 1: Create skills/dev-flow-code-review/SKILL.md** 鈥?includes parallel dispatch, auto-fix loop, receiving-code-review methodology.
+- [ ] **Step 1: Create skills/dev-flow-code-review/SKILL.md** — includes parallel dispatch, auto-fix loop, receiving-code-review methodology.
 
 - [ ] **Step 2: Commit**
 
@@ -640,14 +640,14 @@ git commit -m "feat: add dev-flow:code-review sub-skill (Phase 07)"
 
 Merges: e2e-test SKILL.md (generalized) + phases/08-e2e.md + verifiers/e2e.md. Generalize MES hardcoded values to {{config.*}} placeholders.
 
-- [ ] **Step 1: Create skills/dev-flow-e2e/SKILL.md** 鈥?generalized from e2e-test SKILL.md, with {{config.*}} placeholders replacing MES hardcoded values.
+- [ ] **Step 1: Create skills/dev-flow-e2e/SKILL.md** — generalized from e2e-test SKILL.md, with {{config.*}} placeholders replacing MES hardcoded values.
 
 - [ ] **Step 2: Create E2E template files** under `skills/dev-flow-e2e/templates/`:
-  - `spec.js.tmpl` 鈥?Playwright test script template
-  - `api-chain.spec.js.tmpl` 鈥?API chain test template
-  - `test-plan.md.tmpl` 鈥?Test plan template
-  - `business-flow.md.tmpl` 鈥?Business flow template
-  - `operations-manual.md.tmpl` 鈥?Operations manual template
+  - `spec.js.tmpl` — Playwright test script template
+  - `api-chain.spec.js.tmpl` — API chain test template
+  - `test-plan.md.tmpl` — Test plan template
+  - `business-flow.md.tmpl` — Business flow template
+  - `operations-manual.md.tmpl` — Operations manual template
 
 - [ ] **Step 3: Commit**
 
@@ -701,7 +701,7 @@ git commit -m "feat: add remaining sub-skills (verify/merge-verify/commit/update
 
 ---
 
-## Task 17: Update Shared Layer 鈥?Platform Adaptation
+## Task 17: Update Shared Layer — Platform Adaptation
 
 **Files:**
 - Modify: `phases/_common.md`
@@ -714,26 +714,26 @@ git commit -m "feat: add remaining sub-skills (verify/merge-verify/commit/update
 - Modify: `phases/12-submit-learnings.md`
 
 Each file needs:
-1. `Skill("superpowers:*")` calls 鈫?replaced with inline instructions (self-contained)
-2. `AskUserQuestion` 鈫?conditional: "Claude Code: AskUserQuestion; other platforms: 鐩存帴杈撳嚭闂绛夊緟鍥炲"
-3. `Agent()` 鈫?conditional: "Claude Code: Agent(); Codex: spawn_agent(); Gemini: 瀛?agent"
+1. `Skill("superpowers:*")` calls → replaced with inline instructions (self-contained)
+2. `AskUserQuestion` → conditional: "Claude Code: AskUserQuestion; other platforms: 直接输出问题等待回复"
+3. `Agent()` → conditional: "Claude Code: Agent(); Codex: spawn_agent(); Gemini: 子 agent"
 4. MCP graph tool degradation annotations where applicable
 
-- [ ] **Step 1: Update phases/_common.md** 鈥?add 搂platform-adaptation section with unified tool substitution rules; embed verification-before-completion into 搂gate-verification; embed systematic-debugging into 搂error-handling-pattern.
+- [ ] **Step 1: Update phases/_common.md** — add §platform-adaptation section with unified tool substitution rules; embed verification-before-completion into §gate-verification; embed systematic-debugging into §error-handling-pattern.
 
-- [ ] **Step 2: Update phases/06-implement.md** 鈥?add TDD section reference; annotate graph tool degradation.
+- [ ] **Step 2: Update phases/06-implement.md** — add TDD section reference; annotate graph tool degradation.
 
-- [ ] **Step 3: Update phases/07-code-review.md** 鈥?replace `Skill("superpowers:requesting-code-review")` with inline logic; annotate Agent() conditional.
+- [ ] **Step 3: Update phases/07-code-review.md** — replace `Skill("superpowers:requesting-code-review")` with inline logic; annotate Agent() conditional.
 
-- [ ] **Step 4: Update phases/08-e2e.md** 鈥?replace `Skill("e2e-test")` with inline reference; annotate platform adaptation.
+- [ ] **Step 4: Update phases/08-e2e.md** — replace `Skill("e2e-test")` with inline reference; annotate platform adaptation.
 
-- [ ] **Step 5: Update phases/08b-verify.md** 鈥?replace `AskUserQuestion` with conditional branch.
+- [ ] **Step 5: Update phases/08b-verify.md** — replace `AskUserQuestion` with conditional branch.
 
-- [ ] **Step 6: Update phases/09-merge-verify.md** 鈥?replace `Skill("finishing-a-development-branch")` and `Skill("e2e-test")` with inline logic.
+- [ ] **Step 6: Update phases/09-merge-verify.md** — replace `Skill("finishing-a-development-branch")` and `Skill("e2e-test")` with inline logic.
 
-- [ ] **Step 7: Update phases/10-commit.md** 鈥?replace `AskUserQuestion` with conditional branch.
+- [ ] **Step 7: Update phases/10-commit.md** — replace `AskUserQuestion` with conditional branch.
 
-- [ ] **Step 8: Update phases/12-submit-learnings.md** 鈥?replace `AskUserQuestion` with conditional branch.
+- [ ] **Step 8: Update phases/12-submit-learnings.md** — replace `AskUserQuestion` with conditional branch.
 
 - [ ] **Step 9: Commit**
 
@@ -749,7 +749,7 @@ git commit -m "refactor: add platform adaptation to shared phase files (self-con
 **Files:**
 - Create: `scripts/bump-version.sh`
 
-- [ ] **Step 1: Create scripts/bump-version.sh** 鈥?reads .version-bump.json, updates version across all registered files. Supports --sync-superpowers option for future use.
+- [ ] **Step 1: Create scripts/bump-version.sh** — reads .version-bump.json, updates version across all registered files. Supports --sync-superpowers option for future use.
 
 - [ ] **Step 2: Make executable and test dry-run**
 
@@ -859,7 +859,7 @@ grep -r '"version":' --include='*.json' . | grep -v node_modules | grep -v '.git
 
 Expected: All show "2.0.0".
 
-- [ ] **Step 4: Verify no broken references 鈥?all skills reference existing phase files**
+- [ ] **Step 4: Verify no broken references — all skills reference existing phase files**
 
 ```bash
 grep -r "phases/" skills/ | grep -oE "phases/[0-9a-z_-]+\.md" | sort -u | while read ref; do

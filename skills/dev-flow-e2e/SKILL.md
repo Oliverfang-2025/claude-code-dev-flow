@@ -1,541 +1,541 @@
-﻿---
+---
 name: dev-flow:e2e
-description: "娴嬭瘯鏂囨。鈫扨laywright鑴氭湰鈫掓墽琛屸啋鎶ュ憡"
-version: "2.1.1"
+description: "测试文档→Playwright脚本→执行→报告"
+version: "2.0.2"
 ---
 
-# E2E: 绔埌绔祴璇?
+# E2E: 端到端测试
 
-> Phase 08: 娑堣垂涓婃父浜х墿锛坉esign/test-doc/plan锛夆啋 鐢熸垚 Playwright 鑴氭湰 鈫?鎵ц 鈫?鎶ュ憡
+> Phase 08: 消费上游产物（design/test-doc/plan）→ 生成 Playwright 脚本 → 执行 → 报告
 
-## 鍓嶇疆妫€鏌?
+## 前置检查
 
-- 楠岃瘉 flow-state 涓?Phase 07 (code-review) = completed
-- 鍓嶇疆涓嶆弧瓒?鈫?鎻愮ず鍏堝仛 code-review / 鐢ㄦ埛纭璺宠繃
+- 验证 flow-state 中 Phase 07 (code-review) = completed
+- 前置不满足 → 提示先做 code-review / 用户确认跳过
 
-## 椤圭洰閰嶇疆
+## 项目配置
 
-Read `.dev-flow/config.md`锛岀紦瀛?config銆傞厤缃腑搴斿寘鍚細
-> **璺緞瑙ｆ瀽**锛氫粠 flow-state 璇诲彇 `skill_base` 瀛楁銆傛墍鏈?`phases/`銆乣prompts/` 寮曠敤浣跨敤 `{skill_base}/` 鍓嶇紑锛堝 `Read {skill_base}/phases/NN.md`锛夈€?
+Read `.dev-flow/config.md`，缓存 config。配置中应包含：
+> **路径解析**：从 flow-state 读取 `skill_base` 字段。所有 `phases/`、`prompts/` 引用使用 `{skill_base}/` 前缀（如 `Read {skill_base}/phases/NN.md`）。
 - `build.frontend_url` / `build.frontend_port` / `build.backend_port`
 - `e2e.api_prefix` / `e2e.db_connection` / `e2e.test_accounts`
-- `e2e.base_data_requirements`锛堝熀纭€鏁版嵁闇€姹傦級
+- `e2e.base_data_requirements`（基础数据需求）
 
-## 璺ㄩ樁娈典氦鍙夊紩鐢?
+## 跨阶段交叉引用
 
-鏈?skill 鑱氱劍 E2E 娴嬭瘯鎵ц銆備笂娓搁樁娈佃礋璐ｆ枃妗ｈ璁″拰娴嬭瘯鐢ㄤ緥瀹氫箟锛?
+本 skill 聚焦 E2E 测试执行。上游阶段负责文档设计和测试用例定义：
 
-| 閫氱敤鍘熷垯 | 褰掑睘 | e2e 涓殑寮曠敤鏂瑰紡 |
+| 通用原则 | 归属 | e2e 中的引用方式 |
 |---------|------|-----------------|
-| P0/P1/P2 鍒嗙骇妯″瀷瀹氫箟 | `dev-flow:test-doc` | Part I 寮曠敤锛岃ˉ鍏呮墽琛屽眰澶辫触褰卞搷 |
-| 鍥涜绱?OK 鍒ゅ畾妯″瀷锛圓ction/State/Data/Evidence锛墊 `dev-flow:test-doc` | Part I 寮曠敤锛岃ˉ鍏?E2E 璇佹嵁鏀堕泦 |
-| 閫氱敤娴嬭瘯鍘熷垯锛堟祴鐢ㄦ埛琛屼负/鐢ㄤ緥鐙珛/骞傜瓑鏁版嵁锛墊 `dev-flow:test-doc` | Part I 涓嶉噸澶嶅畾涔?|
-| 鍓嶇缁勪欢鍒嗘瀽 + 鎿嶄綔鎵嬪唽 | `dev-flow:design` 绗?9/11 绔?| Phase 1 鏈?design 鏃剁洿鎺ュ姞杞?|
-| 涓氬姟娴佺▼鎵弿 | `dev-flow:design` 绗?2 绔?| Phase 1 鏈?design 鏃剁洿鎺ュ姞杞?|
-| 娴嬭瘯鐢ㄤ緥鐢熸垚锛圥0/P1/P2 缁撴瀯鍖栨竻鍗曪級| `dev-flow:test-doc` | Phase 1 鏈?test-doc 鏃剁洿鎺ュ姞杞?|
-| 婧愮爜涓€鑷存€ф牎楠岋紙闃插够瑙夛級| `dev-flow:plan` | Phase 1 鏈?plan 鏃惰烦杩囦氦鍙夋牎楠?|
-| 鐜鍋ュ悍妫€鏌?| `dev-flow:implement` Step 0 | Phase 0 寮曠敤 |
-| 鍒嗘瀽鍚庤鍔?/ 闃插够瑙?| `phases/_common.md 搂error-handling` | 鍏ㄧ▼閬靛惊 |
-| Git checkpoint tag 鐢熷懡鍛ㄦ湡 | `dev-flow:commit` | e2e Phase 0 鍒涘缓锛宑ommit Part I-B 绠＄悊娓呯悊 |
-| 瀛︿範鏁版嵁鎻愪氦 | `dev-flow:submit-learnings` | Phase 4 杈撳嚭鍒?flow-state |
-| e2e 娴嬭瘯鎶ュ憡娑堣垂 | `dev-flow:merge-verify` | merge-verify Post-Merge E2E 澶嶇敤 |
-| 鎵ц鐜涓婁笅鏂?| `dev-flow:worktree` | Phase 0 璇诲彇 worktree 淇℃伅 |
-| 浠ｇ爜淇 + 閲嶅缓 + 閲嶅惎 | `dev-flow:implement` | 鐢熶骇浠ｇ爜 bug 鏍囪 BLOCKED |
+| P0/P1/P2 分级模型定义 | `dev-flow:test-doc` | Part I 引用，补充执行层失败影响 |
+| 四要素 OK 判定模型（Action/State/Data/Evidence）| `dev-flow:test-doc` | Part I 引用，补充 E2E 证据收集 |
+| 通用测试原则（测用户行为/用例独立/幂等数据）| `dev-flow:test-doc` | Part I 不重复定义 |
+| 前端组件分析 + 操作手册 | `dev-flow:design` 第 9/11 章 | Phase 1 有 design 时直接加载 |
+| 业务流程扫描 | `dev-flow:design` 第 2 章 | Phase 1 有 design 时直接加载 |
+| 测试用例生成（P0/P1/P2 结构化清单）| `dev-flow:test-doc` | Phase 1 有 test-doc 时直接加载 |
+| 源码一致性校验（防幻觉）| `dev-flow:plan` | Phase 1 有 plan 时跳过交叉校验 |
+| 环境健康检查 | `dev-flow:implement` Step 0 | Phase 0 引用 |
+| 分析后行动 / 防幻觉 | `phases/_common.md §error-handling` | 全程遵循 |
+| Git checkpoint tag 生命周期 | `dev-flow:commit` | e2e Phase 0 创建，commit Part I-B 管理清理 |
+| 学习数据提交 | `dev-flow:submit-learnings` | Phase 4 输出到 flow-state |
+| e2e 测试报告消费 | `dev-flow:merge-verify` | merge-verify Post-Merge E2E 复用 |
+| 执行环境上下文 | `dev-flow:worktree` | Phase 0 读取 worktree 信息 |
+| 代码修复 + 重建 + 重启 | `dev-flow:implement` | 生产代码 bug 标记 BLOCKED |
 
 ---
 
-## Part I: E2E 鎵ц鏂规硶璁?
+## Part I: E2E 执行方法论
 
-### 娴嬭瘯浼樺厛绾э紙寮曠敤 test-doc锛?
+### 测试优先级（引用 test-doc）
 
-P0/P1/P2 鍒嗙骇妯″瀷鍜屽洓瑕佺礌 OK 鍒ゅ畾妯″瀷鐢?`dev-flow:test-doc` 瀹氫箟銆傛湰鑺備粎琛ュ厖 E2E 鎵ц灞傝涔夈€?
+P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义。本节仅补充 E2E 执行层语义。
 
-#### E2E 鎵ц灞傚け璐ュ奖鍝?
+#### E2E 执行层失败影响
 
-| 绾у埆 | 瀹氫箟 | E2E 澶辫触褰卞搷 |
+| 级别 | 定义 | E2E 失败影响 |
 |------|------|------------|
-| **P0 闃绘柇** | 涓讳笟鍔￠摼鍏抽敭鑺傜偣 | 浠讳竴澶辫触鍗冲叏娴佺▼ FAIL锛屼笉鍙檷绾?|
-| **P1 閲嶈** | 鏀拺鑳藉姏锛堢増鏈厤缃€佹ā鏉块厤缃€侀潪涓婚摼鍏抽敭鏍￠獙锛?| 鍏佽澶辫触浣嗛渶璁板綍椋庨櫓锛屼笖涓嶅緱鐮村潖鏁版嵁閾?|
-| **P2 鍙敤鎬?* | 椤甸潰鍙闂笌鏍稿績鎺т欢鍙 | 鍏佽 warning锛屼笉闃绘柇涓婚摼 |
+| **P0 阻断** | 主业务链关键节点 | 任一失败即全流程 FAIL，不可降级 |
+| **P1 重要** | 支撑能力（版本配置、模板配置、非主链关键校验） | 允许失败但需记录风险，且不得破坏数据链 |
+| **P2 可用性** | 页面可访问与核心控件可见 | 允许 warning，不阻断主链 |
 
-#### E2E 鎵ц灞傞獙鏀?
+#### E2E 执行层验收
 
-姣忎釜 TC 鐨?OK 鍒ゅ畾閬靛惊 test-doc 瀹氫箟鐨勫洓瑕佺礌锛圓ction/State/Data/Evidence锛夈€侲2E 琛ュ厖锛?
-- Evidence 鍏蜂綋鍖栦负锛歅laywright 鎴浘 + 瑙嗛 + chain-data errorContext
-- Data 鍥炴煡鍏蜂綋鍖栦负锛欰PI/DB 鎸佷箙鍖栭獙璇侊紙绂佹浠呴潬 UI toast锛?
+每个 TC 的 OK 判定遵循 test-doc 定义的四要素（Action/State/Data/Evidence）。E2E 补充：
+- Evidence 具体化为：Playwright 截图 + 视频 + chain-data errorContext
+- Data 回查具体化为：API/DB 持久化验证（禁止仅靠 UI toast）
 
-#### 鍏ㄦ祦绋?OK 鍒ゅ畾锛坧reset 鎰熺煡锛?
+#### 全流程 OK 判定（preset 感知）
 
-**standard 闂ㄧ锛?*
-1. P0 鐢ㄤ緥 100% 閫氳繃
-2. P1 鐢ㄤ緥 100% 閫氳繃
-3. 鍏抽敭鏁版嵁閾惧畬鏁村彲杩芥函
-4. 鎵ц璐ㄩ噺杈炬爣锛氭棤 404銆佹棤鏈鐞嗕簩娆″脊妗嗐€佹棤 error toast
-5. 鏈€缁堟暟鎹骇鐗╄惤鐩?
+**standard 门禁：**
+1. P0 用例 100% 通过
+2. P1 用例 100% 通过
+3. 关键数据链完整可追溯
+4. 执行质量达标：无 404、无未处理二次弹框、无 error toast
+5. 最终数据产物落盘
 
-**full 棰濆闂ㄧ锛?*
-6. P2 鐢ㄤ緥閫氳繃鐜?鈮?80%
-7. 鎵€鏈?P2 澶辫触鐢ㄤ緥蹇呴』鏈夊綊鍥犺褰曪紙鑴氭湰/鐜/涓氬姟/鏁版嵁鍥涚被锛?
+**full 额外门禁：**
+6. P2 用例通过率 ≥ 80%
+7. 所有 P2 失败用例必须有归因记录（脚本/环境/业务/数据四类）
 
-### E2E 鎵ц鍘熷垯
+### E2E 执行原则
 
-4. **鐪熷疄鎿嶄綔** 鈥?Playwright 鐪熷疄娴忚鍣ㄦ搷浣滐紝涓嶇敤 mock API
-5. **绛夊緟绛栫暐** 鈥?鐢?condition-based waiting锛堢瓑寰呭厓绱犲嚭鐜?缃戠粶绌洪棽锛夛紝涓嶇敤鍥哄畾 timeout
+4. **真实操作** — Playwright 真实浏览器操作，不用 mock API
+5. **等待策略** — 用 condition-based waiting（等待元素出现/网络空闲），不用固定 timeout
 
-> 鍘熷垯 1-3锛堟祴鐢ㄦ埛琛屼负銆佺敤渚嬬嫭绔嬨€佸箓绛夋暟鎹級鐢?`dev-flow:test-doc` 瀹氫箟銆?
+> 原则 1-3（测用户行为、用例独立、幂等数据）由 `dev-flow:test-doc` 定义。
 
-### 10 涓?Playwright 妯″紡
+### 10 个 Playwright 模式
 
-1. **Toast 绔炴€佸鐞?* 鈥?Toast 娑堝け鍓嶆埅鍥撅紝鐢?waitForSelector 鑰岄潪 sleep
-2. **Date 搴忓垪鍖?* 鈥?鍓嶅悗绔棩鏈熸牸寮忎笉涓€鑷存椂鐨勫鐞?
-3. **鐪熷疄鐐瑰嚮** 鈥?click() vs programmatic dispatchEvent锛屼紭鍏堢湡瀹炵偣鍑?
-4. **浼氳瘽澶嶇敤** 鈥?澶氭祴璇曞鐢ㄧ櫥褰曠姸鎬侊紝閬垮厤姣忔閲嶆柊鐧诲綍
-5. **琛ㄥ崟濉啓** 鈥?fill() vs type()锛宻elect 涓嬫媺锛宑heckbox/radio
-6. **绛夊緟缃戠粶绌洪棽** 鈥?waitForLoadState(networkidle) 浣跨敤鏃舵満
-7. **涓嬫媺閫夋嫨** 鈥?selectOption() 鐨勬纭敤娉?
-8. **鏂囦欢涓婁紶** 鈥?setInputFiles() 澶勭悊
-9. **iframe 澶勭悊** 鈥?frame() 宓屽瀹氫綅
-10. **澶氭爣绛鹃〉** 鈥?waitForEvent(popup) 澶勭悊鏂扮獥鍙?
+1. **Toast 竞态处理** — Toast 消失前截图，用 waitForSelector 而非 sleep
+2. **Date 序列化** — 前后端日期格式不一致时的处理
+3. **真实点击** — click() vs programmatic dispatchEvent，优先真实点击
+4. **会话复用** — 多测试复用登录状态，避免每次重新登录
+5. **表单填写** — fill() vs type()，select 下拉，checkbox/radio
+6. **等待网络空闲** — waitForLoadState(networkidle) 使用时机
+7. **下拉选择** — selectOption() 的正确用法
+8. **文件上传** — setInputFiles() 处理
+9. **iframe 处理** — frame() 嵌套定位
+10. **多标签页** — waitForEvent(popup) 处理新窗口
 
 ---
 
-## Part II: E2E 寮哄埗闂ㄧ瑙勫垯搴?
+## Part II: E2E 强制门禁规则库
 
-> 浠ヤ笅闂ㄧ涓?E2E 娴嬭瘯鎵ц鐗规湁銆傛祴璇曠敤渚嬭璁¤鍒欑敱 `dev-flow:test-doc` 瀹氫箟銆?
+> 以下门禁为 E2E 测试执行特有。测试用例设计规则由 `dev-flow:test-doc` 定义。
 
-### 1. 瀛楁杈撳叆绛栫暐闂ㄧ
+### 1. 字段输入策略门禁
 
-- 鍏堝垽瀹氬啀杈撳叆锛氬厛璇嗗埆鎺т欢绫诲瀷涓庡彲缂栬緫鎬э紝鍐嶆墽琛岃緭鍏ュ姩浣?
-- readonly/disabled 瀛楁涓ョ鐩存帴濉啓锛屽繀椤婚€氳繃涓婃父閫夋嫨鎴栦簨浠惰仈鍔ㄨЕ鍙戣嚜鍔ㄥ甫鍑?
-- 鎵€鏈夐€夋嫨绫绘帶浠跺繀椤绘墽琛?閫夋嫨鍔ㄤ綔 + 閫変腑鎬佹柇瑷€"锛涘彧灞曞紑涓嶇畻鎴愬姛
-- 澶氭楠ゅ脊绐楀満鏅繀椤昏鐩栨墍鏈夊叧閿爮浣嶏紝绂佹渚濊禆榛樿鍊兼垨鍘嗗彶鐘舵€佸亣璁?
-- 瀵煎叆绫诲満鏅嫢椤甸潰鎻愪緵"涓嬭浇妯℃澘"锛屽垯娴嬭瘯鏁版嵁蹇呴』鍩轰簬鐪熷疄妯℃澘鐢熸垚锛涚姝㈡墜宸ョ寽娴嬪垪澶?
+- 先判定再输入：先识别控件类型与可编辑性，再执行输入动作
+- readonly/disabled 字段严禁直接填写，必须通过上游选择或事件联动触发自动带出
+- 所有选择类控件必须执行"选择动作 + 选中态断言"；只展开不算成功
+- 多步骤弹窗场景必须覆盖所有关键栏位，禁止依赖默认值或历史状态假设
+- 导入类场景若页面提供"下载模板"，则测试数据必须基于真实模板生成；禁止手工猜测列头
 
-#### 瀛楁杈撳叆鍔ㄤ綔鐭╅樀锛堝己鍒讹級
+#### 字段输入动作矩阵（强制）
 
-| 鎺т欢绫诲瀷 | 鍏佽鍔ㄤ綔 | 绂佹鍔ㄤ綔 | 蹇呴』鏂█ |
+| 控件类型 | 允许动作 | 禁止动作 | 必须断言 |
 |------|------|------|------|
-| input | fill/clear+fill | 瀵?readonly/disabled 杈撳叆 | 鍊间笌棰勬湡涓€鑷?|
-| input-number | 鐐瑰嚮姝ヨ繘鎴?fill 鏁板€?| 杈撳叆闈炴暟瀛楁枃鏈?| 鏁板€兼垚鍔熷啓鍏ヤ笖闈炵┖ |
-| select | 鎵撳紑鍚庨€夋嫨鍏蜂綋 option | 浠呭睍寮€涓嶉€夋嫨 | 宸查€夋枃鏈?tag 鍙 |
-| treeselect | 灞曞紑鏍戝苟閫夋嫨鑺傜偣 | 浠呯偣鍑荤澶翠笉閫夊€?| placeholder 娑堝け涓斿凡閫夊€煎彲瑙?|
-| date-picker | 鎸?value-format 濉€兼垨闈㈡澘閫夋嫨 | 浠绘剰瀛楃涓茬‖濉?| 瀛楁鍊肩鍚堟牸寮?|
-| dialog-picker | 鎵撳紑閫夋嫨鍣ㄥ苟閫変腑琛?| 鐩存帴寰€鍙杈撳叆妗?fill | 鍥炲～ id+code(+name) |
-| 鑷姩甯﹀嚭瀛楁 | 閫氳繃涓婃父瀛楁瑙﹀彂鑱斿姩 | 鎵嬪伐瑕嗙洊甯﹀嚭鍊?| 甯﹀嚭瀛楁涓庢潵婧愭暟鎹竴鑷?|
+| input | fill/clear+fill | 对 readonly/disabled 输入 | 值与预期一致 |
+| input-number | 点击步进或 fill 数值 | 输入非数字文本 | 数值成功写入且非空 |
+| select | 打开后选择具体 option | 仅展开不选择 | 已选文本/tag 可见 |
+| treeselect | 展开树并选择节点 | 仅点击箭头不选值 | placeholder 消失且已选值可见 |
+| date-picker | 按 value-format 填值或面板选择 | 任意字符串硬填 | 字段值符合格式 |
+| dialog-picker | 打开选择器并选中行 | 直接往只读输入框 fill | 回填 id+code(+name) |
+| 自动带出字段 | 通过上游字段触发联动 | 手工覆盖带出值 | 带出字段与来源数据一致 |
 
-### 2. 鎻愪氦娴佺▼涓庡弽棣堥棬绂?
+### 2. 提交流程与反馈门禁
 
-- 姣忔鎻愪氦鍚庡繀椤诲悓姝ユ鏌ヤ笁绫诲弽棣堬細鎴愬姛鎻愮ず銆侀敊璇彁绀恒€佽〃鍗曟牎楠岄敊璇?
-- 濡傚瓨鍦ㄩ敊璇彁绀烘垨鏍￠獙鏂囨锛岀珛鍗冲け璐ュ苟璁板綍閿欒锛屼笉鍏佽缁х画閾捐矾鍚庣画姝ラ
-- 瀵瑰瓨鍦ㄩ闄╃‘璁?浜屾纭鐨勯〉闈紝蹇呴』鏄惧紡澶勭悊纭妗嗗苟璁板綍澶勭悊缁撴灉
+- 每次提交后必须同步检查三类反馈：成功提示、错误提示、表单校验错误
+- 如存在错误提示或校验文案，立即失败并记录错误，不允许继续链路后续步骤
+- 对存在风险确认/二次确认的页面，必须显式处理确认框并记录处理结果
 
-### 3. 钀藉簱楠岃瘉闂ㄧ
+### 3. 落库验证门禁
 
-- UI 鎻愮ず鎴愬姛涓嶇瓑浜庢垚鍔燂紝蹇呴』鎵ц API/DB 鍥炴煡
-- 鍥炴煡蹇呴』浣跨敤涓氬姟涓婚敭浼樺厛锛坕d/code锛夛紝蹇呰鏃惰ˉ鍏呭悕绉版垨鍏宠仈閿紱绂佹浠呬緷璧栭鏉″垪琛ㄦ暟鎹?
-- 鍥炴煡澶辫触鏃跺繀椤诲氨鍦扮粓姝㈠苟瀹氫綅褰撳墠闃舵闂锛岀姝㈠甫鐫€涓嶇‘瀹氱姸鎬佺户缁墽琛屼笅娓告楠?
+- UI 提示成功不等于成功，必须执行 API/DB 回查
+- 回查必须使用业务主键优先（id/code），必要时补充名称或关联键；禁止仅依赖首条列表数据
+- 回查失败时必须就地终止并定位当前阶段问题，禁止带着不确定状态继续执行下游步骤
 
-### 4. 渚濊禆閾炬帹杩涢棬绂?
+### 4. 依赖链推进门禁
 
-- 涓婃父瀹炰綋鏈‘璁よ惤搴撴椂锛屼笉寰楁墽琛屼笅娓镐緷璧栧姩浣?
-- 浠讳綍渚濊禆閾炬楠ら兘蹇呴』鏄惧紡澹版槑鍓嶇疆鏉′欢锛堢姸鎬併€佸叧鑱斿疄浣撱€佸彲閫夐」鏉ユ簮锛夊苟鍦ㄦ墽琛屽墠鏍￠獙
-- 鑻ヤ緷璧栭€夐」涓虹┖锛屽繀椤诲厛楠岃瘉鍓嶇疆鐘舵€佹槸鍚︽弧瓒筹紝鑰屼笉鏄檷绾т负"闅忎究閫夋嫨"鎴栬烦杩?
+- 上游实体未确认落库时，不得执行下游依赖动作
+- 任何依赖链步骤都必须显式声明前置条件（状态、关联实体、可选项来源）并在执行前校验
+- 若依赖选项为空，必须先验证前置状态是否满足，而不是降级为"随便选择"或跳过
 
-### 5. 鏈夊ご鎵ц鍙鎬ч棬绂?
+### 5. 有头执行可见性门禁
 
-- 鐢ㄦ埛瑕佹眰鏈夊ご娴嬭瘯鏃讹紝蹇呴』浣跨敤 headed 妯″紡鎵ц骞朵繚鐣欒棰戙€佹埅鍥俱€侀敊璇笂涓嬫枃
-- **鍏ㄥ睆寮哄埗**锛氭湁澶存ā寮忎笅娴忚鍣ㄥ繀椤诲叏灞忓惎鍔紙viewport: null + deviceScaleFactor: undefined + --start-maximized锛夛紝纭繚瀹屾暣灞曠ず UI 椤甸潰锛屼笉鍏佽灏忕獥鍙ｆ墽琛?
-- **妯℃嫙浜哄伐鎿嶄綔鑺傚**锛氭湁澶存ā寮忎笅鎵€鏈変氦浜掑姩浣滐紙鐐瑰嚮銆佽緭鍏ャ€侀€夋嫨銆佸鑸級蹇呴』妯℃嫙鐪熷疄浜哄伐鎿嶄綔閫熷害锛屾瘡涓姩浣滈棿蹇呴』鎻掑叆鍙鍋滈】锛堝缓璁?`slowMo: 300-500ms`锛夛紝璁╃敤鎴疯兘瀹炴椂瑙傚療姣忎竴姝ユ搷浣滆繃绋嬨€傜姝㈢灛鏃舵壒閲忔墽琛屽鑷存搷浣滄棤娉曡鑲夌溂杩借釜
-- 鎵ц缁撴潫蹇呴』杈撳嚭澶辫触鑱氱被锛氱幆澧冮棶棰樸€佽剼鏈氦浜掗棶棰樸€佷笟鍔￠棬绂侀棶棰樸€佹暟鎹惤搴撻棶棰?
-- 鎶ュ憡蹇呴』鏄庣‘"闃绘柇鏍瑰洜"鍜?涓嬩竴姝ヤ慨澶嶅叆鍙?锛屼笉鍏佽鍙粰琛ㄨ薄閿欒
-- 瀵逛笂浼?瀵煎叆澶辫触锛屽繀椤婚澶栬褰曠湡瀹炶姹?URL銆丠TTP 鐘舵€佺爜銆佸搷搴斾綋鎽樿锛涚姝㈠彧璁板綍椤甸潰 toast
+- 用户要求有头测试时，必须使用 headed 模式执行并保留视频、截图、错误上下文
+- **全屏强制**：有头模式下浏览器必须全屏启动（viewport: null + deviceScaleFactor: undefined + --start-maximized），确保完整展示 UI 页面，不允许小窗口执行
+- **模拟人工操作节奏**：有头模式下所有交互动作（点击、输入、选择、导航）必须模拟真实人工操作速度，每个动作间必须插入可见停顿（建议 `slowMo: 300-500ms`），让用户能实时观察每一步操作过程。禁止瞬时批量执行导致操作无法被肉眼追踪
+- 执行结束必须输出失败聚类：环境问题、脚本交互问题、业务门禁问题、数据落库问题
+- 报告必须明确"阻断根因"和"下一步修复入口"，不允许只给表象错误
+- 对上传/导入失败，必须额外记录真实请求 URL、HTTP 状态码、响应体摘要；禁止只记录页面 toast
 
-### 6. 鐜绋冲畾鎬ч棬绂侊紙E2E 鐗瑰畾閮ㄥ垎锛?
+### 6. 环境稳定性门禁（E2E 特定部分）
 
-- 閴存潈涓夎繛纭棬绂侊細鏁村 E2E 鍓嶅繀椤婚€氳繃 POST /login -> GET /getInfo -> GET /getRouters锛堟垨绛変环鎺ュ彛锛変笖鍏ㄩ儴鎴愬姛锛屽惁鍒欏垽瀹氱幆澧冮樆鏂?
-- success toast 鑴嗗急鎬у厹搴曪細鎻愪氦绫绘楠ゅ厑璁?toast 鍛戒腑"鎴?寮圭獥鍏抽棴 + API/DB 鍥炴煡鍛戒腑"鍙岃矾寰勫垽瀹氾紝绂佹浠呴潬鍗曚竴 toast
-- 閫氱敤鐜鍋ュ悍妫€鏌ワ紙绔彛銆佽繘绋嬨€佺紪璇戯級閬靛惊 `dev-flow:implement` Step 0 鑷妯″紡
+- 鉴权三连硬门禁：整套 E2E 前必须通过 POST /login -> GET /getInfo -> GET /getRouters（或等价接口）且全部成功，否则判定环境阻断
+- success toast 脆弱性兜底：提交类步骤允许"toast 命中"或"弹窗关闭 + API/DB 回查命中"双路径判定，禁止仅靠单一 toast
+- 通用环境健康检查（端口、进程、编译）遵循 `dev-flow:implement` Step 0 自检模式
 
-### 7. E2E 浜х墿涓€鑷存€ч棬绂?
+### 7. E2E 产物一致性门禁
 
-- E2E 娴嬭瘯浜х墿缁熶竴钀藉湪 `output/skill-runs/{session_id}/` 鐩綍涓嬶細manuals/ plans/ script/ data/ reports/
-- 杩愯鏃惰瘉鎹惤鍦?`.e2e-sessions/{session_id}/`锛歝hain-data銆佹埅鍥俱€佽棰戙€佹棩蹇?
-- 瑙勫垯銆佽鍒掋€佽剼鏈€佹墽琛岃瘉鎹繀椤诲悓婧愭洿鏂帮紝绂佹"鑴氭湰宸叉敼浣嗘枃妗ｆ湭鏇存柊"
+- E2E 测试产物统一落在 `output/skill-runs/{session_id}/` 目录下：manuals/ plans/ script/ data/ reports/
+- 运行时证据落在 `.e2e-sessions/{session_id}/`：chain-data、截图、视频、日志
+- 规则、计划、脚本、执行证据必须同源更新，禁止"脚本已改但文档未更新"
 
-### 8. 鍓嶅簭 case 涓茶闂ㄧ
+### 8. 前序 case 串行门禁
 
-- 瀛樺湪涓氬姟渚濊禆閾炬椂锛岃剼鏈繀椤诲惎鐢?test.describe.configure({ mode: serial })
-- 鍓嶅簭 case 澶辫触鍚庯紝鍚庣画 case 蹇呴』鑷姩璺宠繃锛屽苟鍦ㄦ姤鍛婁腑鏍囪涓?鍓嶅簭闃绘柇璺宠繃"
-- 涓茶妯″紡涓嬭嫢鍚庣画 case 渚濊禆鍓嶅簭 case 浜у嚭鐨勮繍琛屾€佸疄浣擄紝鍒欑姝粎鍗曡窇渚濊禆 case 鍚庣洿鎺ヤ笅涓氬姟缁撹
-- 鏈€缁堢粨璁哄繀椤绘潵鑷?琛ラ綈鍓嶇疆鏁版嵁鍚庣殑瀹氱偣鍥炲綊"鎴?鏁村涓茶鍥炲綊"
+- 存在业务依赖链时，脚本必须启用 test.describe.configure({ mode: serial })
+- 前序 case 失败后，后续 case 必须自动跳过，并在报告中标记为"前序阻断跳过"
+- 串行模式下若后续 case 依赖前序 case 产出的运行态实体，则禁止仅单跑依赖 case 后直接下业务结论
+- 最终结论必须来自"补齐前置数据后的定点回归"或"整套串行回归"
 
-### 9. 瀹為檯 UI 鏂囨瑙傛祴闂ㄧ
+### 9. 实际 UI 文案观测门禁
 
-- 鍒楄〃琛屾寜閽€佸脊绐楁寜閽€佺‘璁ゆ鏂囨涓嶅緱鍑笟鍔¤涔夌寽娴嬶紝蹇呴』浠ユ簮鐮併€丏OM 蹇収鎴栭敊璇笂涓嬫枃涓哄噯
-- 鍚屼竴鍔ㄤ綔鍦?鍒楄〃琛?/ 寮圭獥椤佃剼 / 浜屾纭妗?涓彲鑳戒娇鐢ㄤ笉鍚屾枃妗堬紝鑴氭湰蹇呴』鍒嗗埆寤烘ā
-- 鑻ョ湡瀹炴枃妗堜笌棰勬湡涓嶅悓锛屼紭鍏堜慨姝ｅ畾浣嶇瓥鐣ワ紝涓嶅緱璇垽涓轰笟鍔￠樆鏂?
+- 列表行按钮、弹窗按钮、确认框文案不得凭业务语义猜测，必须以源码、DOM 快照或错误上下文为准
+- 同一动作在"列表行 / 弹窗页脚 / 二次确认框"中可能使用不同文案，脚本必须分别建模
+- 若真实文案与预期不同，优先修正定位策略，不得误判为业务阻断
 
-### 10. 鐜閲嶅惎鍚庡彲杈炬€у妫€闂ㄧ锛圗2E 鐗瑰畾閮ㄥ垎锛?
+### 10. 环境重启后可达性复检门禁（E2E 特定部分）
 
-- 浠讳竴鍓嶇/鍚庣鏈嶅姟閲嶅惎鍚庯紝蹇呴』閲嶆柊妫€鏌ョ鍙ｇ洃鍚€侀椤靛彲杈俱€佺櫥褰曟€佹仮澶?
-- 娴忚鍣ㄦ祴璇曡嫢鐢ㄦ埛鏄庣‘瑕佹眰鏈夊ご锛岄噸鍚悗鐨勯杞獙璇佷笌鍚庣画琛ヨ窇閮藉繀椤荤户缁娇鐢?headed 妯″紡
-- 閫氱敤閲嶅惎-閲嶅缓-楠岃瘉娴佺▼閬靛惊 `dev-flow:implement` Step 0
+- 任一前端/后端服务重启后，必须重新检查端口监听、首页可达、登录态恢复
+- 浏览器测试若用户明确要求有头，重启后的首轮验证与后续补跑都必须继续使用 headed 模式
+- 通用重启-重建-验证流程遵循 `dev-flow:implement` Step 0
 
-### 11. 闃舵浜х墿钀界洏闂ㄧ
+### 11. 阶段产物落盘门禁
 
-- 鍏ㄩ噺娴嬭瘯鏃讹紝蹇呴』鎸夐樁娈佃緭鍑轰骇鐗╋細鎿嶄綔鎵嬪唽锛堢嫭绔嬫ā寮忥級銆佹祴璇曡鍒掋€佹墽琛岃剼鏈€侀獙鏀舵眹鎬汇€侀摼璺暟鎹憳瑕併€佹渶缁堢粨璁烘憳瑕?
-- 姣忎釜闃舵浜х墿閮藉繀椤绘爣娉ㄦ湰杞?sessionId銆亀orktree 璺緞銆佹墽琛屾棩鏈燂紝浠ュ強"宸插畬鎴?鏈畬鎴?闃诲椤?鐘舵€?
+- 全量测试时，必须按阶段输出产物：操作手册（独立模式）、测试计划、执行脚本、验收汇总、链路数据摘要、最终结论摘要
+- 每个阶段产物都必须标注本轮 sessionId、worktree 路径、执行日期，以及"已完成/未完成/阻塞项"状态
 
-### 12. 404 涓庤矾鐢辨帓鏌ラ棬绂?
+### 12. 404 与路由排查门禁
 
-- 鍑虹幇 404 鏃讹紝蹇呴』鎸夐『搴忔鏌ワ細璺敱鍒悕琛?-> 鍔ㄦ€佽矾鐢辨帴鍙?-> 鑿滃崟閰嶇疆 -> 椤甸潰鏄惁浠嶈鏃?URL/鏃ц彍鍗曞紩鐢?
-- 鑻ョ湡瀹炰笟鍔′粛閫氳繃鏃у叆鍙ｈ闂〉闈紝鍏佽澧炲姞鍏煎璺宠浆锛涚姝㈠彧鏀规祴璇曡剼鏈粫杩囩嚎涓婄湡瀹炲叆鍙?
-- 鍚岀被 404 蹇呴』鎸?alias 缂哄け / 鑿滃崟閰嶇疆閿欒 / 椤甸潰鍏煎鍏ュ彛缂哄け"涓夌被褰掑洜锛岀姝㈠彧璁板綍琛ㄨ薄 URL
+- 出现 404 时，必须按顺序检查：路由别名表 -> 动态路由接口 -> 菜单配置 -> 页面是否仍被旧 URL/旧菜单引用
+- 若真实业务仍通过旧入口访问页面，允许增加兼容跳转；禁止只改测试脚本绕过线上真实入口
+- 同类 404 必须按"alias 缺失 / 菜单配置错误 / 页面兼容入口缺失"三类归因，禁止只记录表象 URL
 
-### 13. 鍒楄〃妫€绱笌缁撴灉瀹氫綅闂ㄧ
+### 13. 列表检索与结果定位门禁
 
-- 鏂板銆佸鍏ャ€佹祦杞悗鐨勫洖鏌ワ紝绂佹鍙洴棣栬銆?first() 鎴栭粯璁ゆ帓搴忕粨鏋滐紱蹇呴』鎸変笟鍔″敮涓€閿湪褰撳墠缁撴灉闆嗕腑閫愯鍛戒腑
-- 鑻?UI 鍒楄〃瀛樺湪寤惰繜鍒锋柊銆佹帓搴忔紓绉汇€佸垎椤靛洖璺筹紝蹇呴』琛?閲嶆柊鏌ヨ + 鎵弿鎵€鏈夌粨鏋滆 + 鍛戒腑鍞竴閿?鐨勭ǔ鎬侀€昏緫
-- 鎵句笉鍒扮洰鏍囪鏃讹紝蹇呴』鍖哄垎"鏁版嵁鏈惤搴?鍜?UI 鏈埛鏂?杩囨护鏉′欢閿欒"
+- 新增、导入、流转后的回查，禁止只盯首行、.first() 或默认排序结果；必须按业务唯一键在当前结果集中逐行命中
+- 若 UI 列表存在延迟刷新、排序漂移、分页回跳，必须补"重新查询 + 扫描所有结果行 + 命中唯一键"的稳态逻辑
+- 找不到目标行时，必须区分"数据未落库"和"UI 未刷新/过滤条件错误"
 
-### 14. 鏈€缁堟眹鎶ヨ竟鐣岄棬绂?
+### 14. 最终汇报边界门禁
 
-- 鏁村鎵ц缁撴潫鍚庯紝蹇呴』鍒嗗埆缁欏嚭"Playwright 缁撴灉"鍜?spec 鍐呴儴涓氬姟鎽樿缁撴灉"锛岀姝袱鑰呮贩鎶?
-- 鑻?Playwright 宸插叏缁匡紝浣?spec 鏃ュ織浠嶈緭鍑?FAIL/precondition/warning锛屽繀椤诲崟鍒椾负鍓╀綑椋庨櫓
-- 姹囨姤涓繀椤绘槑纭繖浜涢闄╁睘浜?闃绘柇澶辫触"杩樻槸"鏃ュ織鍐呬笟鍔℃彁绀?锛岄伩鍏嶈瀵肩敤鎴锋斁琛?
-- 鍙湁鍦?Playwright 閫氳繃 + spec 鍐呴儴鎽樿鏃犻樆鏂闄?鍚屾椂婊¤冻鏃讹紝鎵嶅彲琛ㄨ堪涓?鏁村涓氬姟閾捐矾瀹屽叏閫氳繃"
+- 整套执行结束后，必须分别给出"Playwright 结果"和"spec 内部业务摘要结果"，禁止两者混报
+- 若 Playwright 已全绿，但 spec 日志仍输出 FAIL/precondition/warning，必须单列为剩余风险
+- 汇报中必须明确这些风险属于"阻断失败"还是"日志内业务提示"，避免误导用户放行
+- 只有在"Playwright 通过 + spec 内部摘要无阻断风险"同时满足时，才可表述为"整套业务链路完全通过"
 
-### 15. 鎼滅储涓庡畾浣嶇ǔ瀹氭€ч棬绂?
+### 15. 搜索与定位稳定性门禁
 
-- 妫€绱㈡帶浠跺畾浣嶉『搴忓浐瀹氫负锛氫笟鍔?placeholder -> 琛ㄥ崟 label -> 鏄惧紡 selector
-- 绂佹榛樿鍙栭涓?input 浣滀负鎼滅储妗?
-- 姣忔鍐欐搷浣滃悗锛屽繀椤婚€氳繃涓氬姟涓诲瓧娈垫墽琛屼竴娆″彲妫€绱㈡€ч獙璇?
+- 检索控件定位顺序固定为：业务 placeholder -> 表单 label -> 显式 selector
+- 禁止默认取首个 input 作为搜索框
+- 每次写操作后，必须通过业务主字段执行一次可检索性验证
 
-### 16. 杩愯鏃朵富閿寔涔呭寲闂ㄧ
+### 16. 运行时主键持久化门禁
 
-- 鍏抽敭瀹炰綋蹇呴』鍚屾鎸佷箙鍖?id + code锛堝繀瑕佹椂闄勫甫 name/status锛?
-- 鍚庣画姝ラ璇诲彇瀹炰綋鏃讹紝浼樺厛鐢?id锛屽叾娆?code锛屾渶鍚?name
-- 浠讳綍涓€姝ユ绱㈠け璐ュ繀椤荤珛鍗冲仠姝㈤摼璺苟褰掑洜锛岀姝㈢户缁?纰拌繍姘?鎵ц
+- 关键实体必须同步持久化 id + code（必要时附带 name/status）
+- 后续步骤读取实体时，优先用 id，其次 code，最后 name
+- 任何一步检索失败必须立即停止链路并归因，禁止继续"碰运气"执行
 
 ---
 
-## Part III: URL 涓庡鑸鍒?
+## Part III: URL 与导航规则
 
-### URL 瑙勫垯锛堝繀椤伙級
+### URL 规则（必须）
 
-| 瑙勫垯 | 璇存槑 |
+| 规则 | 说明 |
 |------|------|
-| **浼樺厛鑿滃崟瀵艰埅** | 涓€寰嬩紭鍏堣彍鍗曠偣鍑诲鑸紝URL 鐩存帴璁块棶浠呬綔鍏滃簳 |
-| **璺敱褰掍竴鍖?* | 鐩磋揪 URL 鍓嶅厛鍋?route alias normalize |
-| **璺敱鏍￠獙** | 姣忔鐜鍙樺姩鍚庯紝鐢ㄥ姩鎬佽矾鐢辨帴鍙ｆ牎楠岀湡瀹炶矾寰勬槧灏?|
-| **闆嗕腑璺敱琛?* | 绂佹鍦?spec 鍐呴噸澶嶇淮鎶よ矾鐢辨槧灏勶紱缁熶竴澶嶇敤 fixtures 涓殑璺敱鍒悕琛?|
+| **优先菜单导航** | 一律优先菜单点击导航，URL 直接访问仅作兜底 |
+| **路由归一化** | 直达 URL 前先做 route alias normalize |
+| **路由校验** | 每次环境变动后，用动态路由接口校验真实路径映射 |
+| **集中路由表** | 禁止在 spec 内重复维护路由映射；统一复用 fixtures 中的路由别名表 |
 
-### 瀵艰埅绋冲畾鎬ц鍒?
+### 导航稳定性规则
 
-**navigateTo 鏍囧噯娴佺▼锛?* 棰勭儹棣栭〉 -> 绛夊緟鑿滃崟鍙 -> 璺宠浆鐩爣璺敱锛堜紭鍏堣彍鍗曠偣鍑伙紝鍏滃簳 URL锛?-> 鏍￠獙闈?404/闈炵┖鐧介〉
+**navigateTo 标准流程：** 预热首页 -> 等待菜单可见 -> 跳转目标路由（优先菜单点击，兜底 URL） -> 校验非 404/非空白页
 
-**缁熶竴閲嶈瘯绛栫暐锛?* 椤甸潰鍔犺浇 3娆?3s锛汚PI 鍝嶅簲 3娆?10s锛涘厓绱犵瓑寰?3娆?3s
+**统一重试策略：** 页面加载 3次/3s；API 响应 3次/10s；元素等待 3次/3s
 
-### 浜や簰瑙勫垯
+### 交互规则
 
-| 鍦烘櫙 | 瑙勫垯 |
+| 场景 | 规则 |
 |------|------|
-| Dialog 鎻愪氦鎸夐挳 | 鐢ㄥ€欓€夐泦鍚堬紙纭畾/淇濆瓨/鎻愪氦/纭锛夛紝涓嶇粦姝诲崟鏂囨 |
-| 浜屾寮规澶勭悊 | 淇濆瓨鍚庡厛澶勭悊娼滃湪浜屾寮规锛屽啀纭繚涓诲脊绐楀叧闂?|
-| 鍙瀛楁 | readonly/disabled 绂佹 fill锛屽繀椤昏蛋閫夋嫨鍣ㄨЕ鍙?|
-| 琛屾搷浣滄寜閽?| 鍏堥€変腑/瀹氫綅琛屽啀鎿嶄綔 |
-| 閫夋嫨鎺т欢 | 绂佹鍙仛灞曞紑鍔ㄤ綔锛涘繀椤婚€夋嫨鍏蜂綋椤?+ 閫変腑鎬佹柇瑷€ |
-| 鏌ヨ杈撳叆妗?| 绂佹榛樿棣栦釜杈撳叆妗嗭紱蹇呴』鎸変笟鍔″瓧娈电簿纭畾浣?|
-| 鍒楄〃琛屾寜閽?| 蹇呴』鎸夌湡瀹?UI 鏂囨鎵ц |
-| 瀵煎叆鍔ㄤ綔 | 蹇呴』鎵ц涓嬭浇妯℃澘 -> 鍥炲～鏁版嵁 -> 涓婁紶瀵煎叆 |
+| Dialog 提交按钮 | 用候选集合（确定/保存/提交/确认），不绑死单文案 |
+| 二次弹框处理 | 保存后先处理潜在二次弹框，再确保主弹窗关闭 |
+| 只读字段 | readonly/disabled 禁止 fill，必须走选择器触发 |
+| 行操作按钮 | 先选中/定位行再操作 |
+| 选择控件 | 禁止只做展开动作；必须选择具体项 + 选中态断言 |
+| 查询输入框 | 禁止默认首个输入框；必须按业务字段精确定位 |
+| 列表行按钮 | 必须按真实 UI 文案执行 |
+| 导入动作 | 必须执行下载模板 -> 回填数据 -> 上传导入 |
 
-### 鏂█瑙勫垯
+### 断言规则
 
-| 灞傜骇 | 鐢ㄩ€?| 澶辫触澶勭悊 |
+| 层级 | 用途 | 失败处理 |
 |------|------|---------|
-| 鍥炲綊灞?| 閾捐矾鍙敤鎬ф鏌?| 鍏佽鍥為€€鏁版嵁婧愬苟璁板綍 warning |
-| 楠屾敹灞?| 涓ユ牸涓氬姟楠岃瘉 | 淇濈暀纭柇瑷€ |
+| 回归层 | 链路可用性检查 | 允许回退数据源并记录 warning |
+| 验收层 | 严格业务验证 | 保留硬断言 |
 
-瓒呮椂锛氭櫘閫?CRUD 椤甸潰 3s/API 10s锛涢暱閾捐矾椤甸潰 10s/API 30s
+超时：普通 CRUD 页面 3s/API 10s；长链路页面 10s/API 30s
 
 ---
 
-## Part IV: 鎵ц娴佺▼锛圥hase 0-4锛?
+## Part IV: 执行流程（Phase 0-4）
 
-### 妯″紡鍒ゅ畾
+### 模式判定
 
 ```
-IF design-doc 瀛樺湪 && test-doc 浜х墿瀛樺湪:
-  鏍囧噯妯″紡 鈫?Phase 1 鐩存帴鍔犺浇涓婃父浜х墿
+IF design-doc 存在 && test-doc 产物存在:
+  标准模式 → Phase 1 直接加载上游产物
 ELSE:
-  鐙珛妯″紡 鈫?Phase 1 鑷鍒嗘瀽婧愮爜鐢熸垚鎿嶄綔鎵嬪唽+涓氬姟娴佺▼+娴嬭瘯璁″垝
+  独立模式 → Phase 1 自行分析源码生成操作手册+业务流程+测试计划
 ```
 
-### Phase 0: 鍒濆鍖栦笌瀹夊叏妫€鏌?
+### Phase 0: 初始化与安全检查
 
-1. 浼氳瘽鍒濆鍖栵細鐢熸垚 session_id銆佸垱寤轰細璇濈洰褰曘€佸垵濮嬪寲鏃ュ織
-2. 鐜妫€鏌ワ細鎸?`dev-flow:implement` Step 0 鑷妯″紡楠岃瘉鐜锛涜拷鍔?E2E 鐗规湁鐨勯壌鏉冧笁杩為獙璇?
-3. 娴嬭瘯璐﹀彿鍑嗗锛氬姞杞介厤缃€侀獙璇佹潈闄愩€侀鐑?Session
-4. 鍩虹鏁版嵁妫€鏌ワ細鎵ц `dev-flow:test-doc` 浜у嚭鐨勫箓绛?SQL锛堝鏈夛級锛涘惁鍒欐寜 config 涓?baseDataRequirements 鎵ц
-5. Checkpoint Tag锛氬厛楠岃瘉 git user identity锛坄git config user.name` + `git config user.email`锛夛紝缂哄け鍒欎粠涓讳粨搴撴垨 global config 缁ф壙锛坄git -C {skill_base} config user.name`锛夈€傜劧鍚庡垱寤?Git tag `dev-flow-checkpoint-{session_id}`锛堢敓鍛藉懆鏈熺敱 `dev-flow:commit` Part I-B 绠＄悊锛?
+1. 会话初始化：生成 session_id、创建会话目录、初始化日志
+2. 环境检查：按 `dev-flow:implement` Step 0 自检模式验证环境；追加 E2E 特有的鉴权三连验证
+3. 测试账号准备：加载配置、验证权限、预热 Session
+4. 基础数据检查：执行 `dev-flow:test-doc` 产出的幂等 SQL（如有）；否则按 config 中 baseDataRequirements 执行
+5. Checkpoint Tag：先验证 git user identity（`git config user.name` + `git config user.email`），缺失则从主仓库或 global config 继承（`git -C {skill_base} config user.name`）。然后创建 Git tag `dev-flow-checkpoint-{session_id}`（生命周期由 `dev-flow:commit` Part I-B 管理）
 
-**闂ㄧ锛?* 鐜+璐﹀彿+鍩虹鏁版嵁灏辩华
+**门禁：** 环境+账号+基础数据就绪
 
-### Phase 1: 杈撳叆鍔犺浇锛堟潯浠跺垎鏀級
+### Phase 1: 输入加载（条件分支）
 
-#### 鏍囧噯妯″紡锛堟湁涓婃父浜х墿锛?
+#### 标准模式（有上游产物）
 
-1. 鍔犺浇 design 鏂囨。 鈫?鎻愬彇绗?2 绔狅紙涓氬姟娴佺▼锛夈€佺 9/11 绔狅紙API/椤甸潰瀹氫箟锛?
-2. 鍔犺浇 test-doc 浜х墿 鈫?鑾峰彇 P0/P1/P2 娴嬭瘯鐢ㄤ緥銆侀獙鏀舵爣鍑?
-3. 鍔犺浇 plan 浜х墿 鈫?鑾峰彇渚濊禆鍏崇郴鍥?
-4. 杈撳嚭 E2E 鎵ц璁″垝锛堟墽琛岄『搴忋€佺幆澧冮厤缃€佽剼鏈骇鍒緷璧栧浘锛?
+1. 加载 design 文档 → 提取第 2 章（业务流程）、第 9/11 章（API/页面定义）
+2. 加载 test-doc 产物 → 获取 P0/P1/P2 测试用例、验收标准
+3. 加载 plan 产物 → 获取依赖关系图
+4. 输出 E2E 执行计划（执行顺序、环境配置、脚本级别依赖图）
 
-#### 鐙珛妯″紡锛堟棤涓婃父浜х墿锛屽閬楃暀绯荤粺锛?
+#### 独立模式（无上游产物，如遗留系统）
 
-1. **鎿嶄綔鎵嬪唽鐢熸垚** 鈥?鍒嗘瀽鍓嶇缁勪欢婧愮爜 + API 鏂囦欢 + 鍚庣 Controller锛屼骇鍑?operations-manual.md
-   - 浣跨敤妯℃澘锛歚templates/operations-manual.md.tmpl`
-   - 楠岃瘉锛氫唬鐮佷氦鍙夋牎楠岋紙璺緞 vs router銆佸瓧娈?vs 婧愮爜銆佹寜閽?vs methods锛?
-2. **涓氬姟娴佺▼鎵弿** 鈥?浠庢搷浣滄墜鍐岀敓鎴愬畬鏁翠笟鍔℃祦绋?+ 妯″潡渚濊禆 + 鑱斿姩閾?
-   - 浣跨敤妯℃澘锛歚templates/business-flow.md.tmpl`
-   - 楠岃瘉锛氭祦绋嬭捣鐐圭粓鐐瑰彲杩芥函銆佸疄浣撴祦杞彲杩芥函
-3. **娴嬭瘯璁″垝鐢熸垚** 鈥?鐢熸垚 E2E 娴嬭瘯璁″垝锛堝垎绾с€佹祴璇曟暟鎹€佷緷璧栧叧绯诲浘銆侀獙鏀舵爣鍑嗭級
-   - 浣跨敤妯℃澘锛歚templates/test-plan.md.tmpl`
-   - 楠岃瘉锛欳RUD 瑕嗙洊銆佷緷璧栭摼瀹屾暣銆佸繀濉瓧娈佃鐩?
+1. **操作手册生成** — 分析前端组件源码 + API 文件 + 后端 Controller，产出 operations-manual.md
+   - 使用模板：`templates/operations-manual.md.tmpl`
+   - 验证：代码交叉校验（路径 vs router、字段 vs 源码、按钮 vs methods）
+2. **业务流程扫描** — 从操作手册生成完整业务流程 + 模块依赖 + 联动链
+   - 使用模板：`templates/business-flow.md.tmpl`
+   - 验证：流程起点终点可追溯、实体流转可追溯
+3. **测试计划生成** — 生成 E2E 测试计划（分级、测试数据、依赖关系图、验收标准）
+   - 使用模板：`templates/test-plan.md.tmpl`
+   - 验证：CRUD 覆盖、依赖链完整、必填字段覆盖
 
-**闂ㄧ锛?* 鏍囧噯=涓婃父浜х墿鍔犺浇瀹屾垚 / 鐙珛=鎿嶄綔鎵嬪唽+涓氬姟娴佺▼+娴嬭瘯璁″垝瀹屾暣
+**门禁：** 标准=上游产物加载完成 / 独立=操作手册+业务流程+测试计划完整
 
-### Phase 2: 娴嬭瘯鑴氭湰鐢熸垚
+### Phase 2: 测试脚本生成
 
-**妯″紡閫夋嫨锛?* 鍗曟ā鍧?CRUD 鈫?UI 椹卞姩锛涜法妯″潡鍏ㄩ摼璺?3+妯″潡) 鈫?API 椹卞姩锛涙贩鍚?鈫?鍏?API 鍐?UI
+**模式选择：** 单模块 CRUD → UI 驱动；跨模块全链路(3+模块) → API 驱动；混合 → 先 API 再 UI
 
-**杈撳叆锛?* Phase 1 浜х墿
+**输入：** Phase 1 产物
 
-**杈撳嚭锛?* output/skill-runs/{session_id}/script/{module}.spec.js
+**输出：** output/skill-runs/{session_id}/script/{module}.spec.js
 
-**楠岃瘉锛?* 閫夋嫨鍣ㄩ妫€銆丏ry Run銆佹柇瑷€涓€鑷淬€佽緭鍏ョ瓥鐣ヤ竴鑷淬€佸鍏ュ満鏅竴鑷?
+**验证：** 选择器预检、Dry Run、断言一致、输入策略一致、导入场景一致
 
-**闂ㄧ锛?* 鑴氭湰鍔ㄤ綔姝ｇ‘锛堝彧璇讳笉濉€佹帶浠剁被鍨嬪尮閰嶏級
+**门禁：** 脚本动作正确（只读不填、控件类型匹配）
 
-### Phase 3: 鎵ц + 淇
+### Phase 3: 执行 + 修复
 
 ```
 FOR each TC:
-    鎵ц娴嬭瘯 -> 鏀堕泦璇婃柇 -> 璁板綍浜у嚭
-    if PASS: 缁х画
+    执行测试 -> 收集诊断 -> 记录产出
+    if PASS: 继续
     else:
-      - 鏆傛椂鎬ч敊璇?-> **retry 璁℃暟鍣?*锛氶噸璇?3 娆★紙浠呯灛鎬侊細缃戠粶鎶栧姩銆佹湇鍔￠棯鏂€佽秴鏃讹級銆俽etry 鍜?fix 浣跨敤鐙珛璁℃暟鍣紝retry 涓嶆秷鑰?fix 杞
-      - 娴嬭瘯鑴氭湰閿欒 -> **fix 璁℃暟鍣?*锛氳嚜鍔ㄤ慨澶嶅惊鐜紙鏈€澶?3 杞紝浠呴檺鑴氭湰灞傦細閫夋嫨鍣ㄣ€佺瓑寰呯瓥鐣ャ€佹祴璇曟暟鎹級銆俧ix 璁℃暟鍣ㄤ笌 retry 璁℃暟鍣ㄧ嫭绔?
-      - 鐢熶骇浠ｇ爜 bug -> 鏍囪 BLOCKED锛屾姤鍛婄敤鎴凤紙淇鐢?dev-flow:implement 璐熻矗锛?
-      - 钀藉簱澶辫触 -> 鐩存帴鍒?FAIL 骞跺畾浣?
+      - 暂时性错误 -> **retry 计数器**：重试 3 次（仅瞬态：网络抖动、服务闪断、超时）。retry 和 fix 使用独立计数器，retry 不消耗 fix 轮次
+      - 测试脚本错误 -> **fix 计数器**：自动修复循环（最多 3 轮，仅限脚本层：选择器、等待策略、测试数据）。fix 计数器与 retry 计数器独立
+      - 生产代码 bug -> 标记 BLOCKED，报告用户（修复由 dev-flow:implement 负责）
+      - 落库失败 -> 直接判 FAIL 并定位
 
-淇鍚庨噸鏂版墽琛屾墍鏈夊凡閫氳繃 TC锛堝洖褰掗獙璇侊級
-鍥炲綊澶辫触鍒欏洖婊氬苟閲嶆柊璇婃柇
+修复后重新执行所有已通过 TC（回归验证）
+回归失败则回滚并重新诊断
 ```
 
-> 鑷姩淇鑼冨洿涓ユ牸闄愬畾鍦ㄦ祴璇曡剼鏈眰銆傜敓浜т唬鐮侀棶棰樻爣璁?BLOCKED 鍚庣敱 `dev-flow:implement` 鎺ユ墜銆?
+> 自动修复范围严格限定在测试脚本层。生产代码问题标记 BLOCKED 后由 `dev-flow:implement` 接手。
 
-**闂ㄧ锛?* 鎵ц鍙獙璇侊紙闃舵钀藉簱鍛戒腑銆佸洖褰掗€氳繃锛?
+**门禁：** 执行可验证（阶段落库命中、回归通过）
 
-### Phase 4: 鏀跺熬涓庢姤鍛?
+### Phase 4: 收尾与报告
 
-**鎶ュ憡锛?* 娴嬭瘯姒傝銆佺敤渚嬭鎯呫€佽嚜鍔ㄤ慨澶嶈褰曘€佹暟鎹骇鍑恒€丗laky Tests
-**缁撴灉锛?* sessionId銆乺esult銆乸0PassRate銆乪ntities銆乫ailures銆乧hainResults
-**瀛︿範鏁版嵁锛?* 灏嗗け璐ュ綊鍥狅紙鍥涚被锛氳剼鏈?鐜/涓氬姟/鏁版嵁锛夊啓鍏?flow-state锛屼緵鍚庣画 `dev-flow:submit-learnings` 娑堣垂
-**鍚庣画锛?* 杈撳嚭瀹屾垚淇℃伅 + 寤鸿涓嬩竴姝? `/dev-flow:verify`
+**报告：** 测试概览、用例详情、自动修复记录、数据产出、Flaky Tests
+**结果：** sessionId、result、p0PassRate、entities、failures、chainResults
+**学习数据：** 将失败归因（四类：脚本/环境/业务/数据）写入 flow-state，供后续 `dev-flow:submit-learnings` 消费
+**后续：** 输出完成信息 + 建议下一步: `/dev-flow:verify`
 
-**闂ㄧ锛?* 浜х墿鍙拷婧紙缁熶竴 run 鐩綍銆佹姤鍛婂畬鏁达級
+**门禁：** 产物可追溯（统一 run 目录、报告完整）
 
-### 鐢ㄦ埛浜や簰鐐?
+### 用户交互点
 
-| 瑙﹀彂鏉′欢 | 閫夐」 |
+| 触发条件 | 选项 |
 |----------|------|
-| 鍓嶇疆鏁版嵁缂哄け | 鍒涘缓/璺宠繃/缁堟 |
-| 鏉冮檺涓嶈冻 | 鍒囨崲璐﹀彿/璺宠繃/缁堟 |
-| 涓氬姟瑙勫垯鍐茬獊 | 淇敼鏁版嵁/璺宠繃/缁堟 |
-| 3 杞慨澶嶅け璐?| 鎵嬪姩淇/璺宠繃/缁堟 |
+| 前置数据缺失 | 创建/跳过/终止 |
+| 权限不足 | 切换账号/跳过/终止 |
+| 业务规则冲突 | 修改数据/跳过/终止 |
+| 3 轮修复失败 | 手动修复/跳过/终止 |
 
 ---
 
-## Part V: API 椹卞姩鍏ㄩ摼璺祴璇曟ā寮忥紙Phase 2 Alternative锛?
+## Part V: API 驱动全链路测试模式（Phase 2 Alternative）
 
-> 褰撴祴璇曡鐩栧妯″潡璺ㄧ姸鎬侀摼璺椂锛屼紭鍏堜娇鐢?API 椹卞姩妯″紡銆?
+> 当测试覆盖多模块跨状态链路时，优先使用 API 驱动模式。
 
-### 鏍囧噯鏋舵瀯
+### 标准架构
 
-鐙珛 API Context锛堜笉渚濊禆 page fixture锛?-> CRUD API 灏佽 -> DB 杈呭姪鏌ヨ锛堝彲閫夛級 -> 浼氳瘽鐘舵€佺鐞?
+独立 API Context（不依赖 page fixture） -> CRUD API 封装 -> DB 辅助查询（可选） -> 会话状态管理
 
-### 寮哄埗瑙勫垯
+### 强制规则
 
-**I. 鍚庣 API 鎺㈢储鍓嶇疆** 鈥?蹇呴』鍏堣 Controller + ServiceImpl锛岀姝㈠嚟鐚滄祴鏋勯€?payload
-**II. API 璋冪敤鏍￠獙** 鈥?绂佹浠呭垽鏂?HTTP 200锛涘繀椤绘牎楠屼笟鍔?code + msg + 鍥炴煡钀藉簱
-**III. 瀹炰綋 ID 鎸佷箙鍖?* 鈥?姣忎釜鍒涘缓瀹炰綋蹇呴』鍥炴煡骞舵寔涔呭寲 id + code
-**IV. 涓茶鎵ц** 鈥?test.describe.configure({ mode: serial, timeout: 300000 })锛涗緷璧栫己澶卞垯 test.skip()
-**V. Edit API 蹇呭～瀛楁** 鈥?璋冪敤 edit API 鍓嶅繀椤诲厛璇?Controller 鐨?edit 鏂规硶璇嗗埆鏍￠獙瀛楁
-
----
-
-## Part VI: 閾惧紡鏁版嵁浼犻€掓満鍒?
-
-浣跨敤 chain-data.json 淇濆瓨 TC 浜у嚭鏁版嵁銆倀cId 鏍煎紡锛?{MODULE_PATH}:TC-xxx
+**I. 后端 API 探索前置** — 必须先读 Controller + ServiceImpl，禁止凭猜测构造 payload
+**II. API 调用校验** — 禁止仅判断 HTTP 200；必须校验业务 code + msg + 回查落库
+**III. 实体 ID 持久化** — 每个创建实体必须回查并持久化 id + code
+**IV. 串行执行** — test.describe.configure({ mode: serial, timeout: 300000 })；依赖缺失则 test.skip()
+**V. Edit API 必填字段** — 调用 edit API 前必须先读 Controller 的 edit 方法识别校验字段
 
 ---
 
-## Part VII: 瀹炴垬妯″紡搴?
+## Part VI: 链式数据传递机制
 
-| # | 闂 | 鏂规 |
+使用 chain-data.json 保存 TC 产出数据。tcId 格式：${MODULE_PATH}:TC-xxx
+
+---
+
+## Part VII: 实战模式库
+
+| # | 问题 | 方案 |
 |---|------|------|
-| 1 | fill() 涓嶈Е鍙戞鏋跺搷搴斿紡鏇存柊 | Ctrl+A + keyboard.type() + 鍘熺敓 change/blur 浜嬩欢 |
-| 2 | 鏃ユ湡閫夋嫨鍣ㄩ樆鏂悗缁緭鍏?| 绂佹 Tab 鍒囨崲锛屾棩鏈熷瓧娈靛崟鐙鐞?|
-| 3 | 澶氬脊绐楅€夋嫨鍣ㄥ懡涓敊璇?| :visible 浼被锛岄檺瀹氬脊绐楀簳閮?|
-| 4 | 鎸夐挳鏂囨湰瀛愪覆鍖归厤璇搷浣?| 闄愬畾浣滅敤鍩?|
-| 5 | 闅愯棌瀛楁鏈～瀵艰嚧 422 | 妗嗘灦鍐呴儴 API 娉ㄥ叆鎴栫洿鎺?API 鍒涘缓 |
-| 6 | dropdown 鏈叧闂嫤鎴悗缁?| 閫夋嫨鍚庢寜 Escape |
-| 7 | 澶?Tab 閫夋嫨鍣ㄥ啿绐?| Tab 瀹瑰櫒 ID 绮剧‘瀹氫綅 |
-| 8 | localStorage 璺ㄥ煙 SecurityError | 鍏堝鑸埌鍓嶇椤甸潰鍐嶈鍙?|
-| 9 | API 鍒涘缓缁曡繃澶嶆潅寮圭獥 | 鐩存帴 API 鍒涘缓锛屽埛鏂板悗 UI 鎿嶄綔 |
-| 10 | DB 鐩存彃鏈ˉ鍏ㄦ牎楠屽瓧娈?| DB 鐩存彃鍚庤ˉ鍏ㄦ墍鏈変笟鍔℃牎楠屽瓧娈?|
-| 11 | 鍏ㄥ睆鏈夊ご閰嶇疆锛堝己鍒讹級 | viewport:null + deviceScaleFactor:undefined + --start-maximized + slowMo:300-500ms锛堣闂ㄧ #5锛?|
-| 12 | 涓茶鍓嶅簭澶辫触鍏ㄩ儴璺宠繃 | 淇鍓嶅簭鍚庨噸璺戞暣濂?|
+| 1 | fill() 不触发框架响应式更新 | Ctrl+A + keyboard.type() + 原生 change/blur 事件 |
+| 2 | 日期选择器阻断后续输入 | 禁止 Tab 切换，日期字段单独处理 |
+| 3 | 多弹窗选择器命中错误 | :visible 伪类，限定弹窗底部 |
+| 4 | 按钮文本子串匹配误操作 | 限定作用域 |
+| 5 | 隐藏字段未填导致 422 | 框架内部 API 注入或直接 API 创建 |
+| 6 | dropdown 未关闭拦截后续 | 选择后按 Escape |
+| 7 | 多 Tab 选择器冲突 | Tab 容器 ID 精确定位 |
+| 8 | localStorage 跨域 SecurityError | 先导航到前端页面再读取 |
+| 9 | API 创建绕过复杂弹窗 | 直接 API 创建，刷新后 UI 操作 |
+| 10 | DB 直插未补全校验字段 | DB 直插后补全所有业务校验字段 |
+| 11 | 全屏有头配置（强制） | viewport:null + deviceScaleFactor:undefined + --start-maximized + slowMo:300-500ms（见门禁 #5） |
+| 12 | 串行前序失败全部跳过 | 修复前序后重跑整套 |
 
 ---
 
-## Part VIII: Playwright 宸ョ▼瀹炶返
+## Part VIII: Playwright 工程实践
 
-### 鏂囦欢缁勭粐
+### 文件组织
 
-specs/ 涓氬姟鏂█ | helpers/ 澶嶇敤閫昏緫 | fixtures/ 閰嶇疆 | artifacts/ 璇佹嵁
+specs/ 业务断言 | helpers/ 复用逻辑 | fixtures/ 配置 | artifacts/ 证据
 
-### 椤甸潰瀵硅薄杈圭晫
+### 页面对象边界
 
-杞婚噺 Page Object锛堢ǔ瀹氬姩浣滐級 + 涓氬姟 helper锛堣法椤甸潰閾捐矾锛?
+轻量 Page Object（稳定动作） + 业务 helper（跨页面链路）
 
-### 閰嶇疆鍩虹嚎
+### 配置基线
 
 trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure | actionTimeout: 10000 | navigationTimeout: 30000 | CI: retries>=2, workers=1 | headed: slowMo=300-500ms + viewport=null + --start-maximized
 
-### Flaky 娌荤悊
+### Flaky 治理
 
-绂佹 waitForTimeout/纭紪鐮佺储寮?浠绘剰 sleep銆備紭鍏堢瓑寰呯綉缁滃搷搴旀垨鍏冪礌鐘舵€併€?
+禁止 waitForTimeout/硬编码索引/任意 sleep。优先等待网络响应或元素状态。
 
 ---
 
-## Part IX: 澶辫触璇婃柇
+## Part IX: 失败诊断
 
-### 鎺掓煡锛氭埅鍥?console -> 缃戠粶璇锋眰 -> 绛夊緟鏉′欢 -> 鍗曠嫭閲嶈窇 -> 淇+鍏ㄩ噺鍥炲綊
+### 排查：截图+console -> 网络请求 -> 等待条件 -> 单独重跑 -> 修复+全量回归
 
-### E2E 闂鍥涚被褰掑洜
+### E2E 问题四类归因
 
-| 绫诲埆 | 瀹氫箟 | 澶勭悊 |
+| 类别 | 定义 | 处理 |
 |------|------|------|
-| 鑴氭湰绫?| 閫夋嫨鍣ㄣ€佺瓑寰呯瓥鐣ャ€佽矾鐢辨槧灏勩€佹柇瑷€鍙ｅ緞銆佹祴璇曟暟鎹?| 鑷姩淇锛堜粎娴嬭瘯鑴氭湰锛?|
-| 鐜绫?| 鏈嶅姟鏈惎鍔ㄣ€佹潈闄愮己澶便€佺綉缁滄姈鍔ㄣ€佹祴璇曡处鍙峰紓甯?| 琛ユ晳鏍囨敞锛屼笉鍒や负涓氬姟澶辫触 |
-| 涓氬姟閫昏緫绫?| 鍚庣瑙勫垯闄愬埗銆佺湡瀹炰笟鍔℃牎楠屽け璐?| 鏍囪 BLOCKED锛屾姤鍛婄敤鎴?|
-| 鏁版嵁鍓嶇疆绫?| 缂哄皯鍩虹鏁版嵁/涓绘暟鎹緷璧?| 琛ュ熀纭€鏁版嵁锛屾爣娉?鐜琛ユ晳" |
+| 脚本类 | 选择器、等待策略、路由映射、断言口径、测试数据 | 自动修复（仅测试脚本） |
+| 环境类 | 服务未启动、权限缺失、网络抖动、测试账号异常 | 补救标注，不判为业务失败 |
+| 业务逻辑类 | 后端规则限制、真实业务校验失败 | 标记 BLOCKED，报告用户 |
+| 数据前置类 | 缺少基础数据/主数据依赖 | 补基础数据，标注"环境补救" |
 
-> 姝ゅ洓绫诲綊鍥犵粨鏋滃湪 Phase 4 鍐欏叆 flow-state锛屼緵鍚庣画 `dev-flow:submit-learnings` 娑堣垂銆?
-
----
-
-## Part X: 娴嬭瘯鏁版嵁娓呯悊
-
-### 娓呯悊鍘熷垯
-
-1. API 鍒犻櫎鍙€傚悎鑽夌鐘舵€?鈥?闈炶崏绋跨姸鎬佺殑璁板綍蹇呴』鐢?SQL
-2. 澶栭敭绾︽潫蹇呴』鎸夐『搴忓垹 鈥?鍏堟煡 FK 鍏崇郴锛屼粠鍙跺瓙琛ㄥ埌鏍硅〃
-3. 鐢ㄤ笟鍔″瓧娈佃瘑鍒祴璇曟暟鎹?鈥?缂栫爜鍓嶇紑 E2E-銆佸垱寤轰汉銆佸娉ㄦ爣璁般€佸垱寤烘椂闂?
-4. 鍒犻櫎鍚庨獙璇?鈥?纭鎵€鏈夌浉鍏宠〃 count = 0
-
-### 娓呯悊娴佺▼
-
-1. 鏌ュ嚭鐩爣妯″潡鐨勬墍鏈夎〃鍜屽閿叧绯?
-2. 鐢ㄤ笟鍔″瓧娈佃瘑鍒祴璇曟暟鎹?
-3. 鎸夊閿緷璧栦粠鍙跺瓙鍒版牴鍒犻櫎
-4. 瀵规瘡涓娓呯悊鐨勮〃鎵ц count 楠岃瘉
-5. 娓呯悊涓存椂鏂囦欢
-
-### 娉ㄦ剰浜嬮」
-
-- DB 鐩存煡蹇呴』璁剧疆姝ｇ‘鐨?schema
-- SQL heredoc 涓嶅惈涓枃娉ㄩ噴锛堢紪鐮佸吋瀹归棶棰橈級
-- 娓呯悊 scope 涓烘祴璇曟暟鎹洖鏀讹紱鐢熶骇鏁版嵁闂幆楠岃瘉鐢?`dev-flow:verify` 璐熻矗
+> 此四类归因结果在 Phase 4 写入 flow-state，供后续 `dev-flow:submit-learnings` 消费。
 
 ---
 
-## Part XI: Dev-Flow 闆嗘垚
+## Part X: 测试数据清理
 
-### 鎵ц姝ラ
+### 清理原则
 
-1. **Environment Setup** 鈥?鎸?implement Step 0 妯″紡鍚姩鍚庣+鍓嶇
-2. **Input Loading** 鈥?鏉′欢鍔犺浇涓婃父浜х墿鎴栫嫭绔嬪垎鏋愶紙瑙?Part IV Phase 1锛?
-3. **Script Generation** 鈥?鍩轰簬 Playwright 妯″紡鐢熸垚娴嬭瘯鑴氭湰
-4. **Execution + Fix** 鈥?杩愯娴嬭瘯锛屽け璐ヨ瘖鏂?+ 鑷姩淇锛堜粎鑴氭湰灞傦紝鏈€澶?3 杞級
-5. **Report** 鈥?杈撳嚭娴嬭瘯鎶ュ憡鍒?flow-state
+1. API 删除只适合草稿状态 — 非草稿状态的记录必须用 SQL
+2. 外键约束必须按顺序删 — 先查 FK 关系，从叶子表到根表
+3. 用业务字段识别测试数据 — 编码前缀 E2E-、创建人、备注标记、创建时间
+4. 删除后验证 — 确认所有相关表 count = 0
 
-### 浣跨敤妯℃澘
+### 清理流程
 
-**鏍稿績妯℃澘锛堟墍鏈夋ā寮忎娇鐢級锛?*
-- skills/dev-flow-e2e/templates/spec.js.tmpl 鈥?UI 椹卞姩娴嬭瘯鑴氭湰妯℃澘
-- skills/dev-flow-e2e/templates/api-chain.spec.js.tmpl 鈥?API 椹卞姩鍏ㄩ摼璺祴璇曡剼鏈ā鏉?
+1. 查出目标模块的所有表和外键关系
+2. 用业务字段识别测试数据
+3. 按外键依赖从叶子到根删除
+4. 对每个被清理的表执行 count 验证
+5. 清理临时文件
 
-**鐙珛妯″紡涓撶敤锛堟棤涓婃父浜х墿鏃朵娇鐢級锛?*
-- skills/dev-flow-e2e/templates/test-plan.md.tmpl 鈥?娴嬭瘯璁″垝妯℃澘
-- skills/dev-flow-e2e/templates/operations-manual.md.tmpl 鈥?鎿嶄綔鎵嬪唽妯℃澘
-- skills/dev-flow-e2e/templates/business-flow.md.tmpl 鈥?涓氬姟娴佺▼妯℃澘
+### 注意事项
 
-### 骞冲彴閫傞厤
-
-Playwright 宸ュ叿鏄犲皠锛欳laude Code 浣跨敤 Playwright MCP tools锛涘叾浠栧钩鍙颁娇鐢?Playwright CLI銆?
-瀹屾暣骞冲彴閫傞厤瑙勫垯瑙?`phases/_common.md 搂platform-adaptation`銆?
-
-### 缁熶竴杈撳嚭鐩綍
-
-output/skill-runs/{session_id}/锛歮anuals/ plans/ script/ data/ reports/
-.e2e-sessions/{session_id}/锛氳繍琛屾椂璇佹嵁锛坈hain-data銆佹埅鍥俱€佽棰戙€佹棩蹇楋級
-
-### 瀹屾垚鍔ㄤ綔
-
-Read `{skill_base}/phases/_common.md 搂update-flow-state`
-Read `{skill_base}/phases/_common.md 搂capture-learning`
-
-杈撳嚭瀹屾垚淇℃伅 + 寤鸿涓嬩竴姝? `/dev-flow:verify`
+- DB 直查必须设置正确的 schema
+- SQL heredoc 不含中文注释（编码兼容问题）
+- 清理 scope 为测试数据回收；生产数据闭环验证由 `dev-flow:verify` 负责
 
 ---
 
-## 鏃ュ織涓庤瘉鎹鍒?
+## Part XI: Dev-Flow 集成
 
-澶辫触蹇呯暀锛氶敊璇爤 + 鎴浘 + 瑙嗛 + chain-data errorContext
-鑱氱被锛氭寜鍙鐜版牴鍥狅紝涓嶆寜琛ㄨ薄閿欒璁℃暟
+### 执行步骤
+
+1. **Environment Setup** — 按 implement Step 0 模式启动后端+前端
+2. **Input Loading** — 条件加载上游产物或独立分析（见 Part IV Phase 1）
+3. **Script Generation** — 基于 Playwright 模式生成测试脚本
+4. **Execution + Fix** — 运行测试，失败诊断 + 自动修复（仅脚本层，最多 3 轮）
+5. **Report** — 输出测试报告到 flow-state
+
+### 使用模板
+
+**核心模板（所有模式使用）：**
+- skills/dev-flow-e2e/templates/spec.js.tmpl — UI 驱动测试脚本模板
+- skills/dev-flow-e2e/templates/api-chain.spec.js.tmpl — API 驱动全链路测试脚本模板
+
+**独立模式专用（无上游产物时使用）：**
+- skills/dev-flow-e2e/templates/test-plan.md.tmpl — 测试计划模板
+- skills/dev-flow-e2e/templates/operations-manual.md.tmpl — 操作手册模板
+- skills/dev-flow-e2e/templates/business-flow.md.tmpl — 业务流程模板
+
+### 平台适配
+
+Playwright 工具映射：Claude Code 使用 Playwright MCP tools；其他平台使用 Playwright CLI。
+完整平台适配规则见 `phases/_common.md §platform-adaptation`。
+
+### 统一输出目录
+
+output/skill-runs/{session_id}/：manuals/ plans/ script/ data/ reports/
+.e2e-sessions/{session_id}/：运行时证据（chain-data、截图、视频、日志）
+
+### 完成动作
+
+Read `{skill_base}/phases/_common.md §update-flow-state`
+Read `{skill_base}/phases/_common.md §capture-learning`
+
+输出完成信息 + 建议下一步: `/dev-flow:verify`
 
 ---
 
-## 杩唬璁板綍
+## 日志与证据规则
 
-### 2026-05-15 (v4.0 鈥?闃舵瑙ｈ€?
+失败必留：错误栈 + 截图 + 视频 + chain-data errorContext
+聚类：按可复现根因，不按表象错误计数
 
-- 8 Phase 閲嶆瀯涓?5 Phase锛?(鍒濆鍖? 鈫?1(杈撳叆鍔犺浇/鏉′欢鍒嗘敮) 鈫?2(鑴氭湰鐢熸垚) 鈫?3(鎵ц+淇) 鈫?4(鏀跺熬鎶ュ憡)
-- P0/P1/P2 鍒嗙骇妯″瀷瀹氫箟杩佺Щ鑷?`dev-flow:test-doc`锛宔2e 浠呭紩鐢?琛ュ厖鎵ц灞傝涔?
-- 鍥涜绱?OK 鍒ゅ畾妯″瀷瀹氫箟杩佺Щ鑷?`dev-flow:test-doc`
-- 閫氱敤娴嬭瘯鍘熷垯锛?-3锛夎縼绉昏嚦 `dev-flow:test-doc`锛宔2e 浠呬繚鐣欐墽琛屽眰鍘熷垯锛?-5锛?
-- Phase 1-3 鎿嶄綔鎵嬪唽/涓氬姟娴佺▼/娴嬭瘯璁″垝鏀逛负鏉′欢鎵ц锛氭湁涓婃父浜х墿鐩存帴鍔犺浇锛岀嫭绔嬫ā寮忎繚鐣欒嚜琛屽垎鏋?
-- 鎿嶄綔鎵嬪唽/涓氬姟娴佺▼妯℃澘鏍囪涓?鐙珛妯″紡涓撶敤"
-- 骞冲彴閫傞厤琛ㄧЩ闄わ紝寮曠敤 `phases/_common.md 搂platform-adaptation`
-- Git tag 鐢熷懡鍛ㄦ湡绉婚櫎锛屽綊灞?`dev-flow:commit` 绠＄悊
-- submit-learnings 璋冪敤绉婚櫎锛屾敼涓?flow-state 鏁版嵁杈撳嚭
-- 璺ㄩ樁娈靛紩鐢ㄨ〃鎵╁睍锛氭柊澧?design/plan/merge-verify/worktree 寮曠敤
+---
 
-### 2026-05-15 (v3.1 鈥?鍘婚噸绮剧畝)
+## 迭代记录
 
-- 4 涓撳缁勫鏍歌瘑鍒嚭涓?test-doc/commit/submit-learnings/implement/verify 鐨勯噸澶嶅唴瀹?
-- 绉婚櫎 Part XI (Git 鎻愪氦瑙勮寖) 鈫?浜ゅ弶寮曠敤 dev-flow:commit
-- 绉婚櫎 Part XII (杩唬闂幆) 鈫?澶辫触鍥涚被褰掑洜鍚堝苟鍒?Part IX锛岄棴鐜祦绋嬪紩鐢?dev-flow:submit-learnings
-- 闂ㄧ浠?19 鏉＄簿绠€涓?16 鏉★紙绉婚櫎鍏ㄩ噺鍒嗘瀽鍓嶇疆銆佷唬鐮?DB-鍒跺搧涓€鑷存€с€佺敤鎴疯緭鍏ヤ紭鍏堢骇涓変釜閫氱敤鍘熷垯锛?
-- Phase 0 鐜妫€鏌ヤ氦鍙夊紩鐢?dev-flow:implement Step 0
-- Phase 3 娴嬭瘯璁″垝浜ゅ弶寮曠敤 dev-flow:test-doc
-- Phase 5 鑷姩淇涓ユ牸闄愬畾涓烘祴璇曡剼鏈眰锛岀敓浜т唬鐮?bug 鏍囪 BLOCKED
+### 2026-05-15 (v4.0 — 阶段解耦)
 
-### 2026-05-15 (v3.0 鈥?鍏ㄩ噺鍚堝苟)
+- 8 Phase 重构为 5 Phase：0(初始化) → 1(输入加载/条件分支) → 2(脚本生成) → 3(执行+修复) → 4(收尾报告)
+- P0/P1/P2 分级模型定义迁移至 `dev-flow:test-doc`，e2e 仅引用+补充执行层语义
+- 四要素 OK 判定模型定义迁移至 `dev-flow:test-doc`
+- 通用测试原则（1-3）迁移至 `dev-flow:test-doc`，e2e 仅保留执行层原则（4-5）
+- Phase 1-3 操作手册/业务流程/测试计划改为条件执行：有上游产物直接加载，独立模式保留自行分析
+- 操作手册/业务流程模板标记为"独立模式专用"
+- 平台适配表移除，引用 `phases/_common.md §platform-adaptation`
+- Git tag 生命周期移除，归属 `dev-flow:commit` 管理
+- submit-learnings 调用移除，改为 flow-state 数据输出
+- 跨阶段引用表扩展：新增 design/plan/merge-verify/worktree 引用
 
-- 鍚堝苟 dev-flow:e2e v2.0.0 + MES 椤圭洰 e2e-test skill v3.2 + 瀹炴垬 playbook
-- 鏁村悎 19 鏉″己鍒堕棬绂佽鍒欍€丄PI 椹卞姩妯″紡銆?2 涓疄鎴樻ā寮?
-- 鏂板娴嬭瘯鏁版嵁娓呯悊銆丳laywright 宸ョ▼瀹炶返銆佸け璐ヨ瘖鏂?
-- 绉婚櫎 MES 鐗瑰畾纭紪鐮佸€硷紝閫氳繃椤圭洰閰嶇疆椹卞姩
+### 2026-05-15 (v3.1 — 去重精简)
+
+- 4 专家组审核识别出与 test-doc/commit/submit-learnings/implement/verify 的重复内容
+- 移除 Part XI (Git 提交规范) → 交叉引用 dev-flow:commit
+- 移除 Part XII (迭代闭环) → 失败四类归因合并到 Part IX，闭环流程引用 dev-flow:submit-learnings
+- 门禁从 19 条精简为 16 条（移除全量分析前置、代码-DB-制品一致性、用户输入优先级三个通用原则）
+- Phase 0 环境检查交叉引用 dev-flow:implement Step 0
+- Phase 3 测试计划交叉引用 dev-flow:test-doc
+- Phase 5 自动修复严格限定为测试脚本层，生产代码 bug 标记 BLOCKED
+
+### 2026-05-15 (v3.0 — 全量合并)
+
+- 合并 dev-flow:e2e v2.0.0 + MES 项目 e2e-test skill v3.2 + 实战 playbook
+- 整合 19 条强制门禁规则、API 驱动模式、12 个实战模式
+- 新增测试数据清理、Playwright 工程实践、失败诊断
+- 移除 MES 特定硬编码值，通过项目配置驱动
