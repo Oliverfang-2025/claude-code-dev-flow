@@ -27,7 +27,7 @@ Execute all code changes from the implementation plan in the correct order, with
 | 检查项 | 修复 |
 |--------|------|
 | worktree 存在 `ls {worktree}` | ❌ BLOCKED |
-| 项目环境变量 `{{config.build.env_check}}` | `source .env` 或项目自定义 |
+| 项目环境变量（按 `{{config.build.env_check}}` 每个键逐一执行） | `source .env` 或项目自定义 |
 | 旧构建进程 `{{config.platform.process_list}}` | `{{config.platform.process_kill}}` |
 | 端口占用 `netstat -ano \| findstr {{config.build.backend_port}}` | kill 占用进程 |
 | 后端可编译 `{{config.build.backend_full}}` | 修复 |
@@ -43,7 +43,7 @@ Read `.dev-flow/learnings.md`，提取本 phase 相关经验。
 
 按 plan-doc 任务清单逐项执行：
 - DDL 脚本优先执行，本地 DB 验证
-- 后端顺序: Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
+- 后端顺序: 按 `{{config.stack.layer_order}}` 定义的层次（默认 DDL → 后端 → 前端）。Java/MyBatis 参考顺序：Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
 - 前端顺序: API 文件 → 列表页 → 弹窗组件 → 路由配置
 - 外部 API 凭证: @Value 读取 .env，缺失用 @ConditionalOnProperty 降级
 - 编译验证: `{{config.build.backend_full}}`

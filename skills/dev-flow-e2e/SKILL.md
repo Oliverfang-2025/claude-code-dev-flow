@@ -395,7 +395,7 @@ FOR each TC:
 | 8 | localStorage 跨域 SecurityError | 先导航到前端页面再读取 |
 | 9 | API 创建绕过复杂弹窗 | 直接 API 创建，刷新后 UI 操作 |
 | 10 | DB 直插未补全校验字段 | DB 直插后补全所有业务校验字段 |
-| 11 | 全屏有头配置（强制） | viewport:null + deviceScaleFactor:undefined + --start-maximized + slowMo:300-500ms（见门禁 #5） |
+| 11 | 全屏有头配置（强制） | viewport:null + deviceScaleFactor:undefined + --start-maximized + slowMo:500ms（见门禁 #5） |
 | 12 | 串行前序失败全部跳过 | 修复前序后重跑整套 |
 
 ---
@@ -412,7 +412,7 @@ specs/ 业务断言 | helpers/ 复用逻辑 | fixtures/ 配置 | artifacts/ 证�
 
 ### 配置基线
 
-trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure | actionTimeout: 10000 | navigationTimeout: 30000 | CI: retries>=2, workers=1 | headed: slowMo=300-500ms + viewport=null + --start-maximized
+trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure | actionTimeout: 10000 | navigationTimeout: 30000 | CI: retries>=2, workers=1 | headed: slowMo=500ms + viewport=null + --start-maximized
 
 ### Flaky 治理
 

@@ -78,7 +78,7 @@ query_graph(pattern="callees_of", node="{ClassName.methodName}")
 3. 任务粒度: 2-5 分钟可完成
 4. 按优先级分组: P0 → P1 → P2
 5. DDL 脚本单独列在第一组
-6. 后端顺序: Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
+6. 后端顺序: 按 `{{config.stack.layer_order}}` 定义的层次（默认 DDL → 后端 → 前端）。Java/MyBatis 参考顺序：Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
 7. 前端顺序: API 文件 → 列表页 → 弹窗组件 → 路由配置
 8. 每个任务标注涉及文件路径（已在上一步验证）
 9. 脚本路径: `{{config.paths.ddl_dir}}`（带 `{YYYYMMDD}` 模板替换为当日日期）
@@ -90,7 +90,7 @@ writing-plans 完成后，读取产出的实施计划，执行 dev-flow 专属�
 
 1. **文件路径已验证**：所有引用路径在上一步确认过
 2. **DDL 脚本幂等**：IF NOT EXISTS / ON CONFLICT
-3. **任务依赖顺序正确**：DDL → Domain → Mapper → Service → Controller → Vue
+3. **任务依赖顺序正确**：按 `{{config.stack.layer_order}}` 定义的层次（Java/MyBatis 参考：DDL → Domain → Mapper → Service → Controller → Vue）
 4. **粒度合理**：无超过 5 分钟的过大任务
 5. **种子数据完整**：`{{config.permissions.menu_table}}` / 字典表 INSERT 已包含（如适用）
 

@@ -78,7 +78,7 @@ EOF
 
 #### Commit 2: `feat({module}): new feature core`
 
-DDL scripts + Domain + Mapper + Service + Controller:
+按 `{{config.stack.layer_order}}` 定义的层次提交（Java/MyBatis 参考：DDL + Domain + Mapper + Service + Controller）:
 
 ```bash
 git add \
