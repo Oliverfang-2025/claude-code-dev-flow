@@ -67,7 +67,7 @@ codex plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.g
 multi_agent = true
 ```
 
-未启用 `multi_agent` 时，4 专家审查会降级为串行执行，功能不丢失。
+未启用 `multi_agent` 时，专家组并行审查会降级为串行执行，功能不丢失。
 
 #### Gemini CLI
 
@@ -134,7 +134,7 @@ Doctor passed with warnings.
 # 在 Claude Code / Codex 中输入：
 /dev-flow:quick      # S 级：轻量流程，跳过设计评审(review)、测试文档(test-doc)、E2E、merge-verify
 /dev-flow:standard   # M 级：完整主流程，按改动范围减少专家视角
-/dev-flow:full       # L 级：完整主流程，4 专家全量审查
+/dev-flow:full       # L 级：完整主流程，专家全量审查
 
 # 或单独触发某 phase：
 /dev-flow:design <需求描述>
@@ -206,7 +206,7 @@ claude-code-dev-flow/
 | 04 | plan | 防幻觉核实 + 任务级实施计划 |
 | 05 | worktree | 隔离 git worktree + 环境初始化 |
 | 06 | implement | 按计划执行代码修改，模块级编译验证（含 Step 0 环境自检） |
-| 07 | code-review | 4 专家并行审 git diff，Critical 自动修复 |
+| 07 | code-review | 5 专家并行审 git diff（4 技术域 + 质量审计），Critical 自动修复 |
 | 08 | e2e | E2E 测试：5 Phase 条件编排 + 16 门禁 + API/UI 双模式 |
 | 08b | verify | 业务闭环验证（复用 e2e 产物，审计/动线/对齐/数据） |
 | 09 | merge-verify | worktree 合并回主工作区 + 1 轮 review/E2E |

@@ -1,6 +1,6 @@
 ---
 name: dev-flow:code-review
-description: "4专家并行审查git diff，Critical自动修复。Triggers: '/dev-flow:code-review', '审查代码', 'code review', 'review code'. 可在任意阶段手动触发。Merge: superpowers:requesting-code-review v5.1.0 + dispatching-parallel-agents v5.1.0 + receiving-code-review v5.1.0 + dev-flow phase 07."
+description: "5专家并行审查git diff（4技术域+1质量审计），Critical自动修复。Triggers: '/dev-flow:code-review', '审查代码', 'code review', 'review code'. 可在任意阶段手动触发。Merge: superpowers:requesting-code-review v5.1.0 + dispatching-parallel-agents v5.1.0 + receiving-code-review v5.1.0 + dev-flow phase 07."
 version: "2.1.2"
 ---
 
@@ -200,13 +200,13 @@ Read `.dev-flow/config.md`，缓存 config。
 
 （完整流程见 `dev-flow:review` Part I。此处为核心表。）
 
-4 专家按改动类型并行 dispatch：
+5 专家按改动类型并行 dispatch（4 技术域 + 1 质量审计）：
 
 | Preset | Experts |
 |--------|---------|
-| quick | 1 view（按改动类型选最相关） |
-| standard | 4 专家（architect + backend + frontend + database） |
-| full | 4 views（architect + backend + frontend + database） |
+| quick | 1 view（按改动类型选最相关技术域） |
+| standard | audit + 2-3 技术域专家（按改动类型组合） |
+| full | 5 views（architect + backend + frontend + database + audit） |
 
 ### Agent Prompt 结构要求
 
@@ -242,6 +242,7 @@ Read `{skill_base}/phases/07-code-review.md`，按指令执行：
 - `prompts/review-backend.md`
 - `prompts/review-frontend.md`
 - `prompts/review-database.md`
+- `prompts/review-audit.md`
 
 ### 平台适配
 

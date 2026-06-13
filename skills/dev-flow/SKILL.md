@@ -51,7 +51,7 @@ version: "2.1.2"
 | 04 | `/dev-flow:plan` | 防幻觉核实 + 任务级实施计划 | 需 03 |
 | 05 | `/dev-flow:worktree` | 隔离 git worktree + 环境初始化 | 需 04 |
 | 06 | `/dev-flow:implement` | 按计划执行代码修改，模块级编译验证 | 需 05 |
-| 07 | `/dev-flow:code-review` | 4 专家并行审 git diff，Critical 自动修复 | **任意阶段触发** |
+| 07 | `/dev-flow:code-review` | 5 专家并行审 git diff（4 技术域 + 质量审计），Critical 自动修复 | **任意阶段触发** |
 | 08 | `/dev-flow:e2e` | 测试文档 → Playwright → 执行 → 报告 | 需 07 |
 | 08b | `/dev-flow:verify` | 业务闭环验证（审计/动线/对齐/数据） | 需 08 |
 | 09 | `/dev-flow:merge-verify` | 合并回主工作区 + 1 轮 review/E2E | 需 08b |
@@ -91,7 +91,7 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 | 维度 | quick | standard | full |
 |------|-------|----------|------|
 | 设计评审 | 跳过 | 1 轮 4 专家并行 | 2 轮：第 1 轮 4 专家 → 修复 → 第 2 轮交叉验证 |
-| 代码审查 | 1 视角精简 | 1 轮 4 专家 | 1 轮 4 专家 + Critical 自动修复后再 1 轮抽查 |
+| 代码审查 | 1 视角精简 | 1 轮 5 专家（含 audit） | 1 轮 5 专家（含 audit） + Critical 自动修复后再 1 轮抽查 |
 | E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
 | merge-verify 审查 | 跳过 | 1 轮 | 2 轮（同 code-review 模式）|
 | Phase 08b (verify) | 跳过 | 可选（非 gate） | 必选（gate） |

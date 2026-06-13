@@ -259,7 +259,7 @@ Read `{skill_base}/phases/09-merge-verify.md`，按指令执行：
 
 1. **Merge** — 读取 flow-state 中 `preset` 字段：有 preset（编排模式）→ 直接执行 Part I Step 5 选项 1（本地合并），不弹出选项菜单；无 preset（单阶段调用）→ 执行 Part I Step 4 呈现选项菜单
 2. **List Changed Files** — 展示合并变更
-3. **Post-Merge Code Review** — 按 preset 调整：standard = 1 轮 4 专家；full = 1 轮 4 专家 + Critical 修复后再 1 轮交叉抽查
+3. **Post-Merge Code Review** — 按 preset 调整：standard = 1 轮 5 专家（含 audit）；full = 1 轮 5 专家（含 audit） + Critical 修复后再 1 轮交叉抽查
 4. **Post-Merge E2E** — 全量重跑 P0+P1
 5. **Cleanup** — 使用 Part I Step 6 的 Provenance 检查流程
 6. **Update Flow State** — Phase 09 → completed

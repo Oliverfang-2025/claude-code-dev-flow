@@ -6,7 +6,7 @@
 
 执行本 phase 前必须先 Read 项目级真源：
 
-1. `{{config.project_rules.review_strategy}}` — 4 视角并行 + Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环 + 项目专属检查点
+1. `{{config.project_rules.review_strategy}}` — 5 视角并行（4 技术域 + 1 质量审计）+ Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环 + 项目专属检查点
 2. 内置 `verifiers/quality-gate.md` — 按 `{{config.stack}}` 启用对应检查（NPE / JDK 兼容 / ORM 规范 / 前端框架陷阱等）
 
 ## Preset Routing
@@ -14,8 +14,8 @@
 | Preset    | Experts dispatched                              |
 |-----------|------------------------------------------------|
 | quick     | 1 view（按改动类型选最相关：backend / frontend / database） |
-| standard  | 2-3 views（按改动类型组合）                     |
-| full      | 4 views（architect + backend + frontend + database） |
+| standard  | audit + 2-3 技术域专家（按改动类型组合）        |
+| full      | 5 views（architect + backend + frontend + database + audit） |
 
 ## Objective
 
@@ -30,10 +30,10 @@ Expert panel review of implemented code. Dispatch 4 general-purpose agents in pa
 
 | Trigger | Scope | Experts |
 |---------|-------|---------|
-| Auto (after implement) | `code` | backend, frontend, database |
-| Manual `--scope=design` | `design` | architect, database |
-| Manual `--scope=full` | `full` | all 4 experts |
-| Manual without `--scope` | `full` | all 4 experts |
+| Auto (after implement) | `code` | audit + backend + frontend + database |
+| Manual `--scope=design` | `design` | audit + architect + database |
+| Manual `--scope=full` | `full` | all 5 experts |
+| Manual without `--scope` | `full` | all 5 experts |
 
 ## Step-by-Step Instructions
 
@@ -61,6 +61,7 @@ Read review context templates from `prompts/`:
 - `prompts/review-backend.md`
 - `prompts/review-frontend.md`
 - `prompts/review-database.md`
+- `prompts/review-audit.md`
 
 ### Step 2.5: Graph-powered Risk Pre-screening（专家审查前置）
 
@@ -115,6 +116,7 @@ Agent(subagent_type="general-purpose", prompt=review-architect.md content + desi
 Agent(subagent_type="general-purpose", prompt=review-backend.md content + design doc + git diff)
 Agent(subagent_type="general-purpose", prompt=review-frontend.md content + design doc + git diff)
 Agent(subagent_type="general-purpose", prompt=review-database.md content + design doc + git diff)
+Agent(subagent_type="general-purpose", prompt=review-audit.md content + design doc + git diff)
 ```
 
 ### Step 4: Aggregate Results

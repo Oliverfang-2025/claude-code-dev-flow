@@ -75,14 +75,15 @@ Present merged changes to user for confirmation.
 
 ### Step 3: Post-Merge Code Review
 
-**4 专家并行 review 合并后代码**：
+**5 专家并行 review 合并后代码（含质量审计）**：
 
 ```
-dispatch 4 expert agents:
+dispatch 5 expert agents:
 - Agent(subagent_type="general-purpose", prompt from prompts/review-architect.md)
 - Agent(subagent_type="general-purpose", prompt from prompts/review-backend.md)
 - Agent(subagent_type="general-purpose", prompt from prompts/review-frontend.md)
 - Agent(subagent_type="general-purpose", prompt from prompts/review-database.md)
+- Agent(subagent_type="general-purpose", prompt from prompts/review-audit.md)
 
 Git diff: {merge_base}...HEAD
 Context: merged code in main workspace
