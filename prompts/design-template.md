@@ -112,9 +112,19 @@ ASCII flow chart
 <!-- 数据从哪里来 → 经过哪些处理 → 到哪里去 -->
 
 ### 4.2 表结构定义
+
+> **强制（见 `phases/_common.md §database-operations`）**：每张表必须给出完整可执行的 `CREATE TABLE`（含字段类型、约束、索引、注释）与幂等可执行的 `INSERT` 示例数据。禁止只给字段表格不给 DDL，禁止描述性说明。
+
 <!-- 每张表的格式：
 #### {表名}（{中文名}）
 | 字段 | 类型 | 约束 | 边界说明 | 数据来源 | 数据去向 | 示例值 |
+
+**DDL（必须可执行）**：
+```sql
+CREATE TABLE {表名} (
+  -- 完整字段定义、类型、约束、注释
+);
+```
 
 **示例数据**（业务闭环验证用）：
 ```sql
@@ -225,4 +235,11 @@ INSERT statements
 ### 12.4 上线 Checklist
 
 ## 13. 数据库变更脚本
-<!-- SQL 脚本清单 -->
+
+> **强制（见 `phases/_common.md §database-operations`）**：所有数据库变更必须输出完整可执行的 SQL（DDL + DML），按执行顺序编号，幂等可重复执行。禁止只列清单不贴 SQL、禁止描述性说明。
+
+<!-- SQL 脚本清单（每条必须完整可执行）：
+1. CREATE TABLE / ALTER TABLE ...
+2. INSERT / UPDATE 初始化或修复数据 ...
+3. 清理 / 回滚脚本 ...
+-->

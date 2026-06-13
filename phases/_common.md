@@ -442,6 +442,44 @@ C) 其他
 
 **但：** 95% 的"无根因"案例是调查不完整。
 
+## §database-operations
+
+> 全局铁律，所有触及数据库的阶段（design / test-doc / e2e / verify / implement）共享引用。
+> 在 phase 的数据相关 Step 或 Required Reading 中引用本节。
+
+### Iron Law
+
+```
+凡涉及数据库的操作，必须输出可直接执行的完整 SQL。
+描述性说明、伪代码、缺表名或缺 schema 的半成品 SQL，一律视为未完成。
+```
+
+### 适用范围
+
+| 场景 | 必须给出 |
+|------|---------|
+| 建表 / 改表（DDL）| 完整 `CREATE TABLE` / `ALTER TABLE`，含字段类型、约束、索引、注释 |
+| 测试数据准备 / 初始化 | 幂等可重复执行的 `INSERT`（`ON CONFLICT` 或先按业务键 DELETE 再 INSERT）|
+| 落库验证 / 数据回查 | 完整 `SELECT`，含 schema、业务主键 WHERE 条件 |
+| 测试数据清理 | 完整 `DELETE`，按业务字段定位，按外键依赖从叶子到根 |
+| 数据修复 / 迁移 | 完整 `UPDATE` / `INSERT`，含 WHERE 范围与影响行数预估 |
+
+### 反模式（禁止）
+
+| ❌ 禁止 | ✅ 正确 |
+|---------|--------|
+| "删除相关表的数据"（描述性）| `DELETE FROM {{config.db.schema}}.t_xxx WHERE create_by = 'E2E';` |
+| "执行清理脚本"（无具体 SQL）| 贴出完整可执行 SQL 语句 |
+| 缺 schema 的 `SELECT * FROM t_xxx` | 带上 `{{config.db.schema}}.` 前缀 |
+| SQL heredoc 含中文注释（编码风险）| 纯英文注释或无注释 |
+| 多语句拼一条命令 | 拆开逐条，可单独执行 |
+
+### 与生产业务逻辑的关系
+
+生产环境的正常业务操作（用户在前端触发的增删改）仍走代码 / API / service，
+由业务校验和事务保护，**不**用裸 SQL 绕过。本铁律约束的是：开发 / 测试 / 验证场景
+下需要直接操作数据库时，给出的 SQL 必须完整可执行——不给描述、不给伪代码、不给半成品。
+
 ## §platform-adaptation
 
 各 phase 文件中的专有工具调用，按平台降级：

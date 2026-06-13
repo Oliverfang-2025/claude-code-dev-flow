@@ -145,7 +145,8 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 
 - 用户要求有头测试时，必须使用 headed 模式执行并保留视频、截图、错误上下文
 - **全屏强制**：有头模式下浏览器必须全屏启动（viewport: null + deviceScaleFactor: undefined + --start-maximized），确保完整展示 UI 页面，不允许小窗口执行
-- **模拟人工操作节奏**：有头模式下所有交互动作（点击、输入、选择、导航）必须模拟真实人工操作速度，每个动作间必须插入可见停顿（建议 `slowMo: 300-500ms`），让用户能实时观察每一步操作过程。禁止瞬时批量执行导致操作无法被肉眼追踪
+- **模拟人工操作节奏（强制，不可降级）**：有头模式下所有交互动作（点击、输入、选择、导航）必须模拟真实人工操作速度，每个动作间必须插入可见停顿。Playwright CLI 脚本必须配置 `slowMo ≥ 500ms`（下限 300ms），让用户能实时观察每一步操作过程。禁止瞬时批量执行导致操作无法被肉眼追踪
+- **MCP 工具驱动强制停顿（Iron Law）**：当使用 Playwright MCP 工具（`browser_navigate` / `browser_click` / `browser_type` / `browser_fill_form` / `browser_select_option` / `browser_press_key` / `browser_hover` 等）直接驱动浏览器时，**每个动作执行完成后必须调用 `browser_wait_for` 或 `browser_take_screenshot` 插入可见停顿 ≥ 500ms**，再执行下一个动作。MCP 工具没有 slowMo 概念、点完即过，不显式停顿 = 用户完全看不清操作过程。违反此条 = 违反门禁 #5
 - 执行结束必须输出失败聚类：环境问题、脚本交互问题、业务门禁问题、数据落库问题
 - 报告必须明确"阻断根因"和"下一步修复入口"，不允许只给表象错误
 - 对上传/导入失败，必须额外记录真实请求 URL、HTTP 状态码、响应体摘要；禁止只记录页面 toast

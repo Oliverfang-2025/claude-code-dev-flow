@@ -36,6 +36,14 @@ const {
 // =====================================
 // 通用规则常量
 // =====================================
+// 【强制·门禁#5】有头模式慢速执行：让用户看清每一步操作，禁止瞬时点击。
+// 生成 playwright.config.js 时，headed 模式必须在 launchOptions 配置 slowMo: SLOWMO.MS。
+// 若用 Playwright MCP 工具直接驱动浏览器，每个动作后必须 browser_wait_for ≥500ms（见 SKILL.md 门禁#5）。
+const SLOWMO = {
+  MS: 500,          // 强制下限 300ms，建议 500ms
+  HEADED_ONLY: true // slowMo 仅影响有头可见模式
+};
+
 const TIMEOUTS = {
   PAGE_LOAD: 3000,      // 页面加载超时
   API_RESPONSE: 10000,  // API响应超时
