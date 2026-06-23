@@ -4,6 +4,8 @@
 # Cross-platform (Linux / macOS / Git Bash on Windows)
 
 CONFIG=".dev-flow/config.md"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -99,8 +101,8 @@ optional "build"   "frontend_install"
 optional "paths"   "worktree_root"
 
 # 5b. Detect unchanged template values that pass presence checks but will fail for real projects.
-if echo "$FRONTMATTER" | grep -qE "ktg-mes|ktg-mes-ui|my-project|yxjs-cim01-wt"; then
-  warn "config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project"
+if echo "$FRONTMATTER" | grep -qE "my-project|项目一句话描述"; then
+  warn "config still contains template values (my-project/example description); edit .dev-flow/config.md for your project"
 fi
 
 # 6. Top-level sections (test_accounts / patterns_enabled are list keys, not nested)
@@ -117,8 +119,16 @@ else
 fi
 
 # 7. Check for unresolved {{config.*}} placeholders in dev-flow files
-if [ -d ".claude/skills/dev-flow" ]; then
-  UNRESOLVED=$(grep -r '{{config\.' .claude/skills/dev-flow --include='*.md' \
+SKILL_DIR=""
+for candidate in ".claude/skills/dev-flow" ".codex/skills/dev-flow" "skills/dev-flow" "$PLUGIN_ROOT/skills/dev-flow"; do
+  if [ -d "$candidate" ]; then
+    SKILL_DIR="$candidate"
+    break
+  fi
+done
+
+if [ -n "$SKILL_DIR" ]; then
+  UNRESOLVED=$(grep -r '{{config\.' "$SKILL_DIR" --include='*.md' \
     --exclude-dir=node_modules \
     --exclude='.dev-flow.config.example.md' \
     --exclude='REFACTOR_NOTES.md' \
@@ -132,7 +142,7 @@ fi
 # 8. project_rules existence + referenced files
 if echo "$FRONTMATTER" | grep -qE "^project_rules:"; then
   ok "project_rules section present"
-  RULE_PATHS=$(echo "$FRONTMATTER" | grep -oE '\.claude/rules/[a-z_-]+\.md' | sort -u)
+  RULE_PATHS=$(echo "$FRONTMATTER" | grep -oE '\.claude/rules/[A-Za-z0-9_./-]+\.md' | sort -u)
   if [ -n "$RULE_PATHS" ]; then
     while IFS= read -r path; do
       [ -f "$path" ] && ok "  found: $path" || warn "  missing: $path (rule not in this project)"
@@ -151,8 +161,20 @@ else
   warn "python not found (pre-commit encoding checks will be skipped)"
 fi
 
-# 10. SKILL.md exists (check both installed and dev-repo paths)
-if [ -f ".claude/skills/dev-flow/SKILL.md" ] || [ -f "skills/dev-flow/SKILL.md" ]; then
+# 10. SKILL.md exists (check installed, project-local, and dev-repo paths)
+SKILL_FILE_PRESENT=0
+for candidate in \
+  ".claude/skills/dev-flow/SKILL.md" \
+  ".codex/skills/dev-flow/SKILL.md" \
+  "skills/dev-flow/SKILL.md" \
+  "$PLUGIN_ROOT/skills/dev-flow/SKILL.md"; do
+  if [ -f "$candidate" ]; then
+    SKILL_FILE_PRESENT=1
+    break
+  fi
+done
+
+if [ "$SKILL_FILE_PRESENT" -eq 1 ]; then
   ok "SKILL.md present"
 else
   fail "SKILL.md missing — dev-flow not properly installed"
