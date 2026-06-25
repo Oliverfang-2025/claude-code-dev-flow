@@ -56,7 +56,8 @@ irm https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.ps
 #### Codex CLI / App
 
 ```bash
-codex plugin add dev-flow@git+https://gitee.com/oneHealer/claude-code-dev-flow.git
+codex plugin marketplace add https://gitee.com/oneHealer/claude-code-dev-flow.git --ref main
+codex plugin add dev-flow@onehealer-dev-flow
 ```
 
 启用专家组并行审查（可选但推荐）：
@@ -164,6 +165,7 @@ claude-code-dev-flow/
 ├── .claude-plugin/
 │   ├── plugin.json            ← Claude Code 插件注册
 │   └── marketplace.json       ← 插件市场注册（自托管 marketplace）
+├── .agents/plugins/marketplace.json ← Codex marketplace 注册
 ├── .codex-plugin/plugin.json  ← Codex 插件注册
 ├── .cursor-plugin/plugin.json ← Cursor 插件注册
 ├── gemini-extension.json      ← Gemini CLI 扩展注册
@@ -175,7 +177,9 @@ claude-code-dev-flow/
 │   ├── using-dev-flow/        ← 引导 skill（平台检测 + 路由表 + 工具映射）
 │   │   └── references/        ← codex-tools / gemini-tools / copilot-tools
 │   ├── dev-flow/              ← 主路由 skill（三档预设 + 阶段编排）
-│   └── dev-flow-{phase}/      ← 13 个子 skill（design / plan / implement / ...）
+│   ├── dev-flow-{phase}/      ← 13 个子 skill（design / plan / implement / ...）
+│   ├── dev-flow-user-walkthrough/      ← 用户视角走查 + UX 证据
+│   └── dev-flow-plugin-contribution/   ← dev-flow 上游贡献流程
 ├── phases/                    ← 13 个 phase 执行文件 + _common.md
 ├── prompts/                   ← 设计/测试/计划模板
 ├── verifiers/                 ← build / quality-gate / schema-preflight

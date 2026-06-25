@@ -1,6 +1,13 @@
 $ErrorActionPreference = "Stop"
 
 $Config = ".dev-flow/config.md"
+$ScriptDir = if ($PSCommandPath) { Split-Path -Parent $PSCommandPath } else { (Get-Location).Path }
+$PluginRoot = $null
+try {
+    $PluginRoot = (Resolve-Path (Join-Path $ScriptDir "..")).Path
+} catch {
+    $PluginRoot = $null
+}
 $Pass = 0
 $Fail = 0
 $Warn = 0
@@ -18,6 +25,15 @@ function Fail($Message) {
 function Warn($Message) {
     Write-Host "WARN $Message" -ForegroundColor Yellow
     $script:Warn++
+}
+
+function Get-FirstExistingPath($Candidates) {
+    foreach ($path in $Candidates) {
+        if ($path -and (Test-Path $path)) {
+            return $path
+        }
+    }
+    return $null
 }
 
 Write-Host "=== dev-flow doctor (PowerShell) ==="
@@ -90,14 +106,14 @@ if ($Frontmatter -match "(?m)^patterns_enabled:") {
     Warn "patterns_enabled empty (no stack-specific patterns activated)"
 }
 
-if ($Frontmatter -match "ktg-mes|ktg-mes-ui|my-project|yxjs-cim01-wt") {
-    Warn "config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project"
+if ($Frontmatter -match "my-project|项目一句话描述") {
+    Warn "config still contains template values (my-project/example description); edit .dev-flow/config.md for your project"
 }
 
 if ($Frontmatter -match "(?m)^project_rules:") {
     Ok "project_rules section present"
     # 验证 project_rules 引用的文件是否存在
-    $RulePaths = [regex]::Matches($Frontmatter, '\.claude/rules/[a-z_-]+\.md') | ForEach-Object { $_.Value } | Sort-Object -Unique
+    $RulePaths = [regex]::Matches($Frontmatter, '\.claude/rules/[A-Za-z0-9_./-]+\.md') | ForEach-Object { $_.Value } | Sort-Object -Unique
     foreach ($path in $RulePaths) {
         if (Test-Path $path) {
             Ok "  found: $path"
@@ -110,8 +126,18 @@ if ($Frontmatter -match "(?m)^project_rules:") {
 }
 
 # 检查未解析的 {{config.*}} 占位符
-if (Test-Path ".claude/skills/dev-flow") {
-    $Unresolved = Get-ChildItem -Path ".claude/skills/dev-flow" -Recurse -Filter "*.md" -File |
+$SkillDirCandidates = @(
+    ".claude/skills/dev-flow",
+    ".codex/skills/dev-flow",
+    "skills/dev-flow"
+)
+if ($PluginRoot) {
+    $SkillDirCandidates += (Join-Path $PluginRoot "skills/dev-flow")
+}
+$SkillDir = Get-FirstExistingPath $SkillDirCandidates
+
+if ($SkillDir) {
+    $Unresolved = Get-ChildItem -Path $SkillDir -Recurse -Filter "*.md" -File |
         Where-Object { $_.FullName -notmatch 'node_modules|\.dev-flow\.config\.example\.md|REFACTOR_NOTES\.md|_common\.md' } |
         Select-String -Pattern '{{config\.' -SimpleMatch |
         Select-Object -ExpandProperty Path -Unique
@@ -129,7 +155,16 @@ if (Get-Command python3 -ErrorAction SilentlyContinue) {
     Warn "python not found (pre-commit encoding checks will be skipped)"
 }
 
-if ((Test-Path ".claude/skills/dev-flow/SKILL.md") -or (Test-Path "skills/dev-flow/SKILL.md")) {
+$SkillFileCandidates = @(
+    ".claude/skills/dev-flow/SKILL.md",
+    ".codex/skills/dev-flow/SKILL.md",
+    "skills/dev-flow/SKILL.md"
+)
+if ($PluginRoot) {
+    $SkillFileCandidates += (Join-Path $PluginRoot "skills/dev-flow/SKILL.md")
+}
+
+if (Get-FirstExistingPath $SkillFileCandidates) {
     Ok "SKILL.md present"
 } else {
     Fail "SKILL.md missing - dev-flow not properly installed"

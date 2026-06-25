@@ -67,6 +67,8 @@ dev-flow v2.0 自包含，不依赖外部 superpowers 插件。所有能力内�
 | Patterns（按 stack 启用）| `patterns/` | orm/mybatis · frontend/vue2-element · backend/ruoyi-error · language/jdk8-compat · workflow/{fullstack-module,coding-standards} |
 | Helpers（工具）| `helpers/` | module-nav · db-query · e2e-playwright-patterns |
 | E2E 测试 | `skills/dev-flow-e2e/` | Playwright 全流程 + 模板 |
+| 用户视角走查 | `skills/dev-flow-user-walkthrough/` | 角色旅程 · 按钮覆盖 · UX 启发式 · 修复计划 |
+| 插件贡献 | `skills/dev-flow-plugin-contribution/` | 上游分支边界判断 · 元数据验证 · MR 证据 |
 
 按 `{{config.stack.*}}` + `{{config.patterns_enabled}}` 启用对应内容。
 
