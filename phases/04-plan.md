@@ -69,6 +69,19 @@ query_graph(pattern="callees_of", node="{ClassName.methodName}")
 
 **If any verification fails: Stop-and-replan.**
 
+**Step 1.5: 领域规则来源核实（封测/强领域项目启用时）**
+
+> 当 `config.patterns_enabled` 含领域 pattern（如 `semicon/*`）时执行；通用项目跳过本步。
+
+核实设计文档 §相关参考引用的外部权威源真实存在且引用准确（非凭记忆编造）：
+
+1. **存在性核实**：design 引用的每个外部文档（工艺规范/设备手册/客户规范/协议标准）是否真实存在（文件/系统/URL 可达）
+2. **章节准确性**：引用的章节号/页码与原文一致（打开文档核对，不假设）
+3. **内容一致性**：引用的内容摘要与原文语义一致（未篡改/未断章取义）
+4. **领域数值核实**：设计中的领域关键数值（如 SPC 判异阈值、Cpk 标准、ALCOA+ 条款、SECS Stream/Function 编号）必须可追溯到权威源，禁止凭经验填
+
+**任一核实失败 → Stop-and-replan**：要求 design 补齐/修正引用后重新进入 plan，不允许带着虚构领域规则进 implement。
+
 ### Step 2: Generate Implementation Plan
 
 基于设计文档产出任务级实施计划：

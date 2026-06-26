@@ -38,6 +38,20 @@
 ### 2.2 角色定义
 | 角色 | 职责 | 操作权限范围 |
 
+### 2.2b 客户/项目级数据隔离规则
+
+> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目跳过本节）。
+
+| 隔离对象 | 隔离键字段 | 客户审计账号可见性 | 跨客户禁止项 |
+|---------|-----------|------------------|-------------|
+
+<!-- 说明：
+- 哪些业务表/字段按客户隔离（如 Lot/Recipe/工艺参数）
+- 隔离键（customer_id / project_code）如何在查询/写入强制注入
+- 客户审计账号（customer_audit）能看哪些、不能看哪些
+- 禁止跨客户引用（如 A 客户的 Recipe 不能被 B 客户的 Lot 引用）
+-->
+
 ### 2.3 场景总览（端到端流程全景图）
 <!-- ASCII图展示所有场景之间的关系和数据流向 -->
 
@@ -65,6 +79,54 @@ ASCII flow chart
 
 ### 2.5 单据状态机汇总
 | 单据类型 | 状态流转 | 可取消状态 | 取消回滚操作 |
+
+### 2.5a 物料状态机（Lot/Wafer/Die 三层）
+
+> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目跳过本节）。
+
+| 物料层 | 合法状态集 | 初始状态 | 终态 | 状态间触发动作 |
+|--------|-----------|---------|------|--------------|
+
+<!-- 每层独立状态机：
+- Lot 状态：Released/Running/Hold/Scrap/Ship/Merge-Src/Split-Src ...
+- Wafer 状态：In/At-Op/Pass-Op/Fail-Op/Scrap ...
+- Die 状态：Ink/Pass/Fail/Bin-X ...
+- 每个状态转移关联触发动作（谁触发、前置校验、副作用）
+- 禁止非法转移（如 Ship 后不可再 Running）→ 见 §2.5b 数量守恒
+-->
+
+### 2.5b 物料操作与血缘规则
+
+> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用）。
+
+**数量守恒公式**（Split/Merge/Rework/Scrap 必须满足）：
+
+```
+对任一操作：Σ(输入物料数量) = Σ(输出物料数量) + Σ(Scrap数量)
+- Split: 1 Lot(50) → 2 Lots(30+20)，50=30+20+0
+- Merge: 2 Lots(30+20) → 1 Lot(50)，30+20=50+0
+- Rework: 1 Lot(50) → 1 Lot(50)，回流到指定工序点（数量不变，状态改 Rework）
+- Scrap: 1 Lot(50) → 1 Lot(40) + Scrap(10)，50=40+10
+```
+
+**父子血缘字段**（每张物料表强制）：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| parent_lot_id | bigint | 父 Lot（Split/Merge 源）；初始 Lot 为 NULL |
+| lineage_root_id | bigint | 血缘树根 Lot（追溯终点） |
+| operation_seq | int | 当前工序序号 |
+| rework_from_op | int | 回流源工序（Rework 时填） |
+
+**血缘树 ASCII 图模板**（设计文档必须画一棵示例树）：
+
+```
+Lot-A (root, 50)
+├── Split → Lot-A1 (30)
+│   └── Rework → Lot-A1' (30, 回流到 op3)
+└── Split → Lot-A2 (20)
+    └── Merge ← Lot-B1 (20) → Lot-C (40)   # 跨血缘合并需特殊审批
+```
 
 ### 2.6 跨场景依赖关系
 | 上游场景 | 下游场景 | 触发条件 | 数据传递 |
@@ -137,6 +199,52 @@ INSERT statements
 ### 4.4 数据闭环验证
 <!-- 用示例数据走一遍完整流程 -->
 
+### 4.5 追溯模型强制项
+
+> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目可跳过）。
+
+**物料血缘外键清单**（所有参与追溯的表必须含）：
+
+| 表 | 外键字段 | 指向 | 说明 |
+|----|---------|------|------|
+
+**工序事件表 schema**（每次工序动作落一条事件）：
+
+```sql
+CREATE TABLE process_event (
+  event_id        BIGINT PRIMARY KEY,
+  lot_id          BIGINT NOT NULL,       -- 关联 Lot
+  wafer_id        BIGINT,                -- 关联 Wafer（如适用）
+  operation_seq   INT NOT NULL,          -- 工序序号
+  equipment_id    BIGINT NOT NULL,       -- 设备
+  recipe_id       BIGINT NOT NULL,       -- Recipe 版本
+  operator_id     BIGINT NOT NULL,       -- 操作员
+  event_type      VARCHAR(32) NOT NULL,  -- START/COMPLETE/FAIL/HOLD/REWORK
+  param_snapshot  JSONB,                 -- 关键参数快照（Cpk 用）
+  occurred_at     TIMESTAMP NOT NULL,
+  audit_hash      VARCHAR(64) NOT NULL   -- 审计哈希（防篡改，见 patterns/semicon/data-integrity.md）
+);
+CREATE INDEX idx_pe_lot_op ON process_event(lot_id, operation_seq);
+CREATE INDEX idx_pe_occurred ON process_event(occurred_at);
+```
+
+**参数采集表 schema**（CP/FT 测试参数）：
+
+```sql
+CREATE TABLE param_measurement (
+  measurement_id  BIGINT PRIMARY KEY,
+  event_id        BIGINT NOT NULL REFERENCES process_event(event_id),
+  param_name      VARCHAR(64) NOT NULL,  -- 测试项名
+  param_value     NUMERIC(18,6),         -- 测量值
+  ll              NUMERIC(18,6),         -- 下限
+  hl              NUMERIC(18,6),         -- 上限
+  pass_fail       CHAR(1),               -- P/F
+  measured_at     TIMESTAMP NOT NULL
+);
+```
+
+> 完整追溯查询见 `patterns/semicon/traceability-model.md`，SPC 计算见 `patterns/semicon/spc-control-chart.md`。
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 第5点：规则和约束
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -205,6 +313,35 @@ INSERT statements
 
 ## 9. API 设计
 | 方法 | 路径 | 说明 | 权限 | 事务要求 |
+
+## 9b. 消息/异步接口
+
+> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目跳过）。
+
+**设备消息协议**（SECS/GEM HSMS）：
+
+| Stream | Function | 方向 | 含义 | 处理动作 |
+|--------|---------|------|------|---------|
+| S1F1 | Are You There | H←E | 心跳 | 应答 S1F2 |
+| S2F1 | Command Send | H→E | 远程命令 | 设备执行 RCS |
+| S5F1 | Alarm Send | H←E | 告警上报 | 记录 + 联动 Hold |
+| S6F11 | Event Report | H←E | 事件采集 | 去重 + 落库 |
+
+**事件订阅**（业务系统内异步）：
+
+| 事件 | 发布者 | 订阅者 | 投递保证 | 死信处理 |
+|------|--------|--------|---------|---------|
+
+**长连接生命周期**：
+
+| 阶段 | 触发 | 动作 |
+|------|------|------|
+| 建连 | 设备上电/重连 | HSMS Select/Linktest |
+| 心跳 | 每 N 秒 | S1F1/F2，超时 → 标记 offline |
+| 断连 | 网络抖动/停机 | 缓冲事件，重连后补传 |
+| 下线 | 维护 | 优雅关闭 + 状态落 Offline |
+
+> 完整模式见 `patterns/semicon/secs-gem.md`（设备联机）与 `patterns/semicon/async-messaging.md`（业务异步）。
 
 ## 10. 后端分层
 ### 10.1 包结构

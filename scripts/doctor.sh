@@ -98,6 +98,20 @@ optional "stack"   "database"
 optional "build"   "frontend_install"
 optional "paths"   "worktree_root"
 
+# 5a. Industry-adapter optional dimensions (semicon/manufacturing). All optional — generic projects may omit.
+if echo "$FRONTMATTER" | grep -qE "^storage:"; then
+  ok "storage section present (multi-store for industry adapters)"
+fi
+if echo "$FRONTMATTER" | grep -qE "^sites:"; then
+  ok "sites section present (multi-site isolation)"
+fi
+if echo "$FRONTMATTER" | grep -qE "^complexity_factors:"; then
+  ok "complexity_factors present (multi-dimension routing)"
+else
+  # not warned — pure file-count routing is the default and valid for generic projects
+  :
+fi
+
 # 5b. Detect OSAT project residue (real project strings that must not appear in a generic config).
 # `my-project*` / `app.jar` / `com.example.project` are legitimate neutral placeholders — NOT flagged.
 if echo "$FRONTMATTER" | grep -qE "ktg-mes|ktg-mes-ui|osat-x|yxjs-cim|com\.ktg|com\.yxjs"; then

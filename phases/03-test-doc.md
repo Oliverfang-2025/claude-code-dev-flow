@@ -85,6 +85,23 @@ For each scenario from Chapter 2, generate test cases:
 **Chain (CHAIN)** — End-to-end:
 - At least 1 full chain covering all P0 scenarios in sequence
 - Data flows from one scenario output to the next scenario input
+- **封测启用时（`config.patterns_enabled` 含 `semicon/*`）CHAIN 升级**：除顺序跑 P0 场景外，必须额外含：
+  - **反向追溯链**：给一个 die/Lot → 反查全部生产履历（见 `patterns/semicon/traceability-model.md` 向上追溯 SQL）
+  - **Split/Merge 数量守恒链**：Split → 子 Lot 加工 → Merge，全程数量守恒校验（见 `patterns/semicon/lot-state-machine.md`）
+  - **审计动线链**：一次状态变更 → 审计日志写入 → 链式哈希完整（见 `patterns/semicon/data-integrity.md`）
+
+### 用例分级（封测启用时增 P0-业务红线）
+
+> 封测/强领域项目启用时，在 P0 之上新增 `P0-业务红线` 标记；通用项目保持 P0/P1/P2 不变。
+
+| 级别 | 定义 | 失败影响 |
+|------|------|---------|
+| `P0` | 主链路阻断用例 | 任一失败则全流程 FAIL |
+| `P0-业务红线`（封测启用时） | 追溯完整/状态机零非法转移/审计可演示/数量守恒 | **任一失败即全流程 FAIL，不受 P0 通过率稀释** |
+| `P1` | 重要支撑能力 | 允许失败但需记录风险，不得破坏数据链 |
+| `P2` | 可用性回归 | 可记 warning，不阻断主链 |
+
+> P0-业务红线是 P0 的子集但优先级最高：即使其他 P0 全过，只要任一红线用例 FAIL，整个 E2E Gate 阻断（不降级为 warning）。
 
 ### Step 4: Write Each Test Case
 

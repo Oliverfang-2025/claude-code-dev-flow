@@ -59,6 +59,7 @@ Read `prompts/design-template.md` to get the output skeleton structure. This tem
 - Database: 查询实际 DB schema 确认字段名、约束、枚举
 - Frontend: Read 实际 Vue 文件确认组件名、API 调用、权限指令
 - 禁止凭记忆写代码引用 — 所有引用必须先确认
+- **领域规则来源核实（封测/强领域项目启用时，`config.patterns_enabled` 含领域 pattern）**：设计涉工艺参数/工序路由/合规规则/设备协议时，必须引用**外部权威源**（工艺规范文档/设备手册/客户规范/协议标准），在 §相关参考章节列出引用编号+来源类型+文档名+章节页码+内容摘要。禁止凭记忆/经验编造领域规则（如 SPC 判异阈值、SECS Stream/Function、ALCOA+ 条款必须引自权威文档）。
 
 **UI/UX 设计系统**：涉及前端 UI 时，在 `§11a` 章节沿用项目现有 `{{config.ui_system.framework}}` + `{{config.ui_system.style}}` 约定，指定状态色（参考 `{{config.ui_system.state_colors}}`）和特性级别色。纯后端/DDL 变更标注 `§11a: N/A`。
 

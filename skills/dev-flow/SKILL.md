@@ -41,6 +41,19 @@ version: "2.1.2"
 
 不确定时倾向 standard；新手首次使用建议 standard 或 full。quick 不是“跳过流程”，而是轻量流程：仍创建 design/plan/worktree/flow-state，但跳过设计专家评审、测试文档、E2E、merge-verify。
 
+### 复杂度多维加权（封测/制造等行业启用时）
+
+默认路由按文件数（`config.complexity_thresholds`）。当 `config.complexity_factors` 任一为 true（状态机/工艺参数/批次追溯/设备联机），档位 **+1**（quick→standard, standard→full），最高 full，避免纯文件数低估领域复杂度。通用项目不填 `complexity_factors` → 行为不变（仍纯文件数路由）。
+
+| factor | 含义 | 触发档位 +1 |
+|--------|------|-----------|
+| `has_state_machine` | 含 Split/Merge/Rework 状态机 | 是 |
+| `involves_process_params` | 涉工艺参数/Recipe/ECN | 是 |
+| `involves_lot_traceability` | 涉批次追溯/血缘 | 是 |
+| `involves_device_integration` | 涉设备联机（SECS/GEM） | 是 |
+
+> 多个 factor 同时为 true 时累加，但封顶 full。详见 `.dev-flow.config.example.md §complexity_factors`。
+
 ## 阶段速查
 
 | # | 命令 | 做什么 | 独立可用 |
@@ -94,7 +107,7 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 | 代码审查 | 1 视角精简 | 1 轮 5 专家（含 audit） | 1 轮 5 专家（含 audit） + Critical 自动修复后再 1 轮抽查 |
 | E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
 | merge-verify 审查 | 跳过 | 1 轮 | 2 轮（同 code-review 模式）|
-| Phase 08b (verify) | 跳过 | 可选（非 gate） | 必选（gate） |
+| Phase 08b (verify) | 跳过 | 可选（非 gate）；**封测启用时（patterns_enabled 含 semicon/*）必选 gate** | 必选（gate） |
 | Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-10 不暂停 |
 
 子 skill 读取 preset 的方式：`Read flow-state → 提取 preset 字段 → 按 preset 选择对应行为分支`。

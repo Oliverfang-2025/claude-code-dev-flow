@@ -37,6 +37,13 @@ G5 E2E 覆盖      standard: P0 100% + P1 100%（硬门禁）/ full 额外 P2 �
 🟡 软门（SHOULD PASS — 不过可放行但记录风险）
 
 G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
+
+🔒 条件硬门（`config.patterns_enabled` 含 `semicon/*` 时升级为硬门；通用项目保持软门）
+
+G7 数据完整性    封测启用时为硬门（MUST PASS），通用项目为软门（SHOULD PASS）
+   - G7-a 审计日志强制覆盖所有状态变更 + 关键参数变更（ALCOA+ Attributable/Contemporaneous，见 patterns/semicon/data-integrity.md）
+   - G7-b 批次追溯链前驱-后继可回溯（任一 die 可向上到 wafer+工序+设备+Recipe+操作员，见 patterns/semicon/traceability-model.md）
+   - G7-c 审计日志链式哈希未断裂（不可篡改检测，见 patterns/semicon/data-integrity.md）
 ```
 
 ### 判定逻辑
@@ -44,6 +51,7 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 - 5 硬门全部 ✅ → 🟢 放行
 - 任一硬门 ❌ → 🔴 BLOCKED，列出阻塞项
 - 软门 ❌ → 🟢 放行，但 flow-state 标记 "已知风险: {软门名}"
+- G7 条件硬门：`config.patterns_enabled` 含 `semicon/*` 时按硬门判定（❌ → BLOCKED）；否则按软门判定（❌ → 记录风险放行）
 
 ### 各门检查清单
 
