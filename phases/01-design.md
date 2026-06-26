@@ -10,10 +10,12 @@ Gather requirements interactively and produce a comprehensive design document fo
 
 执行本 phase 前必须先 Read 项目级真源（M/L 级强制；quick 跳过本 phase 故不涉及）：
 
-1. `.claude/rules/design-plan-anti-hallucination.md` — Phase 0 引用清单门控；写表/字段/方法名前必须 Read/Grep 核实，禁止凭记忆
-2. `.claude/rules/design-compliance-ux-gate.md` — 合规闭环 + 操作闭环 + 对齐三 Gate；M/L 级业务模块 PLAN 必含审计应答卡片与操作动线
-3. `.claude/rules/schema-preflight.md` — 涉及表结构描述时执行 Step 1 SNAPSHOT，禁止凭记忆写字段类型/约束
+1. `{{config.project_rules.anti_hallucination}}` — Phase 0 引用清单门控；写表/字段/方法名前必须 Read/Grep 核实，禁止凭记忆；如未配置则 Read `{skill_base}/references/governance/design-plan-anti-hallucination.md`（框架默认）
+2. `{{config.project_rules.compliance_ux_gate}}` — 合规闭环 + 操作闭环 + 对齐三 Gate；M/L 级业务模块 PLAN 必含 §14 审计应答卡片与操作动线；如未配置则 Read `{skill_base}/references/governance/design-compliance-ux-gate.md`
+3. `{{config.project_rules.schema_preflight}}` — 涉及表结构描述时执行 Step 1 SNAPSHOT，禁止凭记忆写字段类型/约束；如未配置则 Read `{skill_base}/references/governance/schema-preflight.md`
 4. `{{config.project_rules.doc_lifecycle}}` — 文档命名/状态/归档规范；如未配置则 Read `{skill_base}/references/governance/doc-lifecycle.md`
+
+> **缺失处理**：任一 rule 既未在 `config.project_rules` 配置、对应 `.claude/rules/` 文件也不存在时，dev-flow 输出 WARN 并降级 Read `{skill_base}/references/governance/{同名}.md` fallback（不静默跳过）。详见 `phases/_common.md §required-reading`。
 
 ## Step-by-Step Instructions
 

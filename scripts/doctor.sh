@@ -98,9 +98,10 @@ optional "stack"   "database"
 optional "build"   "frontend_install"
 optional "paths"   "worktree_root"
 
-# 5b. Detect unchanged template values that pass presence checks but will fail for real projects.
-if echo "$FRONTMATTER" | grep -qE "ktg-mes|ktg-mes-ui|my-project|yxjs-cim01-wt"; then
-  warn "config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project"
+# 5b. Detect OSAT project residue (real project strings that must not appear in a generic config).
+# `my-project*` / `app.jar` / `com.example.project` are legitimate neutral placeholders — NOT flagged.
+if echo "$FRONTMATTER" | grep -qE "ktg-mes|ktg-mes-ui|osat-x|yxjs-cim|com\.ktg|com\.yxjs"; then
+  fail "config contains OSAT project residue (ktg-mes/osat-x/yxjs-cim/com.ktg/com.yxjs); replace with your project's real values in .dev-flow/config.md"
 fi
 
 # 6. Top-level sections (test_accounts / patterns_enabled are list keys, not nested)
@@ -129,17 +130,26 @@ if [ -d ".claude/skills/dev-flow" ]; then
   fi
 fi
 
-# 8. project_rules existence + referenced files
+# 8. project_rules existence + referenced files (with framework fallback)
+SKILL_BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+GOVERNANCE_DIR="$SKILL_BASE/references/governance"
 if echo "$FRONTMATTER" | grep -qE "^project_rules:"; then
   ok "project_rules section present"
   RULE_PATHS=$(echo "$FRONTMATTER" | grep -oE '\.claude/rules/[a-z_-]+\.md' | sort -u)
   if [ -n "$RULE_PATHS" ]; then
     while IFS= read -r path; do
-      [ -f "$path" ] && ok "  found: $path" || warn "  missing: $path (rule not in this project)"
+      rule_name=$(basename "$path")
+      if [ -f "$path" ]; then
+        ok "  found: $path"
+      elif [ -f "$GOVERNANCE_DIR/$rule_name" ]; then
+        warn "  $path missing in project, using framework fallback: references/governance/$rule_name (customize .claude/rules/ to override)"
+      else
+        warn "  missing: $path (no project file, no framework fallback in references/governance/$rule_name)"
+      fi
     done <<< "$RULE_PATHS"
   fi
 else
-  warn "project_rules section absent (M/L phase Required Reading skipped)"
+  warn "project_rules section absent (phase Required Reading will use framework fallback in references/governance/)"
 fi
 
 # 9. Python check (required by pre-commit hook encoding checks)

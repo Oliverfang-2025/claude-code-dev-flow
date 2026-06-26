@@ -16,7 +16,9 @@ Generate a comprehensive test document with idempotent test data SQL and per-sce
 
 执行本 phase 前必须先 Read 项目级真源：
 
-1. `.claude/rules/e2e-real-data-validation.md` — 真实角色矩阵（dcc_test/author_test/reader_test，禁 admin 兼任）+ 探测优先 + No-bypass；测试用例必须按角色组织
+1. `{{config.project_rules.e2e_validation}}` — 真实角色矩阵（禁 admin 兼任）+ 探测优先 + No-bypass；测试用例必须按角色组织；如未配置则 Read `{skill_base}/references/governance/e2e-real-data-validation.md`
+
+> **缺失处理**：rule 未配置且 `.claude/rules/` 文件不存在时，WARN 并降级 Read `{skill_base}/references/governance/e2e-real-data-validation.md` fallback（不静默跳过）。详见 `phases/_common.md §required-reading`。
 
 ## Step-by-Step Instructions
 

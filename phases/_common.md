@@ -261,7 +261,7 @@ C) 其他
 2. ...
 ```
 
-如果 `config.project_rules.*` 字段缺失，phase 直接跳过该 Required Reading（不报错）。
+如果 `config.project_rules.*` 字段缺失，phase **不静默跳过**，而是降级读取框架自带 fallback：`{skill_base}/references/governance/{rule_name}.md`，并输出 WARN 提示"项目应自定义 `.claude/rules/{rule_name}.md` 以覆盖框架默认规则"。若 fallback 文件也不存在，则跳过该 Required Reading 并 WARN（规则缺失，非静默）。
 
 ## §error-handling-pattern
 
