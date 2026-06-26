@@ -354,6 +354,8 @@ patterns_enabled:
 |------|------|
 | 无人值守模式 / 质量门控详细规则 | [references/auto-mode.md](references/auto-mode.md) |
 | 学习沉淀 / 度量 / PR 流程 | [references/learning-pipeline.md](references/learning-pipeline.md) |
+| 半导体封测（OSAT）行业使用边界 | [references/industry-osat.md](references/industry-osat.md) |
+| 系统集成方法论（对接外部/遗留系统） | [references/integration.md](references/integration.md) |
 | Phase 共享步骤模式 | [phases/_common.md](phases/_common.md) |
 | 完整配置 schema | [.dev-flow.config.example.md](.dev-flow.config.example.md) |
 
