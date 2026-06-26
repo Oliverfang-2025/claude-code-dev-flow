@@ -3,7 +3,7 @@
 > **通用开发全流程编排器**：从需求到 commit，13 个 phase 编排。
 > 通过 `.dev-flow/config.md` 适配任意技术栈（Java/Python/Node/Go/etc.）。
 
-[![Version](https://img.shields.io/badge/version-2.1.2-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.2.0-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
 
@@ -12,7 +12,7 @@
 - 🎯 **三档预设路由** — quick (S, 1-3 文件) / standard (M, 4-15 文件) / full (L, 16+ 文件)
 - 🔧 **配置注入式** — 项目根放一个 `.dev-flow/config.md` 即可适配任意技术栈
 - 📦 **方法论内嵌** — 精炼整合 superpowers 全部方法论（TDD / 并行专家调度 / 验证铁律 / 系统化调试 / 需求探索 / 计划编写），无需安装额外插件
-- 🛡️ **质量门控** — 5 硬门 + 1 软门，编译/Lint/设计一致性/浏览器/E2E
+- 🛡️ **质量门控** — 5 硬门 + 1 软门 + G7 数据完整性条件硬门（封测启用时），编译/Lint/设计一致性/浏览器/E2E
 - 🤖 **Full Iron Law** — `/dev-flow:full` 设计确认后无人值守执行，不得跳过任何阶段
 - 📊 **学习沉淀** — 每次执行积累经验到 `.dev-flow/learnings.md`
 
@@ -240,6 +240,13 @@ build:
 paths:
   plan_dir: "PLAN/"
   java_src: "src/main/java/com/example/{module}/"
+
+# 行业适配可选维度（封测/制造启用 patterns_enabled 含 semicon/* 时生效；通用项目不填，行为不变）
+# storage:        # 多存储（timeseries/columnar/object）
+# sites: []       # 多基地隔离
+# complexity_factors:  # 复杂度多维路由（替代纯文件数）
+#   has_state_machine: false
+#   involves_lot_traceability: false
   # ...
 
 patterns_enabled:
@@ -272,7 +279,9 @@ dev-flow 自给自足，内置 12 个能力（无需安装其他项目级 skill�
 - **quality-gate.md** — 代码质量门禁（NPE/SQL 注入/命名/错误处理 + stack 分支）
 - **schema-preflight.md** — DB / Domain / ORM 三件套对齐
 
-### Patterns（6 - 按 stack 启用）
+### Patterns（6 通用 + 15 封测可选 = 21，按 stack / patterns_enabled 启用）
+
+**通用 Patterns（6，按 stack 启用）**：
 - **orm/mybatis** — MyBatis 6 步规范
 - **frontend/vue2-element** — Vue 2 + Element UI 陷阱速查
 - **language/jdk8-compat** — JDK 8 兼容性禁用 API 表
@@ -280,10 +289,15 @@ dev-flow 自给自足，内置 12 个能力（无需安装其他项目级 skill�
 - **workflow/fullstack-module** — 11 文件全栈 CRUD 标准序列
 - **workflow/coding-standards** — KISS/YAGNI/SOLID/DRY + 命名规范
 
+**半导体封测 Patterns（15，`patterns_enabled` 含 `semicon/*` 时启用，可选）**：
+- 后端（10）：secs-gem / stdf-parser / lot-state-machine / recipe-versioning / spc-control-chart / traceability-model / async-messaging / transaction / data-integrity / online-migration
+- 前端（5）：workstation-terminal / dashboard / bigdata-table / lot-trace-tree / spc-chart
+- 详见 `references/industry-osat.md` 使用边界
+
 ### Helpers（3 - 工具）
 - **module-nav** — 模块导航地图（项目可在 `.dev-flow/modules.md` 自定义）
 - **db-query** — DB 查询命令模板（按 db.type 分支）
-- **e2e-playwright-patterns** — 10 个 Playwright 模式（toast 竞态/Date 序列化/真实点击/会话复用）
+- **e2e-playwright-patterns** — 12 个 Playwright 模式（toast 竞态/Date 序列化/真实点击/会话复用/WebSocket 推送断言/性能回归）
 
 ## 🧠 内嵌方法论（superpowers 精炼整合）
 
