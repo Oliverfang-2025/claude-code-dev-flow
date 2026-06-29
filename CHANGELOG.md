@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## Unreleased
+
+### Codex marketplace + user walkthrough skill
+
+#### 新增
+- `.agents/plugins/marketplace.json`：支持 Codex 通过 marketplace 直接发现并安装 dev-flow
+- `skills/dev-flow-user-walkthrough/`：通用用户视角走查 skill，覆盖角色旅程、按钮覆盖、UX 启发式和修复计划
+- `skills/dev-flow-plugin-contribution/`：dev-flow 上游贡献流程 skill，区分通用插件改进与项目私有适配
+- `.dev-flow.config.example.md` 增加 `walkthrough` 可选配置段
+
+#### 修复
+- `scripts/doctor.sh` / `doctor.ps1` 识别插件开发仓库、Claude 项目安装目录和 Codex 项目安装目录
+- doctor 的项目规则路径扫描支持 `.claude/rules/<subdir>/*.md`
+- doctor 不再把真实项目目录名或 worktree 目录名当作固定示例值误报
+- `.gitattributes` 固定 shell 脚本为 LF，避免 WSL/bash 执行 CRLF 脚本失败
+
+---
+
 ## [2.2.0] - 2026-06-26
 
 ### 半导体封测（OSAT）行业适配 + 框架缺陷修复
@@ -24,6 +42,8 @@
 - config 提供 DCC/封测双账号矩阵示例
 
 > 详见 `.tmp/semicon-audit/` 审查三件套（已 gitignore，不入库）
+
+---
 
 ## [2.1.2] - 2026-06-11
 
