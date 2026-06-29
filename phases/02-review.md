@@ -1,4 +1,4 @@
-﻿# Phase 02 — Design Review
+# Phase 02 — Design Review
 
 > Trigger: `/dev-flow:review` or automatic after design phase.
 

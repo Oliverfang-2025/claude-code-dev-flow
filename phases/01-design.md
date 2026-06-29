@@ -1,4 +1,4 @@
-﻿# Phase 01 — Design
+# Phase 01 — Design
 
 > Trigger: `/dev-flow:design` or automatic first phase of dev-flow.
 
@@ -8,7 +8,7 @@ Gather requirements interactively and produce a comprehensive design document fo
 
 ## Required Reading
 
-执行本 phase 前必须先 Read 项目级真源（M/L 级强制；quick 跳过本 phase 故不涉及）：
+执行本 phase 前必须先 Read 项目级真源（M/L 级强制；quick 可按轻量范围裁剪读取深度，但不跳过本 phase）：
 
 1. `{{config.project_rules.anti_hallucination}}` — Phase 0 引用清单门控；写表/字段/方法名前必须 Read/Grep 核实，禁止凭记忆；如未配置则 Read `{skill_base}/references/governance/design-plan-anti-hallucination.md`（框架默认）
 2. `{{config.project_rules.compliance_ux_gate}}` — 合规闭环 + 操作闭环 + 对齐三 Gate；M/L 级业务模块 PLAN 必含 §14 审计应答卡片与操作动线；如未配置则 Read `{skill_base}/references/governance/design-compliance-ux-gate.md`
@@ -36,7 +36,7 @@ Create a flow-state tracking file:
 
 - **Path**: `PLAN/YYYYMMDD_NN_xxx-flow-state.md`
 - **Content**: Use the template from `state/flow-state.md`
-- Initialize all 13 phases (01-12 + 08b) with status `pending`
+- Initialize all workflow phases listed in `state/flow-state.md` (13 phases: 01-12 + 08b) with status `pending`
 - Set Phase 1 status to `in_progress`
 
 ### Step 2: Load Design Template

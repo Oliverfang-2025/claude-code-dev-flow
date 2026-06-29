@@ -1,4 +1,4 @@
-﻿# Phase 03 — Test Document Generation
+# Phase 03 — Test Document Generation
 
 > Trigger: `/dev-flow:test-doc` or automatic after design review passes.
 

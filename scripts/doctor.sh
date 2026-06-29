@@ -118,6 +118,11 @@ if echo "$FRONTMATTER" | grep -qE "ktg-mes|ktg-mes-ui|osat-x|yxjs-cim|com\.ktg|c
   fail "config contains OSAT project residue (ktg-mes/osat-x/yxjs-cim/com.ktg/com.yxjs); replace with your project's real values in .dev-flow/config.md"
 fi
 
+# 5c. Detect unchanged template values that pass presence checks but will fail for real projects.
+if echo "$FRONTMATTER" | grep -qE "my-project|example-project|your-project|src/main/java/com/example"; then
+  warn "config still contains generic example values; edit .dev-flow/config.md for your project"
+fi
+
 # 6. Top-level sections (test_accounts / patterns_enabled are list keys, not nested)
 if echo "$FRONTMATTER" | grep -qE "^test_accounts:"; then
   ok "test_accounts configured"

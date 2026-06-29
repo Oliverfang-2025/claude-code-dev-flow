@@ -90,8 +90,8 @@ if ($Frontmatter -match "(?m)^patterns_enabled:") {
     Warn "patterns_enabled empty (no stack-specific patterns activated)"
 }
 
-if ($Frontmatter -match "ktg-mes|ktg-mes-ui|my-project|yxjs-cim01-wt") {
-    Warn "config still contains example values (ktg-mes/my-project/etc.); edit .dev-flow/config.md for your project"
+if ($Frontmatter -match "my-project|example-project|your-project|src/main/java/com/example") {
+    Warn "config still contains generic example values; edit .dev-flow/config.md for your project"
 }
 
 if ($Frontmatter -match "(?m)^project_rules:") {

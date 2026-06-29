@@ -2,7 +2,7 @@
 owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
-description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Triggers: '/dev-flow', '/dev-flow:*', 'orchestrated dev workflow', '从设计开始', '完整流程'. Skip for: single-line fixes, doc-only changes, exploration questions."
+description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Standard/full require test-doc-driven full P0 E2E and separate business closure verification; smoke tests are not enough. Triggers: '/dev-flow', '/dev-flow:*', 'Dev-flow:full', 'orchestrated dev workflow', '从设计开始', '完整流程', '完整E2E', '业务验证'. Skip for: single-line fixes, doc-only changes, exploration questions."
 version: "2.1.2"
 ---
 
@@ -30,6 +30,17 @@ version: "2.1.2"
 | 占位符引用未定义字段 | 警告 + 用 `<MISSING:foo.bar>` 替换继续 |
 
 完整 schema 见同目录 `.dev-flow.config.example.md`。
+
+## Evidence Contract
+
+Dev-flow is the orchestration layer. It must record concrete evidence instead of relying on verbal completion claims.
+
+- No implementation without a failing test/probe or documented baseline check first.
+- No bug fix without root-cause evidence: reproduce, trace the failing layer, compare with working local patterns, then patch.
+- No phase may be marked `completed`, `failed`, or `skipped` with empty evidence.
+- A skipped phase/gate must record a concrete reason and user-visible risk or acceptance.
+- Phase 08 must consume Phase 03 test-doc and execute every listed P0 case; smoke/auth/route checks are environment gates only.
+- Phase 08b must map E2E/API/SQL evidence to business closure claims: user journey, workflow/state transition, history/version stability, permissions, and data pollution/isolation.
 
 ## 三档预设路由
 
@@ -122,6 +133,14 @@ standard: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10
 ```
 
+### standard/full 验证铁律
+
+- Phase 08 必须读取 Phase 03 test-doc，逐条枚举并执行其中所有 P0 TC；只跑登录、路由、冒烟、单条 happy path，不能标记 E2E completed。
+- test-doc 中的 P0 期望如果暴露产品缺口，必须回到实现阶段补齐或标记 BLOCKED；禁止把测试缩小成当前代码已经支持的范围。
+- Phase 08 完成证据必须包含 P0 总数、通过数、执行命令、session/report 路径、失败归因或 blockers。
+- Phase 08b 是业务闭环验证，不是重复一句“测试通过”。必须把 E2E/API/SQL 证据映射到真实业务声称，例如发起人动线、审批状态、历史版本不变、权限隔离、生产表不被污染。
+- 用户明确要求重启前后端时，先重启并做登录/路由可达性复检，再跑完整 E2E 与 08b 验证。
+
 ### full 预设强制性规则（Iron Law）
 
 `/dev-flow:full` 启动时，必须向用户展示以下规则并获得明确同意后才能开始执行：
@@ -198,7 +217,7 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 读取 flow-state 时执行完整性校验：
 
 1. **文件非空** — 空文件 → 提示 "flow-state 损坏，建议删除后重新 `/dev-flow:design`"
-2. **包含 Phase 状态** — 至少有一个 `### Phase NN` 段落 → 无则视为损坏
+2. **包含 Phase 状态** — 优先识别 `## Phase Status` 表；旧文件可兼容 `### Phase NN` 段落；两者都没有则视为损坏
 3. **Preset 可识别** — `preset:` 字段为 `quick` / `standard` / `full` 之一 → 缺失则默认 `standard`
 4. **损坏恢复** — 提示用户选择：`1) 删除并重新开始 2) 手动修复 flow-state`
 
@@ -225,6 +244,24 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 | 学习数据 / 度量 / PR 提交流程 | `references/learning-pipeline.md` |
 | Phase 共享步骤（load-learning / capture / update-state / Gate） | `phases/_common.md` |
 | 配置文件完整 schema | `.dev-flow.config.example.md` |
+
+## PowerShell Evidence Helpers
+
+Windows / Codex / Claude Code users can run these helpers from the project root after dev-flow is installed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\doctor.ps1
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-verify.ps1
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-status.ps1
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-new.ps1 -Name "feature-name"
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-set-phase.ps1 -Phase 08b -Status completed -Evidence "business closure evidence"
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-log.ps1 -Type verification -Command "mvn test" -Result "passed" -Note "affected tests passed"
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-log.ps1 -Type redgreen -Task "mapper field mapping" -Red "API field missing" -Green "API field returned" -Note "field chain verified"
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-log.ps1 -Type rootcause -Issue "saved field lost" -Layer "Mapper XML" -Evidence "SELECT fragment missed column" -Fix "add ResultMap and SELECT column"
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-summary.ps1
+```
+
+These scripts are record-keeping helpers, not substitutes for engineering judgment.
 
 ## 版本
 

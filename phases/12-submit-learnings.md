@@ -1,4 +1,4 @@
-﻿# Phase 12 — Submit Learnings（在本仓库提 learning 分支）
+# Phase 12 — Submit Learnings（在本仓库提 learning 分支）
 
 > Trigger: Phase 10 完成后自动提示，或手动执行 `/dev-flow:submit-learnings`
 > 这是一个独立命令，不在 10 步主流程中。

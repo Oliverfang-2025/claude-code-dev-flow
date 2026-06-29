@@ -1,4 +1,4 @@
-﻿# Phase 06 — Implementation
+# Phase 06 — Implementation
 
 > Trigger: `/dev-flow:implement` or automatic after worktree setup.
 

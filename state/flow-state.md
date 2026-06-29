@@ -6,6 +6,27 @@
 > test-doc: PLAN/{YYYYMMDD_NN}_xxx-test-plan.md
 > plan-doc: PLAN/{YYYYMMDD_NN}_xxx-plan.md
 > worktree: {worktree路径，创建后填写}
+> preset: {quick|standard|full}
+
+## Phase Status
+
+> Evidence-first machine-readable status table. `completed` / `failed` / `skipped` rows must include non-empty Evidence.
+
+| # | Phase | Status | Evidence | Updated |
+|---|---|---|---|---|
+| 01 | Design | pending |  |  |
+| 02 | Design Review | pending |  |  |
+| 03 | Test Plan | pending |  |  |
+| 04 | Implementation Plan | pending |  |  |
+| 05 | Worktree | pending |  |  |
+| 06 | Implement | pending |  |  |
+| 07 | Code Review | pending |  |  |
+| 08 | E2E | pending |  |  |
+| 08b | Business Closure Verify | pending |  |  |
+| 09 | Merge Verify | pending |  |  |
+| 10 | Commit | pending |  |  |
+| 11 | Update | pending |  |  |
+| 12 | Submit Learnings | pending |  |  |
 
 ## 🤖 自驱执行规则
 
@@ -186,3 +207,33 @@
 | Phase | 日期 | 经验 | 触发 | 预防 |
 |-------|------|------|------|------|
 |       |      |      |      |      |
+
+## Verification Log
+
+| 时间 | 命令 | 结果 | 说明 |
+|---|---|---|---|
+
+## RED GREEN Log
+
+| 时间 | 任务 | RED证据 | GREEN证据 | 说明 |
+|---|---|---|---|---|
+
+## Root Cause Log
+
+| 时间 | 问题 | 根因层级 | 证据 | 修复 |
+|---|---|---|---|---|
+
+## Review Log
+
+| 时间 | 类型 | Critical | Important | Minor | 结果 |
+|---|---|---|---|---|---|
+
+## Gate Waiver Log
+
+| 时间 | Phase | Gate | 跳过原因 | 风险/接受人 |
+|---|---|---|---|---|
+
+## Learning Log
+
+| 时间 | 经验 | 写入位置 |
+|---|---|---|
