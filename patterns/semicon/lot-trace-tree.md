@@ -1,3 +1,15 @@
+---
+id: semicon/lot-trace-tree
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/lot-trace-tree
+external_authority_required: true
+---
+
 # Lot 追溯树可视化 Pattern
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/lot-trace-tree`。

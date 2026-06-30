@@ -3,9 +3,9 @@
 13 阶段自动化开发工作流：设计 → 评审 → 测试文档 → 计划 → worktree → 实现 → 代码审查 → E2E → 验证 → 合并验证 → 提交 → 更新 → 学习提交。
 
 **快速开始**：
-- 小功能 (1-3 文件)：`/dev-flow:quick`
+- 新手起步 / 小功能 (1-3 文件)：`/dev-flow:quick`（quick/lite，仍含 design + plan + worktree）
 - 标准功能 (4-15 文件)：`/dev-flow:standard`
-- 大型功能 (16+ 文件)：`/dev-flow:full`
+- 大型功能 (16+ 文件)：`/dev-flow:full`（建议跑通过 quick/standard 后使用）
 - 查看进度：`/dev-flow`
 
 @./skills/using-dev-flow/SKILL.md

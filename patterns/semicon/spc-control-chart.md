@@ -1,3 +1,15 @@
+---
+id: semicon/spc-control-chart
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/spc-control-chart
+external_authority_required: true
+---
+
 # SPC 控制图 Pattern（X-bar/R/Cpk + 西格玛判异）
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/spc-control-chart`。

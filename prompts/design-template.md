@@ -40,16 +40,16 @@
 
 ### 2.2b 客户/项目级数据隔离规则
 
-> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目跳过本节）。
+> 领域扩展章节：当启用的 `patterns/<domain>/gates.md` 要求客户/项目隔离时填写；通用项目可跳过本节。
 
 | 隔离对象 | 隔离键字段 | 客户审计账号可见性 | 跨客户禁止项 |
 |---------|-----------|------------------|-------------|
 
 <!-- 说明：
-- 哪些业务表/字段按客户隔离（如 Lot/Recipe/工艺参数）
+- 哪些业务表/字段按客户、项目、站点、法规域或其他领域隔离键隔离
 - 隔离键（customer_id / project_code）如何在查询/写入强制注入
 - 客户审计账号（customer_audit）能看哪些、不能看哪些
-- 禁止跨客户引用（如 A 客户的 Recipe 不能被 B 客户的 Lot 引用）
+- 禁止跨隔离域引用（如 A 客户/项目的配置不能被 B 客户/项目对象引用）
 -->
 
 ### 2.3 场景总览（端到端流程全景图）
@@ -80,52 +80,46 @@ ASCII flow chart
 ### 2.5 单据状态机汇总
 | 单据类型 | 状态流转 | 可取消状态 | 取消回滚操作 |
 
-### 2.5a 物料状态机（Lot/Wafer/Die 三层）
+### 2.5a 领域对象状态机
 
-> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目跳过本节）。
+> 领域扩展章节：当启用的 `patterns/<domain>/gates.md` 要求领域对象状态机或 redline tests 时填写；通用项目跳过本节。
 
-| 物料层 | 合法状态集 | 初始状态 | 终态 | 状态间触发动作 |
+| 对象层级 | 合法状态集 | 初始状态 | 终态 | 状态间触发动作 |
 |--------|-----------|---------|------|--------------|
 
 <!-- 每层独立状态机：
-- Lot 状态：Released/Running/Hold/Scrap/Ship/Merge-Src/Split-Src ...
-- Wafer 状态：In/At-Op/Pass-Op/Fail-Op/Scrap ...
-- Die 状态：Ink/Pass/Fail/Bin-X ...
+- 列出领域对象、合法状态、终态和不可逆状态
 - 每个状态转移关联触发动作（谁触发、前置校验、副作用）
-- 禁止非法转移（如 Ship 后不可再 Running）→ 见 §2.5b 数量守恒
+- 禁止非法转移和跨状态绕行；redline 由 patterns/<domain>/gates.md 声明
 -->
 
-### 2.5b 物料操作与血缘规则
+### 2.5b 领域对象操作与血缘/守恒规则
 
-> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用）。
+> 领域扩展章节：当启用的 `patterns/<domain>/gates.md` 要求血缘、守恒、审计或合规闭环时填写。
 
-**数量守恒公式**（Split/Merge/Rework/Scrap 必须满足）：
+**守恒/一致性公式**（按领域 gates 声明填写）：
 
 ```
-对任一操作：Σ(输入物料数量) = Σ(输出物料数量) + Σ(Scrap数量)
-- Split: 1 Lot(50) → 2 Lots(30+20)，50=30+20+0
-- Merge: 2 Lots(30+20) → 1 Lot(50)，30+20=50+0
-- Rework: 1 Lot(50) → 1 Lot(50)，回流到指定工序点（数量不变，状态改 Rework）
-- Scrap: 1 Lot(50) → 1 Lot(40) + Scrap(10)，50=40+10
+对任一领域操作：Σ(输入数量/金额/对象) = Σ(输出数量/金额/对象) + Σ(损耗/作废/隔离数量)
 ```
 
-**父子血缘字段**（每张物料表强制）：
+**父子血缘字段**（按领域对象需要填写）：
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| parent_lot_id | bigint | 父 Lot（Split/Merge 源）；初始 Lot 为 NULL |
-| lineage_root_id | bigint | 血缘树根 Lot（追溯终点） |
+| parent_object_id | bigint | 父对象；初始对象为 NULL |
+| lineage_root_id | bigint | 血缘树根对象（追溯终点） |
 | operation_seq | int | 当前工序序号 |
-| rework_from_op | int | 回流源工序（Rework 时填） |
+| rework_from_op | int | 回流源工序/步骤（如适用） |
 
 **血缘树 ASCII 图模板**（设计文档必须画一棵示例树）：
 
 ```
-Lot-A (root, 50)
-├── Split → Lot-A1 (30)
-│   └── Rework → Lot-A1' (30, 回流到 op3)
-└── Split → Lot-A2 (20)
-    └── Merge ← Lot-B1 (20) → Lot-C (40)   # 跨血缘合并需特殊审批
+Object-A (root, 50)
+├── Split/Derive → Object-A1 (30)
+│   └── Rework/Return → Object-A1' (30, 回流到 step3)
+└── Split/Derive → Object-A2 (20)
+    └── Merge ← Object-B1 (20) → Object-C (40)   # 跨血缘合并需特殊审批
 ```
 
 ### 2.6 跨场景依赖关系
@@ -201,9 +195,9 @@ INSERT statements
 
 ### 4.5 追溯模型强制项
 
-> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目可跳过）。
+> 领域扩展章节：当启用的 `patterns/<domain>/gates.md` 要求追溯链或审计闭环时填写；通用项目可跳过。
 
-**物料血缘外键清单**（所有参与追溯的表必须含）：
+**领域对象血缘外键清单**（所有参与追溯的表必须含）：
 
 | 表 | 外键字段 | 指向 | 说明 |
 |----|---------|------|------|
@@ -213,22 +207,22 @@ INSERT statements
 ```sql
 CREATE TABLE process_event (
   event_id        BIGINT PRIMARY KEY,
-  lot_id          BIGINT NOT NULL,       -- 关联 Lot
-  wafer_id        BIGINT,                -- 关联 Wafer（如适用）
-  operation_seq   INT NOT NULL,          -- 工序序号
-  equipment_id    BIGINT NOT NULL,       -- 设备
-  recipe_id       BIGINT NOT NULL,       -- Recipe 版本
+  object_id       BIGINT NOT NULL,       -- 领域对象
+  parent_id       BIGINT,                -- 父对象（如适用）
+  operation_seq   INT NOT NULL,          -- 步骤/工序序号
+  source_id       BIGINT,                -- 来源系统/设备/站点（如适用）
+  config_version  VARCHAR(64),           -- 规则/配置/配方版本（如适用）
   operator_id     BIGINT NOT NULL,       -- 操作员
   event_type      VARCHAR(32) NOT NULL,  -- START/COMPLETE/FAIL/HOLD/REWORK
-  param_snapshot  JSONB,                 -- 关键参数快照（Cpk 用）
+  param_snapshot  JSONB,                 -- 关键参数快照
   occurred_at     TIMESTAMP NOT NULL,
-  audit_hash      VARCHAR(64) NOT NULL   -- 审计哈希（防篡改，见 patterns/semicon/data-integrity.md）
+  audit_hash      VARCHAR(64) NOT NULL   -- 审计哈希（防篡改规则见 patterns/<domain>/gates.md）
 );
-CREATE INDEX idx_pe_lot_op ON process_event(lot_id, operation_seq);
+CREATE INDEX idx_pe_object_op ON process_event(object_id, operation_seq);
 CREATE INDEX idx_pe_occurred ON process_event(occurred_at);
 ```
 
-**参数采集表 schema**（CP/FT 测试参数）：
+**参数采集表 schema**（专业参数 / 测量数据）：
 
 ```sql
 CREATE TABLE param_measurement (
@@ -243,7 +237,7 @@ CREATE TABLE param_measurement (
 );
 ```
 
-> 完整追溯查询见 `patterns/semicon/traceability-model.md`，SPC 计算见 `patterns/semicon/spc-control-chart.md`。
+> 完整追溯、合规或专业算法要求以启用的 `patterns/<domain>/gates.md` 和对应 domain pattern 为准。
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 第5点：规则和约束
@@ -312,20 +306,68 @@ CREATE TABLE param_measurement (
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 9. API 设计
-| 方法 | 路径 | 说明 | 权限 | 事务要求 |
+
+> 每个新增/修改接口必须引用 `patterns/backend/api-contract.md`；写接口、重试入口、Webhook 或外部调用必须同时引用 `patterns/backend/idempotency.md`；高流量或依赖下游容量的接口引用 `patterns/backend/resilience.md`。
+
+### 9.1 HTTP / RPC 接口清单
+
+| 方法 | 路径 | 说明 | 权限 | 请求 DTO | 响应 DTO | 事务要求 | 幂等键 | 限流/超时 |
+|------|------|------|------|----------|----------|----------|--------|----------|
+
+### 9.2 API 版本化 / 兼容 / 废弃
+
+| 接口 | 当前版本 | 兼容策略 | 不兼容变更处理 | 废弃计划 | 影响客户端 |
+|------|----------|----------|----------------|----------|------------|
+
+<!-- 要求：URL/Header/事件 schema version 至少选一种；删除字段、重命名、类型变更、新增必填字段都必须写迁移方案。 -->
+
+### 9.3 统一错误码
+
+| 错误码 | HTTP 状态 | message / i18n key | 触发条件 | 客户端处理 | 日志等级 |
+|--------|-----------|--------------------|----------|------------|----------|
+
+<!-- 必须覆盖参数校验、未认证、无权限、资源不存在、状态冲突、幂等冲突、限流、下游不可用、系统错误。 -->
+
+### 9.4 分页 / 排序 / 过滤
+
+| 接口 | 分页方式 | 默认/最大 size | 排序字段白名单 | total 策略 | 过滤语义 |
+|------|----------|----------------|----------------|------------|----------|
+
+<!-- 大表或实时追加数据优先 cursor；offset 分页必须说明最大 page/size 与稳定排序字段。 -->
+
+### 9.5 OpenAPI 产出
+
+- [ ] OpenAPI / Swagger 已同步 path、method、request、response、错误响应和 examples。
+- [ ] DTO schema 标注 required、nullable、format、enum、min/max；禁止用 `Map<String,Object>` 逃避契约。
+- [ ] 破坏性 OpenAPI diff 已有版本化、兼容窗口或废弃计划。
 
 ## 9b. 消息/异步接口
 
-> 封测行业章节（`config.patterns_enabled` 含 `semicon/*` 时启用；通用项目跳过）。
+> 通用章节。只要系统存在 MQ、事件、Webhook、定时投递、异步导出、实时推送或跨服务通知，就必须填写；确实没有异步接口时写 `N/A` 并说明原因。
 
-**设备消息协议**（SECS/GEM HSMS）：
+**通用事件/消息接口**：
 
-| Stream | Function | 方向 | 含义 | 处理动作 |
+| 事件/消息 | 发布者 | 订阅者/消费者 | 触发时机 | 投递保证 | 幂等键 | 死信/补偿 |
+|-----------|--------|----------------|----------|----------|--------|-----------|
+
+**异步任务/导出**：
+
+| 任务 | 触发入口 | 后台处理 | 状态查询 | 失败处理 | 结果留存 |
+|------|----------|----------|----------|----------|----------|
+
+**长连接/实时推送**：
+
+| 通道 | 数据类型 | 推送频率 | 断线降级 | 权限隔离 |
+|------|----------|----------|----------|----------|
+
+> 通用规则参考：`patterns/backend/messaging.md`、`patterns/backend/idempotency.md`、`patterns/backend/large-table.md`。
+
+**领域协议/异步补充**（仅当启用的 `patterns/<domain>/gates.md` 要求时填写）：
+
+**外部协议消息**：
+
+| Message / Operation | Version | 方向 | 含义 | 处理动作 |
 |--------|---------|------|------|---------|
-| S1F1 | Are You There | H←E | 心跳 | 应答 S1F2 |
-| S2F1 | Command Send | H→E | 远程命令 | 设备执行 RCS |
-| S5F1 | Alarm Send | H←E | 告警上报 | 记录 + 联动 Hold |
-| S6F11 | Event Report | H←E | 事件采集 | 去重 + 落库 |
 
 **事件订阅**（业务系统内异步）：
 
@@ -336,33 +378,102 @@ CREATE TABLE param_measurement (
 
 | 阶段 | 触发 | 动作 |
 |------|------|------|
-| 建连 | 设备上电/重连 | HSMS Select/Linktest |
-| 心跳 | 每 N 秒 | S1F1/F2，超时 → 标记 offline |
+| 建连 | 外部系统上线/重连 | 握手 / select / auth |
+| 心跳 | 每 N 秒 | ping / heartbeat，超时 → 标记 offline |
 | 断连 | 网络抖动/停机 | 缓冲事件，重连后补传 |
 | 下线 | 维护 | 优雅关闭 + 状态落 Offline |
 
-> 完整模式见 `patterns/semicon/secs-gem.md`（设备联机）与 `patterns/semicon/async-messaging.md`（业务异步）。
+> 完整模式见启用的 domain pattern；通用可靠消息仍参考 `patterns/backend/messaging.md`。
 
 ## 10. 后端分层
 ### 10.1 包结构
 ### 10.2 事务策略
 ### 10.3 乐观锁策略
 ### 10.4 跨模块调用
+### 10.5 缓存策略
+
+> 涉及 Redis、本地缓存、字典缓存、查询结果缓存、CDN 或热点对象缓存时必填；不涉及时写 `N/A` 并说明依据。
+
+| 缓存对象 | key 设计 | TTL/随机抖动 | 防穿透 | 防雪崩 | 防击穿 | 一致性策略 | 观测指标 |
+|----------|----------|--------------|--------|--------|--------|------------|----------|
+
+> 参考：`patterns/backend/caching.md`。必须说明空值缓存/布隆过滤器、随机 TTL/熔断兜底、互斥锁/逻辑过期、DB commit 后删缓存/延迟双删等取舍。
 
 ## 11. 前端页面（含 ASCII 线框图 + UI/UX 设计系统）
 
-### 11a. UI/UX 设计系统（按需填写，如启用 ui-ux-pro-max skill 则自动生成）
-<!-- 按需填写（如前端变更涉及 UI/UX 则填写，否则标注 N/A）。包含：，包含：
-- 推荐风格名称 + 选择理由
-- 完整色板（CSS 变量格式：--primary, --on-primary, --secondary, --accent, --background, --foreground, --card, --muted, --border, --destructive, --ring）
-- 字体方案（标题字体 + 正文字体 + mood + Google Fonts URL）
-- 交互模式建议（动画、微交互、响应式策略）
-- 反模式清单（应避免的设计模式）
-- 如果不涉及前端 UI 变更，标注: N/A（本次变更不涉及前端）
--->
+> 若本次变更不涉及前端 UI，整章可写 `N/A`，但必须说明判断依据。
 
-### 11b. 页面线框图
-<!-- 每个页面包含：列表页线框图 + 弹窗/表单线框图 + 字段交互规则 + 按钮状态规则 -->
+### 11a. 组件复用清单
+
+| 页面/区域 | 复用组件 | 新增组件 | props / emits / slots 契约 | 不复用原因 |
+|----------|----------|----------|-----------------------------|------------|
+
+<!-- 说明：优先复用项目现有列表、搜索、弹窗、上传、字典选择、权限按钮、虚拟表格等组件。新增组件必须写清输入输出契约。 -->
+
+### 11b. Design Tokens / UI 设计系统
+
+| Token 类型 | Token 名称 | 值 | 使用位置 | 备注 |
+|------------|------------|----|----------|------|
+| color | `--primary` |  |  |  |
+| spacing | `--space-*` |  |  |  |
+| radius | `--radius-*` |  |  |  |
+| typography | `--font-*` |  |  |  |
+
+<!-- 包含：风格选择理由、完整色板、字体方案、密度/间距、按钮/表格/弹窗状态、反模式清单。 -->
+
+### 11c. 响应式断点
+
+| 断点 | 宽度范围 | 布局策略 | 表格/筛选区策略 | 操作按钮策略 |
+|------|----------|----------|-----------------|--------------|
+| mobile | < 768px |  |  |  |
+| tablet | 768-1199px |  |  |  |
+| desktop | >= 1200px |  |  |  |
+
+<!-- 说明：写明列折叠、筛选项换行、固定操作列、弹窗宽度、横向滚动、虚拟列表阈值。 -->
+
+### 11d. 状态管理
+
+| 状态 | 所属层级 | 初始值 | 更新来源 | 清理/重置时机 |
+|------|----------|--------|----------|---------------|
+| 查询条件 | page / store / url |  |  |  |
+| 列表数据 | page / store |  |  |  |
+| 表单草稿 | component / store |  |  |  |
+| loading/error | component / request lib |  |  |  |
+
+<!-- Vue3 写 ref/reactive/Pinia；React 写 useState/useReducer/query cache；必须说明异步请求取消、防重复提交、错误态和空态。 -->
+
+### 11e. 路由与导航
+
+| 路由 | 页面组件 | 权限点 | 菜单/面包屑 | 参数 | 404/无权限处理 |
+|------|----------|--------|-------------|------|----------------|
+
+<!-- 路由路径、菜单 path、后端权限、前端按钮权限必须对齐；动态路由需说明参数来源和刷新恢复。 -->
+
+### 11f. i18n（可选）
+
+> 若 `config.i18n.locales` 为空或仅单语言，可写 `N/A` 并说明；多语言项目必须填写。
+
+| 文案 key | 默认语言文案 | 其他 locale 覆盖 | 使用位置 | E2E 定位策略 |
+|----------|--------------|------------------|----------|--------------|
+
+规则：
+- key 命名使用 `{domain}.{page}.{action}` 或项目既有规范，禁止在组件中散落裸文案。
+- 新增按钮、表单校验、toast、确认框必须有 key；缺 key 在 E2E 门禁 #9 记录为脚本/实现阻断。
+- E2E 优先使用 `data-testid`，必须按文案定位时记录 `locale -> key -> resolved text`。
+
+### 11g. a11y（可选但前端变更需评估）
+
+| 检查项 | 设计要求 | 验证方式 |
+|--------|----------|----------|
+| 键盘可达 |  | Tab/Enter/Escape 路径 |
+| 名称与角色 |  | `getByRole` / aria label |
+| 焦点管理 |  | 弹窗打开/关闭焦点回归 |
+| 对比度 |  | 主题 token / axe |
+| 错误提示 |  | aria-live / 字段级错误关联 |
+
+### 11h. 页面线框图
+
+<!-- 每个页面包含：列表页线框图 + 弹窗/表单线框图 + 字段交互规则 + 按钮状态规则 + 响应式变体。 -->
 
 ## 12. 变更影响分析
 ### 12.1 改动范围清单
@@ -370,6 +481,38 @@ CREATE TABLE param_measurement (
 ### 12.2 影响分析
 ### 12.3 回滚方案
 ### 12.4 上线 Checklist
+
+- [ ] 涉及生产数据、DDL、批量 DML 或迁移时，已引用 `references/governance/db-backup-restore.md` 并确认 `db.backup.strategy / retention / restore_test_cadence`。
+- [ ] 破坏性 DDL、删列、改类型、拆表/并表前已有 before snapshot、down.sql 或前滚修复策略。
+- [ ] 历史数据回填已按 `patterns/db/data-backfill-verify.md` 给出 batch size、checkpoint、sleep、重跑策略和对账 SQL。
+- [ ] 回填后收紧 NOT NULL / UNIQUE / FK / CHECK 前，已列出 COUNT、聚合、checksum 或抽样断言。
+- [ ] 最近一次 restore drill 未过期；若是重大数据变更，已安排专项恢复演练或写明风险接受人。
+
+### 12.5 可观测性
+
+> Phase 01 必答。若本次变更不涉及后端、异步任务、外部接口、批处理、权限/审计或生产运行风险，写 `N/A` 并说明依据；不得删除本节。
+
+**日志与 traceId**：
+
+| 场景/入口 | traceId 来源 | 结构化日志字段 | 异常日志要求 | 采样/降噪 |
+|-----------|--------------|----------------|--------------|----------|
+
+**MDC / 上下文注入**：
+
+| 运行上下文 | 注入点 | 清理点 | 异步/线程池传递策略 |
+|------------|--------|--------|----------------------|
+
+**HTTP / MQ / 外部调用透传**：
+
+| 调用方向 | Header / 消息字段 | 透传规则 | 缺失时生成策略 |
+|----------|-------------------|----------|----------------|
+
+**指标与健康检查**：
+
+| 指标/检查项 | 类型 | 标签 | 阈值/降级规则 | 告警通道 |
+|-------------|------|------|----------------|----------|
+
+> 参考：`references/observability.md`。
 
 ## 13. 数据库变更脚本
 
@@ -391,19 +534,19 @@ CREATE TABLE param_measurement (
 
 ### 14.1 追溯对象
 
-<!-- 列出本需求中需要可追溯的业务对象（如订单/Lot/单据/工单/文档/附件）。 -->
+<!-- 列出本需求中需要可追溯的业务对象（如订单/单据/工单/文档/附件/领域对象）。 -->
 | 追溯对象 | 唯一标识字段 | 说明 |
 
 ### 14.2 向上追溯链（对象 → 溯源）
 
-<!-- 一条对象向上追溯到来源的链路。通用业务至少含"创建来源"；如涉物料/批次，
-     需延伸到上游单据、操作员、参数、设备/Recipe/SPC 状态（封测启用时）。 -->
+<!-- 一条对象向上追溯到来源的链路。通用业务至少含"创建来源"；启用 domain gates 时，
+     按 gates 要求延伸到上游单据、操作员、参数、设备/规则版本/专业状态。 -->
 | 跳转步骤 | 起点 | 点击/查询动作 | 终点 | 预期可见信息 |
 
 ### 14.3 向下追溯链（对象 → 下游影响）
 
 <!-- 一条对象向下游传播影响的链路。通用业务至少含"关联子单/关联任务"；
-     封测启用时延伸到子 Lot/下游工序/客户交付。 -->
+     启用 domain gates 时按 gates 要求延伸到子对象、下游步骤或交付影响。 -->
 | 跳转步骤 | 起点 | 点击/查询动作 | 终点 | 预期可见信息 |
 
 ### 14.4 审计应答卡片（演示动线）

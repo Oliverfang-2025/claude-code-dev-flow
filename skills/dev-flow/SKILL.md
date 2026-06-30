@@ -3,13 +3,22 @@ owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
 description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Standard/full require test-doc-driven full P0 E2E and separate business closure verification; smoke tests are not enough. Triggers: '/dev-flow', '/dev-flow:*', 'Dev-flow:full', 'orchestrated dev workflow', '从设计开始', '完整流程', '完整E2E', '业务验证'. Skip for: single-line fixes, doc-only changes, exploration questions."
-version: "2.1.2"
+version: "2.2.1"
+phase_index: "phases/_index.yaml"
 ---
 
 # Dev-Flow: 通用开发全流程编排
 
-> 使用 `/dev-flow:{phase}` 触发对应阶段。13 个 phase，通过 flow-state 文件追踪进度。
+> 使用 `/dev-flow:{phase}` 触发对应阶段。Phase 元数据以 `phases/_index.yaml` 为单一真源，通过 flow-state 文件追踪进度。
 > dev-flow v2.0 起为多平台自包含插件：项目通过 `.dev-flow/config.md` 注入差异，本体不绑定具体技术栈，内置 superpowers 方法论。
+
+## Phase Index 单一真源
+
+`phases/_index.yaml` 是 phase 编号、slug、命令、skill、执行文件、描述、前置关系和 preset 链的权威来源。
+
+- 新增、删除、重命名或重排 phase 时，先改 `phases/_index.yaml`。
+- 子 skill frontmatter 保留 `phase_index_ref` 指针；解释性描述以 `_index.yaml` 为准。
+- 本文件中的阶段速查表、preset 链和下一步映射必须从 `_index.yaml` 同步；如有冲突，以 `_index.yaml` 为准。
 
 ## 项目配置加载（启动时第一步）
 
@@ -17,9 +26,10 @@ version: "2.1.2"
 
 1. `Read .dev-flow/config.md`（项目根目录）
 2. 解析 frontmatter（YAML）为变量字典 `config`
-3. 后续 Read phase / prompt 文件时，遇 `{{config.path.to.value}}` 占位符 → 用 config 替换
-4. 缓存解析结果，整个会话期内有效
-5. **记录 skill 安装路径**：确定本 skill 的安装根目录（即包含 `phases/`、`prompts/` 等子目录的目录），写入 flow-state 的 `skill_base` 字段。后续所有子 skill 的 `Read phases/NN.md`、`Read prompts/xxx.md` 等引用必须使用 `{skill_base}/phases/NN.md` 绝对路径，确保在 worktree 模式下路径不失效
+3. 如配置了 `environments`，按 `顶层配置 -> environments.base -> environments.${DEVFLOW_ENV}` 深度合并为有效配置；未配置时保持顶层配置不变
+4. 后续 Read phase / prompt 文件时，遇 `{{config.path.to.value}}` 占位符 → 用有效 config 替换
+5. 缓存解析结果，整个会话期内有效
+6. **记录 skill 安装路径**：确定本 skill 的安装根目录（即包含 `phases/`、`prompts/` 等子目录的目录），写入 flow-state 的 `skill_base` 字段。后续所有子 skill 的 `Read phases/NN.md`、`Read prompts/xxx.md` 等引用必须使用 `{skill_base}/phases/NN.md` 绝对路径，确保在 worktree 模式下路径不失效
 
 ### 配置缺失处理
 
@@ -50,51 +60,53 @@ Dev-flow is the orchestration layer. It must record concrete evidence instead of
 | **standard** | M：4-15 文件 / 1-2 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:standard` |
 | **full** | L：16+ 文件 / 3+ 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:full` |
 
-不确定时倾向 standard；新手首次使用建议 standard 或 full。quick 不是“跳过流程”，而是轻量流程：仍创建 design/plan/worktree/flow-state，但跳过设计专家评审、测试文档、E2E、merge-verify。
+不确定时倾向 standard；新手首次使用建议先 quick，再升级 standard/full。quick 不是“跳过流程”，而是轻量流程：仍创建 design/plan/worktree/flow-state，但跳过设计专家评审、测试文档、E2E、merge-verify。
 
-### 复杂度多维加权（封测/制造等行业启用时）
+### 复杂度多维加权（行业/项目自定义）
 
-默认路由按文件数（`config.complexity_thresholds`）。当 `config.complexity_factors` 任一为 true（状态机/工艺参数/批次追溯/设备联机），档位 **+1**（quick→standard, standard→full），最高 full，避免纯文件数低估领域复杂度。通用项目不填 `complexity_factors` → 行为不变（仍纯文件数路由）。
+默认路由按文件数（`config.complexity_thresholds`）。当 `config.complexity_factors.custom[]` 中任一项 `enabled: true` 时，按该项 `weight` 累加复杂度档位（默认 +1，quick→standard→full，最高 full），避免纯文件数低估领域复杂度。通用项目不填 `complexity_factors` → 行为不变（仍纯文件数路由）。
 
-| factor | 含义 | 触发档位 +1 |
-|--------|------|-----------|
-| `has_state_machine` | 含 Split/Merge/Rework 状态机 | 是 |
-| `involves_process_params` | 涉工艺参数/Recipe/ECN | 是 |
-| `involves_lot_traceability` | 涉批次追溯/血缘 | 是 |
-| `involves_device_integration` | 涉设备联机（SECS/GEM） | 是 |
+| 字段 | 含义 | 要求 |
+|------|------|------|
+| `custom[].id` | 项目自定义复杂度因子 ID | 稳定、可审计，例如 `domain_state_machine` |
+| `custom[].enabled` | 是否启用该因子 | `true` 时参与加权 |
+| `custom[].weight` | 加权档位 | 默认 1；不建议超过 2 |
+| `custom[].reason` | 为什么加权 | 写业务风险，不写行业硬编码字段名 |
 
-> 多个 factor 同时为 true 时累加，但封顶 full。详见 `.dev-flow.config.example.md §complexity_factors`。
+> 多个 custom factor 同时启用时累加，但封顶 full。详见 `.dev-flow.config.example.md §complexity_factors`。
 
 ## 阶段速查
 
-| # | 命令 | 做什么 | 独立可用 |
-|---|------|--------|---------|
-| 01 | `/dev-flow:design` | 交互式需求梳理 → 13 章设计文档 | 新任务起点 |
+> 同步自 `phases/_index.yaml`。更新 phase 元数据时，不要直接改表而忘记同步索引。
+
+| # | 命令 | 做什么 | 前置 / 独立性 |
+|---|------|--------|--------------|
+| 01 | `/dev-flow:design` | 交互式需求梳理，产出 13 章设计文档 | 新任务起点 |
 | 02 | `/dev-flow:review` | 4 专家并行评审设计文档 | 需 01 |
-| 03 | `/dev-flow:test-doc` | 设计文档 → 测试用例 + 幂等数据 SQL | 需 02 |
-| 04 | `/dev-flow:plan` | 防幻觉核实 + 任务级实施计划 | 需 03 |
-| 05 | `/dev-flow:worktree` | 隔离 git worktree + 环境初始化 | 需 04 |
-| 06 | `/dev-flow:implement` | 按计划执行代码修改，模块级编译验证 | 需 05 |
-| 07 | `/dev-flow:code-review` | 5 专家并行审 git diff（4 技术域 + 质量审计），Critical 自动修复 | **任意阶段触发** |
-| 08 | `/dev-flow:e2e` | 测试文档 → Playwright → 执行 → 报告 | 需 07 |
-| 08b | `/dev-flow:verify` | 业务闭环验证（审计/动线/对齐/数据） | 需 08 |
-| 09 | `/dev-flow:merge-verify` | 合并回主工作区 + 1 轮 review/E2E | 需 08b |
-| 10 | `/dev-flow:commit` | 原子提交拆分（不 push）| 需 09 |
-| 11 | `/dev-flow:update` | 检查 + 安装 dev-flow 更新 | 独立 |
-| 12 | `/dev-flow:submit-learnings` | learning 数据提交 PR | Phase 10 后可选 |
+| 03 | `/dev-flow:test-doc` | 设计文档生成测试用例、幂等数据 SQL 和验收映射 | 需 02 |
+| 04 | `/dev-flow:plan` | 防幻觉核实，产出任务级实施计划 | quick 需 01；standard/full 需 03 |
+| 05 | `/dev-flow:worktree` | 创建隔离 git worktree 并初始化环境 | 需 04 |
+| 06 | `/dev-flow:implement` | 按计划执行代码修改并做模块级编译验证 | 需 05 |
+| 07 | `/dev-flow:code-review` | 5 专家并行审查 git diff，Critical 自动修复 | 编排中需 06；也可手动触发 |
+| 08 | `/dev-flow:e2e` | 消费测试文档生成并执行 Playwright E2E，输出报告 | 需 07 |
+| 08b | `/dev-flow:verify` | 业务闭环验证，核对审计路径、用户动线、前后端和数据闭环 | 需 08 |
+| 09 | `/dev-flow:merge-verify` | worktree 合并回主工作区并执行最终 review/E2E 验证 | 需 08b |
+| 10 | `/dev-flow:commit` | 原子提交拆分，不自动 push | quick 需 07；standard/full 需 09 |
+| 11 | `/dev-flow:update` | 检查并安装 dev-flow 更新 | 独立 |
+| 12 | `/dev-flow:submit-learnings` | 经验数据去重，合并到 learnings 并提交 | Phase 10 后推荐 |
 
 ## 内置能力库
 
 dev-flow v2.0 自包含，不依赖外部 superpowers 插件。所有能力内嵌于子 skill 中：
 
-| Verifiers（主动验证）| `verifiers/` | build / quality-gate / schema-preflight |
-| Patterns（按 stack 启用）| `patterns/` | orm/mybatis · frontend/vue2-element · backend/ruoyi-error · language/jdk8-compat · workflow/{fullstack-module,coding-standards} |
+| Verifiers（主动验证）| `verifiers/` | build / quality-gate / schema-preflight / frontend-audit |
+| Patterns（按 stack 启用）| `patterns/` | orm/mybatis · frontend/{vue2-element,vue3,react} · backend/ruoyi-error · language/jdk8-compat · workflow/{fullstack-module,coding-standards} |
 | Helpers（工具）| `helpers/` | module-nav · db-query · e2e-playwright-patterns |
 | E2E 测试 | `skills/dev-flow-e2e/` | Playwright 全流程 + 模板 |
 | 用户视角走查 | `skills/dev-flow-user-walkthrough/` | 角色旅程 · 按钮覆盖 · UX 启发式 · 修复计划 |
 | 插件贡献 | `skills/dev-flow-plugin-contribution/` | 上游分支边界判断 · 元数据验证 · MR 证据 |
 
-按 `{{config.stack.*}}` + `{{config.patterns_enabled}}` 启用对应内容。
+按 `{{config.stack.*}}` + `{{config.patterns_enabled}}` 启用对应内容。若 `patterns_enabled` 中存在 `<domain>/<pattern>` 或 `<domain>/*`，且 `patterns/<domain>/gates.md` 存在，则读取该 gates 文件追加本领域 gate、route、redline tests 和 complexity hints；核心流程不得直接写入领域专用规则。
 
 ## 执行流程
 
@@ -120,7 +132,7 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 | 代码审查 | 1 视角精简 | 1 轮 5 专家（含 audit） | 1 轮 5 专家（含 audit） + Critical 自动修复后再 1 轮抽查 |
 | E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
 | merge-verify 审查 | 跳过 | 1 轮 | 2 轮（同 code-review 模式）|
-| Phase 08b (verify) | 跳过 | 可选（非 gate）；**封测启用时（patterns_enabled 含 semicon/*）必选 gate** | 必选（gate） |
+| Phase 08b (verify) | 跳过 | 可选（非 gate）；领域 gates 注册为 hard gate 时必选 | 必选（gate） |
 | Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-10 不暂停 |
 
 子 skill 读取 preset 的方式：`Read flow-state → 提取 preset 字段 → 按 preset 选择对应行为分支`。
@@ -128,6 +140,8 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 ## 预设编排（Preset Orchestration）
 
 当用户触发 `/dev-flow:quick`、`/dev-flow:standard` 或 `/dev-flow:full` 时，**自动按序执行整条链**：
+
+> Preset phase 链同步自 `phases/_index.yaml.presets`。
 
 ```
 quick:    01 → 04 → 05 → 06 → 07 → 10
@@ -186,6 +200,8 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 5. 每个阶段完成时输出：`✅ Phase NN: {name} 完成 → 自动进入 Phase NN: {next_name}`
 
 ### preset 感知的下一步映射
+
+> 下一步映射由 `phases/_index.yaml.presets` 推导；新增或改名 phase 时先更新索引。
 
 | 当前阶段完成 | quick 下一步 | standard/full 下一步 |
 |-------------|-------------|---------------------|
@@ -267,7 +283,7 @@ These scripts are record-keeping helpers, not substitutes for engineering judgme
 
 ## 版本
 
-当前：2.1.2（2026-06-11 README 更新 + 全量编码修复）
+当前：2.2.1（2026-06-30 企业落地可信度加固）
 - v1.0.0 → v1.1.0：phase 自包含化（解外部 skill 调用）
 - v1.1.0 → v1.2.0：通用插件化（71 处硬编码 → 占位符；13 个 L1 skill 复刻）
 - v1.2.0 → v2.0.0：多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌 + 自包含
@@ -276,6 +292,8 @@ These scripts are record-keeping helpers, not substitutes for engineering judgme
 - v2.0.2 → v2.1.0：治理规则泛化（完成证据+澄清阈值+重构纪律+Feedback生命周期+产物路径+文档状态机）+ pre-commit hook
 - v2.1.0 → v2.1.1：技能目录 Unicode 归一化为 kebab-case + 专家组审计修复 9 项
 - v2.1.1 → v2.1.2：README 同步更新 + 全量编码修复
+- v2.1.2 → v2.2.0：可选行业 pattern + G7 数据完整性硬门 + fallback 治理规则
+- v2.2.0 → v2.2.1：状态层/doctor/pre-commit/CI/安全/可观测/DB/前后端门禁与上手路径加固
 
 安装路径（各平台）：
 - Claude Code: `.claude/skills/dev-flow/`

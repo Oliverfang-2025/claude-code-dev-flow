@@ -1,3 +1,15 @@
+---
+id: semicon/stdf-parser
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/stdf-parser
+external_authority_required: true
+---
+
 # STDF/ATDF 测试数据解析 Pattern
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/stdf-parser`。

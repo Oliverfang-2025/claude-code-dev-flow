@@ -1,7 +1,8 @@
 ---
 name: using-dev-flow
 description: "Use when starting any conversation involving development tasks. Establishes how to find and use dev-flow skills, requiring Skill tool invocation before ANY response. Triggers: '/dev-flow', 'dev-flow', '从设计开始', '完整流程', '新功能', '新模块', '修 bug', 'code review', '跑测试', '提交代码'. Skip for: single-line fixes, doc-only changes, exploration questions with no intent to implement."
-version: "2.1.2"
+version: "2.2.1"
+phase_index: "phases/_index.yaml"
 ---
 
 <SUBAGENT-STOP>
@@ -57,7 +58,7 @@ When a user message matches, invoke the most specific skill first:
 
 | User Intent | Skill | Priority |
 |-------------|-------|----------|
-| New feature / large change / "从设计开始" | `dev-flow:full` | Process |
+| Large change / explicitly full / "完整流程" | `dev-flow:full` | Process |
 | Standard feature (4-15 files) | `dev-flow:standard` | Process |
 | Quick fix (1-3 files) / "修 bug" | `dev-flow:quick` | Process |
 | Design / requirements | `dev-flow:design` | Process |
@@ -70,9 +71,11 @@ When a user message matches, invoke the most specific skill first:
 
 ## Three-Tier Preset Routing
 
+> Phase chains are summarized from `phases/_index.yaml`; when adding, renaming, or reordering phases, update the index first.
+
 | Preset | Files | Skills Executed | Gate 严格度 |
 |--------|-------|-----------------|------------|
-| **quick** (S) | 1-3 files, known pattern | design → plan → worktree → implement → code-review → commit | 轻量：1 视角 review，跳过 E2E/verify/merge-verify |
+| **quick/lite** (S) | 1-3 files, known pattern | design → plan → worktree → implement → code-review → commit | 轻量编排：不是一命令直改；1 视角 review，跳过 E2E/verify/merge-verify |
 | **standard** (M) | 4-15 files, 1-2 modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit | 标准：1 轮 review，P0+P1 门禁，verify 可选 |
 | **full** (L) | 16+ files, 3+ modules | design → review → test-doc → plan → worktree → implement → code-review → e2e → verify → merge-verify → commit | 最严：2 轮 review，P0+P1+P2 门禁，verify 必选 |
 
@@ -82,7 +85,7 @@ When a user message matches, invoke the most specific skill first:
 - 不得跳过任何阶段：跳过 = 违反 Iron Law
 - Gate 严格度提升：review 2 轮交叉验证、code-review Critical 修复后抽查、E2E P2 ≥ 80%、merge-verify 2 轮、verify 必选
 
-**How to choose:** When in doubt, use standard. First-time users should use standard or full. If quick scope exceeds 3 files, escalate to standard.
+**How to choose:** First-time users should start with quick/lite to learn the workflow, then move to standard/full. When scope is unclear, use standard. If quick scope exceeds 3 files, escalate to standard.
 ## Red Flags
 
 | Thought | Reality |

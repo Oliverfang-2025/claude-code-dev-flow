@@ -1,3 +1,15 @@
+---
+id: semicon/recipe-versioning
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/recipe-versioning
+external_authority_required: true
+---
+
 # Recipe 版本管理 Pattern（含 ECN 变更评估）
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/recipe-versioning` 且 `config.complexity_factors.involves_process_params == true`。

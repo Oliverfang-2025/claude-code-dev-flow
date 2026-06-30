@@ -1,7 +1,8 @@
 ---
 name: dev-flow:update
 description: "检查并安装dev-flow更新。Triggers: '/dev-flow:update', '更新 dev-flow', 'update dev-flow'. Merge: dev-flow phase 11."
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#11"
 ---
 
 # Update: dev-flow 版本更新

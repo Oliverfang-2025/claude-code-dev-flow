@@ -1,3 +1,15 @@
+---
+id: semicon/workstation-terminal
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/workstation-terminal
+external_authority_required: true
+---
+
 # 工位终端 Pattern（扫码枪焦点状态机）
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/workstation-terminal`。

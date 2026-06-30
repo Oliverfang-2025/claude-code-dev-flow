@@ -5,7 +5,7 @@
 
 ## 这份文档解决什么
 
-dev-flow 的 13 phase 面向"绿地新增功能"。但封测/制造项目大量工作是"系统集成"——对接 ERP/WMS/SAP/MES/设备/遗留系统。这类工作**不走 dev-flow 13 phase**，而用本方法论 + 专门工具（OpenAPI/AsyncAPI）。
+dev-flow 的 13 phase 面向"绿地新增功能"。但强领域/制造/集成项目大量工作是"系统集成"——对接 ERP/WMS/SAP/MES/设备/遗留系统。这类工作**不走 dev-flow 13 phase**，而用本方法论 + 专门工具（OpenAPI/AsyncAPI）。
 
 ## 接口契约定义模板
 
@@ -54,7 +54,7 @@ dev-flow 的 13 phase 面向"绿地新增功能"。但封测/制造项目大量�
 迁移类集成的标准流程（**不走 dev-flow 13 phase**）：
 
 1. **迁移评估**：源/目标 schema 差异 + 数据量 + 依赖关系 + 校验规则
-2. **双写期**（见 `patterns/semicon/online-migration.md` 双写思路）：
+2. **双写期**（见 `patterns/db/online-migration.md` 双写思路）：
    - 写：同时写旧系统 + 新系统
    - 读：仍读旧系统
    - 校验：定时对账（旧聚合 == 新聚合）
@@ -81,6 +81,6 @@ dev-flow 的 13 phase 面向"绿地新增功能"。但封测/制造项目大量�
 
 ## 相关
 
-- 在线迁移技术：`patterns/semicon/online-migration.md`
-- 异步消息：`patterns/semicon/async-messaging.md`
-- 封测使用边界：`references/industry-osat.md`
+- 在线迁移技术：`patterns/db/online-migration.md`
+- 异步消息：`patterns/backend/messaging.md`
+- 行业扩展边界：`references/industry-plugin-guide.md`

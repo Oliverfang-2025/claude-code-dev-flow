@@ -38,8 +38,9 @@ Step 3: List changed files
 Step 4: Post-merge code review (1 round, max 3 fix iterations per review-strategy)
 Step 5: Post-merge E2E (1 round, P0+P1 must pass)
 Step 6: Update flow state
-Step 7: Prompt user
-Step 8: Capture learning
+Step 7: Cleanup worktree flow link
+Step 8: Prompt user
+Step 9: Capture learning
 ```
 
 ## Step-by-Step Instructions
@@ -120,13 +121,23 @@ If P0 fails → diagnose → fix → 回到 Step 3 重审修复部分（计入 3
 - Record review round result + E2E result
 - Record final verdict
 
-### Step 6: Prompt User
+### Step 6: Cleanup Worktree Flow Link
+
+清理主仓库中的 worktree flow-state 指针，避免后续同名分支误写旧状态：
+
+```bash
+python scripts/dev_flow_state.py cleanup-worktree-link \
+  --primary-repo-root {primary_repo_root} \
+  --branch {branch_name}
+```
+
+### Step 7: Prompt User
 
 ```
 合并验证完成，建议下一步: /dev-flow:commit
 ```
 
-### Step 7: Capture Learning
+### Step 8: Capture Learning
 
 Record to flow-state's learning section:
 - Merge conflict patterns
@@ -142,6 +153,7 @@ Merge conflict → pause for manual resolution
 Review finds Critical → fix → go back to Step 3 (max 3 rounds)
 E2E failure → diagnose fix → go back to Step 3 then re-run Step 4
 3 轮后仍 Critical → escalate to user（Claude Code: AskUserQuestion；Codex: 直接提问）
+stale in_progress → generate RESUME.md, rerun merge/compile/review/E2E evidence for the current Phase, then continue unverified checkpoint tasks
 ```
 
 ## Gate Conditions

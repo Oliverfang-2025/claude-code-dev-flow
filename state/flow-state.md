@@ -6,11 +6,15 @@
 > test-doc: PLAN/{YYYYMMDD_NN}_xxx-test-plan.md
 > plan-doc: PLAN/{YYYYMMDD_NN}_xxx-plan.md
 > worktree: {worktree路径，创建后填写}
+> primary_repo_root: {primary_repo_root}
+> flow_state_abs_path: {flow_state_abs_path}
+> skill_base: {skill_base}
 > preset: {quick|standard|full}
 
 ## Phase Status
 
 > Evidence-first machine-readable status table. `completed` / `failed` / `skipped` rows must include non-empty Evidence.
+> 状态写入只能通过 `scripts/dev_flow_state.py update-phase`（或薄包装 `scripts/dev-flow-set-phase.ps1`）完成；不要手工编辑或用 PowerShell `Get-Content` / `Set-Content` 操作含中文状态文件。
 
 | # | Phase | Status | Evidence | Updated |
 |---|---|---|---|---|
@@ -34,9 +38,9 @@
 
 ### 每次会话策略
 0. **环境自检**（见下方），不通过则先修复环境
-1. 读本 flow-state → 找到**第一个非 completed 的 Phase**
+1. 读本 flow-state → 先找 `in_progress`（断点续跑）；没有 `in_progress` 时再找**第一个非 completed 的 Phase**
 2. 读 `plan-doc` 对应 Phase 的任务清单
-3. 按顺序执行该 Phase 全部 Task
+3. 按顺序执行该 Phase 全部 Task；每个 Task 完成代码或验证时追加 `.dev-flow-checkpoint/{flow-id}.json`
 4. 执行完毕后过 **验证门禁**（见下方）
 5. 验证通过 → commit → 更新本文件进度 → 检查下个 Phase
 6. 有下个 Phase → 更新状态指引 → **主动结束会话**（留给下次 loop）
@@ -92,6 +96,14 @@
 | 需求条目缺实现 | 补实现再 commit |
 | 改动了不该动的文件 | git checkout -- 还原 |
 | 浏览器交互走不通 | 修→重验（3轮）→ BLOCKED |
+| 检测到 stale `in_progress` | 生成 `RESUME.md`，从当前 Phase checkpoint 续跑；已 `code_done` 未 `verified` 的 Task 必须重跑 Gate |
+
+### 中断恢复
+
+- Phase 开始时先标记 `in_progress`，无需 evidence；结束时必须改为 `completed` / `failed` / `skipped` 并写 evidence。
+- checkpoint 写入 `.dev-flow-checkpoint/{flow-id}.json`，不污染 Phase Status 主表。
+- 恢复时先重跑当前 Phase 验证，再继续未完成 Task；绝不跳过已声明必需的验证。
+- E2E 恢复必须重跑整个 P0 套件。
 
 ### 容量与提交
 - 每次会话跑 **1 个 Phase**（≤40 任务）

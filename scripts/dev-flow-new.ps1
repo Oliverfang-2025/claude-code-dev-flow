@@ -8,36 +8,55 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-function Convert-ToSlug([string]$value) {
-    $slug = $value.Trim().ToLowerInvariant()
-    $slug = $slug -replace "[^a-z0-9\u4e00-\u9fa5]+", "-"
-    $slug = $slug.Trim("-")
-    if ([string]::IsNullOrWhiteSpace($slug)) { return "flow" }
-    if ($slug.Length -gt 40) { return $slug.Substring(0, 40).Trim("-") }
-    return $slug
+function Test-PythonCommand([string[]]$Command) {
+    if ($Command.Count -eq 0) { return $false }
+    $exe = $Command[0]
+    $prefixArgs = @()
+    if ($Command.Count -gt 1) {
+        $prefixArgs = $Command[1..($Command.Count - 1)]
+    }
+    & $exe @prefixArgs --version *> $null
+    return $LASTEXITCODE -eq 0
 }
 
-New-Item -ItemType Directory -Force -Path $PlanDir | Out-Null
+function Find-Python {
+    if (-not [string]::IsNullOrWhiteSpace($env:DEVFLOW_PYTHON)) {
+        $candidate = @($env:DEVFLOW_PYTHON)
+        if (Test-PythonCommand $candidate) { return $candidate }
+    }
 
-$date = Get-Date -Format "yyyyMMdd"
-$existing = Get-ChildItem -Path $PlanDir -Filter "$date`_*-flow-state.md" -File -ErrorAction SilentlyContinue
-$seq = "{0:D2}" -f (($existing | Measure-Object).Count + 1)
-$slug = Convert-ToSlug $Name
-$flowId = "$date`_$seq`_$slug"
-$target = Join-Path $PlanDir "$flowId-flow-state.md"
-$scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$skillRoot = Split-Path -Parent $scriptRoot
-$templatePath = Join-Path $skillRoot "state\flow-state.md"
+    foreach ($candidate in @("python3", "python")) {
+        $python = Get-Command $candidate -ErrorAction SilentlyContinue
+        if ($python) {
+            $command = @($python.Source)
+            if (Test-PythonCommand $command) { return $command }
+        }
+    }
 
-$content = Get-Content $templatePath -Raw -Encoding UTF8
-$content = $content.Replace("{YYYYMMDD_NN_short-name}", $flowId)
-$content = $content.Replace("{YYYYMMDD_NN}", $flowId)
-$content = $content.Replace("{功能名称}", $Name)
-$content = $content.Replace("{YYYY-MM-DD HH:mm:ss}", (Get-Date -Format "yyyy-MM-dd HH:mm:ss"))
-$content = $content.Replace("{日期}", (Get-Date -Format "yyyy-MM-dd HH:mm:ss"))
-$content = $content.Replace("{quick|standard|full}", $Preset)
+    $pyLauncher = Get-Command "py" -ErrorAction SilentlyContinue
+    if ($pyLauncher) {
+        $python = @($pyLauncher.Source, "-3")
+        if (Test-PythonCommand $python) { return $python }
+    }
 
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText((Resolve-Path $PlanDir).Path + [System.IO.Path]::DirectorySeparatorChar + "$flowId-flow-state.md", $content, $utf8NoBom)
+    throw "Python 3 is required to create dev-flow state."
+}
 
-Write-Output $target
+$ScriptPath = Join-Path $PSScriptRoot "dev_flow_state.py"
+$Arguments = @(
+    $ScriptPath,
+    "new",
+    "--name", $Name,
+    "--preset", $Preset,
+    "--plan-dir", $PlanDir
+)
+
+$Python = @(Find-Python)
+$PythonExe = $Python[0]
+$PythonPrefixArgs = @()
+if ($Python.Count -gt 1) {
+    $PythonPrefixArgs = $Python[1..($Python.Count - 1)]
+}
+
+& $PythonExe @PythonPrefixArgs @Arguments
+exit $LASTEXITCODE

@@ -1,7 +1,8 @@
 ---
 name: dev-flow:submit-learnings
 description: "经验数据去重、合并到 learnings 文件并提交（可选阶段）"
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#12"
 ---
 
 # Submit-Learnings: 学习数据提交

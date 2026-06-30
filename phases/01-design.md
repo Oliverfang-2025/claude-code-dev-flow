@@ -36,6 +36,8 @@ Create a flow-state tracking file:
 
 - **Path**: `PLAN/YYYYMMDD_NN_xxx-flow-state.md`
 - **Content**: Use the template from `state/flow-state.md`
+- **Tool**: use `scripts/dev_flow_state.py new` (or `scripts/dev-flow-new.ps1`) so creation is atomic and sequence-safe
+- **Anchors**: write `primary_repo_root` + `flow_state_abs_path` + `skill_base` as absolute paths with forward slashes at creation time
 - Initialize all workflow phases listed in `state/flow-state.md` (13 phases: 01-12 + 08b) with status `pending`
 - Set Phase 1 status to `in_progress`
 
@@ -59,7 +61,7 @@ Read `prompts/design-template.md` to get the output skeleton structure. This tem
 - Database: 查询实际 DB schema 确认字段名、约束、枚举
 - Frontend: Read 实际 Vue 文件确认组件名、API 调用、权限指令
 - 禁止凭记忆写代码引用 — 所有引用必须先确认
-- **领域规则来源核实（封测/强领域项目启用时，`config.patterns_enabled` 含领域 pattern）**：设计涉工艺参数/工序路由/合规规则/设备协议时，必须引用**外部权威源**（工艺规范文档/设备手册/客户规范/协议标准），在 §相关参考章节列出引用编号+来源类型+文档名+章节页码+内容摘要。禁止凭记忆/经验编造领域规则（如 SPC 判异阈值、SECS Stream/Function、ALCOA+ 条款必须引自权威文档）。
+- **领域规则来源核实（启用 `patterns/<domain>/gates.md` 时）**：设计涉专业参数、行业流程、合规规则或外部协议时，必须引用**外部权威源**（规范文档/设备手册/客户规范/协议标准），在 §相关参考章节列出引用编号+来源类型+文档名+章节页码+内容摘要。禁止凭记忆/经验编造领域规则。
 
 **UI/UX 设计系统**：涉及前端 UI 时，在 `§11a` 章节沿用项目现有 `{{config.ui_system.framework}}` + `{{config.ui_system.style}}` 约定，指定状态色（参考 `{{config.ui_system.state_colors}}`）和特性级别色。纯后端/DDL 变更标注 `§11a: N/A`。
 
@@ -73,6 +75,7 @@ Read `prompts/design-template.md` to get the output skeleton structure. This tem
 4. **线框图完整性**：每个页面有列表页 + 弹窗线框图
 5. **数据闭环验证 SQL**：包含可执行的数据流转验证
 6. **引用真实性**：所有引用的文件路径已确认存在
+7. **可观测性设计**：§12.5 已填写；无相关改动时写 N/A 和判断依据
 
 **如果 gate 未通过**：补充缺失内容，直到全部满足。
 
@@ -107,5 +110,6 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 - Data closure verification SQL included
 - All referenced file paths verified to exist
 - §11a UI/UX 设计系统已填充（纯后端变更除外，标注 N/A）
+- §12.5 可观测性已填充（无相关改动也必须写 N/A 和依据）
 
 

@@ -1,7 +1,8 @@
 ---
 name: dev-flow:e2e
 description: "测试文档→Playwright脚本→执行→报告"
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#08"
 ---
 
 # E2E: 端到端测试
@@ -146,7 +147,7 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 - 用户要求有头测试时，必须使用 headed 模式执行并保留视频、截图、错误上下文
 - **全屏强制**：有头模式下浏览器必须全屏启动（viewport: null + deviceScaleFactor: undefined + --start-maximized），确保完整展示 UI 页面，不允许小窗口执行
 - **模拟人工操作节奏（有头可观测模式默认值）**：有头模式（`config.e2e.mode: observe`，默认）下所有交互动作（点击、输入、选择、导航）必须模拟真实人工操作速度，每个动作间必须插入可见停顿。Playwright CLI 脚本必须配置 `slowMo ≥ {{config.e2e.slowmo_ms}}`（默认 500ms，下限 300ms），让用户能实时观察每一步操作过程。禁止瞬时批量执行导致操作无法被肉眼追踪
-- **性能回归模式（封测/性能敏感场景）**：`config.e2e.mode: performance` 时，切换 headless + slowMo=0 + 断言关键动作耗时 P95 < `config.e2e.perf_p95_ms`（默认 800ms）。此模式用于车间终端/大屏的性能验收，不做可观测性要求。详见 `helpers/e2e-playwright-patterns.md` 模式 12
+- **性能回归模式（性能敏感场景）**：`config.e2e.mode: performance` 时，切换 headless + slowMo=0 + 断言关键动作耗时 P95 < `config.e2e.perf_p95_ms`（默认 800ms）。此模式用于终端/大屏/高频操作的性能验收，不做可观测性要求。详见 `helpers/e2e-playwright-patterns.md` 模式 12
 - **MCP 工具驱动强制停顿（Iron Law，仅 observe 模式）**：当使用 Playwright MCP 工具（`browser_navigate` / `browser_click` / `browser_type` / `browser_fill_form` / `browser_select_option` / `browser_press_key` / `browser_hover` 等）直接驱动浏览器时，**每个动作执行完成后必须调用 `browser_wait_for` 或 `browser_take_screenshot` 插入可见停顿 ≥ slowMo 下限**，再执行下一个动作。MCP 工具没有 slowMo 概念、点完即过，不显式停顿 = 用户完全看不清操作过程。违反此条 = 违反门禁 #5（performance 模式豁免，因 headless 不可观测）
 - 执行结束必须输出失败聚类：环境问题、脚本交互问题、业务门禁问题、数据落库问题
 - 报告必须明确"阻断根因"和"下一步修复入口"，不允许只给表象错误
@@ -173,9 +174,11 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 
 ### 9. 实际 UI 文案观测门禁
 
-- 列表行按钮、弹窗按钮、确认框文案不得凭业务语义猜测，必须以源码、DOM 快照或错误上下文为准
-- 同一动作在"列表行 / 弹窗页脚 / 二次确认框"中可能使用不同文案，脚本必须分别建模
-- 若真实文案与预期不同，优先修正定位策略，不得误判为业务阻断
+- 定位优先级：`data-testid` / role+accessible name > i18n key 解析后的真实文案 > DOM 快照临时文本；禁止凭业务语义猜测按钮文案
+- 列表行按钮、弹窗按钮、确认框文案必须以源码、i18n 字典、DOM 快照或错误上下文为准，并在脚本注释或操作手册中记录来源
+- 多语言项目（`config.i18n.locales` 超过 1 个，或 `config.i18n.enabled=true`）必须记录 `locale -> i18n key -> resolved text`；缺 key / 缺 locale 文案优先判定为定位或实现阻断，不得误判为业务阻断
+- 同一动作在"列表行 / 弹窗页脚 / 二次确认框"中可能使用不同 key 或文案，脚本必须分别建模
+- 若真实文案与预期不同，优先改为 `data-testid` 或修正 i18n 解析/定位策略，再判断是否为业务问题
 
 ### 10. 环境重启后可达性复检门禁（E2E 特定部分）
 
@@ -242,13 +245,13 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 
 | 场景 | 规则 |
 |------|------|
-| Dialog 提交按钮 | 用候选集合（确定/保存/提交/确认），不绑死单文案 |
+| Dialog 提交按钮 | 优先 `data-testid`；多语言项目用 i18n key 解析候选文案；不得绑死单语言文案 |
 | 二次弹框处理 | 保存后先处理潜在二次弹框，再确保主弹窗关闭 |
 | 只读字段 | readonly/disabled 禁止 fill，必须走选择器触发 |
 | 行操作按钮 | 先选中/定位行再操作 |
 | 选择控件 | 禁止只做展开动作；必须选择具体项 + 选中态断言 |
 | 查询输入框 | 禁止默认首个输入框；必须按业务字段精确定位 |
-| 列表行按钮 | 必须按真实 UI 文案执行 |
+| 列表行按钮 | 优先 `data-testid` 或 role；按文案定位时必须使用当前 locale 解析后的真实文案 |
 | 导入动作 | 必须执行下载模板 -> 回填数据 -> 上传导入 |
 
 ### 断言规则

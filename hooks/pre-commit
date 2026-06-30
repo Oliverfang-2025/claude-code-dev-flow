@@ -15,12 +15,29 @@ if [ -z "$staged_files" ]; then
     exit 0
 fi
 
+if [ "${DEVFLOW_BYPASS:-}" = "1" ]; then
+    mkdir -p .dev-flow
+    ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date)
+    user=$(git config user.email 2>/dev/null || git config user.name 2>/dev/null || echo unknown)
+    branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)
+    reason=${DEVFLOW_BYPASS_REASON:-unspecified}
+    files=$(printf '%s\n' "$staged_files" | tr '\n' ',' | sed 's/,$//')
+    printf '%s user="%s" branch="%s" reason="%s" files="%s"\n' "$ts" "$user" "$branch" "$reason" "$files" >> .dev-flow/pre-commit-bypass.log
+    echo "DEVFLOW_BYPASS=1 set; dev-flow pre-commit checks bypassed."
+    echo "Audit log: .dev-flow/pre-commit-bypass.log"
+    exit 0
+fi
+
 # Check if Python is available
 PYTHON=""
-if command -v python3 >/dev/null 2>&1; then
-    PYTHON="python3"
-elif command -v python >/dev/null 2>&1; then
-    PYTHON="python"
+for candidate in python python3; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys" >/dev/null 2>&1; then
+        PYTHON="$candidate"
+        break
+    fi
+done
+if [ -z "$PYTHON" ] && command -v py >/dev/null 2>&1 && py -3 -c "import sys" >/dev/null 2>&1; then
+    PYTHON="py -3"
 fi
 
 errors=0
@@ -88,7 +105,10 @@ fi
 BLOCKED_ROOT_FILE_PATTERNS='.tmp-*.log logs-*.txt tmp-*.json tmp_*.json *.png *.jpg *.jpeg *.webp *.bmp'
 BLOCKED_PATH_PREFIXES='.playwright-mcp/ .tmp/ screenshots/ tmpfat tmpm tmpupd/ tomcat-temp/ tmp- tmp_'
 
-echo "$staged_files" | while IFS= read -r f; do
+old_ifs=$IFS
+IFS='
+'
+for f in $staged_files; do
     f=$(echo "$f" | tr -d '[:space:]')
     [ -z "$f" ] && continue
 
@@ -115,19 +135,79 @@ echo "$staged_files" | while IFS= read -r f; do
         done
     fi
 done
+IFS=$old_ifs
+
+devflow_block_incomplete_phase_commit() {
+    case "${DEVFLOW_BLOCK_INCOMPLETE_PHASE_COMMIT:-}" in
+        0|false|False|FALSE|no|No|NO)
+            return 1
+            ;;
+    esac
+    if [ -f ".dev-flow/config.md" ] && grep -Eq '^[[:space:]]*block_incomplete_phase_commit:[[:space:]]*(false|False|FALSE|0|no|No|NO)([[:space:]#]|$)' ".dev-flow/config.md"; then
+        return 1
+    fi
+    return 0
+}
 
 # =============================================================================
-# Layer 3: dev-flow status check (non-blocking warning)
+# Layer 3: dev-flow status check
 # =============================================================================
-FLOW_STATE_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E 'flow-state\.md$' || true)
+FLOW_STATE_FILES=$(printf '%s\n' "$staged_files" | grep -E 'flow-state\.md$' | grep -v -E '^state/flow-state\.md$' || true)
 
 if [ -n "$FLOW_STATE_FILES" ]; then
-    for fs in $FLOW_STATE_FILES; do
-        if grep -q 'status:.*\(in_progress\|pending\|failed\)' "$fs" 2>/dev/null; then
-            echo "WARNING: flow-state file has incomplete phases: $fs"
-            echo "         Make sure you are not committing before all phases are completed."
+    if devflow_block_incomplete_phase_commit; then
+        DEVFLOW_PHASE_GATE_MODE=block
+    else
+        DEVFLOW_PHASE_GATE_MODE=warn
+    fi
+    export DEVFLOW_PHASE_GATE_MODE
+
+    if [ -n "$PYTHON" ]; then
+        printf '%s\n' "$FLOW_STATE_FILES" | $PYTHON -c '
+import os
+import re
+import subprocess
+import sys
+
+mode = os.environ.get("DEVFLOW_PHASE_GATE_MODE", "block")
+prefix = "ERROR" if mode == "block" else "WARNING"
+failures = 0
+
+row_re = re.compile(r"^\|\s*([0-9]{2}[a-z]?)\s*\|\s*[^|]*\|\s*([A-Za-z_-]+)\s*\|", re.MULTILINE)
+preset_re = re.compile(r"^>\s*preset:\s*([^\r\n]+)", re.MULTILINE)
+
+for fs in [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]:
+    try:
+        raw = subprocess.check_output(["git", "show", ":" + fs], stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        continue
+
+    text = raw.decode("utf-8", errors="replace")
+    preset_match = preset_re.search(text)
+    preset = preset_match.group(1).strip().lower() if preset_match else "standard"
+    statuses = {phase.lower(): status.strip().lower() for phase, status in row_re.findall(text)}
+    required_phase = "07" if preset == "quick" else "09"
+    current = statuses.get(required_phase, "missing")
+
+    if current != "completed":
+        failures += 1
+        print(f"{prefix}: dev-flow commit gate failed for {fs}")
+        print(f"       Required Phase {required_phase} must be completed before commit (current: {current}).")
+        print("       Complete the phase, set commit.block_incomplete_phase_commit: false for a documented temporary exception,")
+        print("       or use DEVFLOW_BYPASS=1 with DEVFLOW_BYPASS_REASON for emergencies.")
+
+if failures and mode == "block":
+    sys.exit(1)
+' || errors=1
+    else
+        if [ "$DEVFLOW_PHASE_GATE_MODE" = "block" ]; then
+            echo "ERROR: Python is required for dev-flow flow-state commit gate."
+            echo "       Install python3/python or use DEVFLOW_BYPASS=1 with DEVFLOW_BYPASS_REASON for emergencies."
+            errors=1
+        else
+            echo "WARNING: Python missing; dev-flow flow-state commit gate skipped by config."
         fi
-    done
+    fi
 fi
 
 exit $errors

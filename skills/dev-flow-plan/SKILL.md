@@ -1,7 +1,8 @@
 ---
 name: dev-flow:plan
 description: "防幻觉核实 + 产出任务级实施计划。Triggers: '/dev-flow:plan', '做计划', 'plan', '实施计划'. Merge: superpowers:writing-plans v5.1.0 + dev-flow phase 04."
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#04"
 ---
 
 # Plan: 实施计划

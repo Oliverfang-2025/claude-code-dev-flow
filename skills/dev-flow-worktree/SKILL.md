@@ -1,7 +1,8 @@
 ---
 name: dev-flow:worktree
 description: "创建隔离git worktree + 环境初始化。Triggers: '/dev-flow:worktree', '建 worktree', '隔离开发'. Merge: superpowers:using-git-worktrees v5.1.0 + dev-flow phase 05."
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#05"
 ---
 
 # Worktree: 隔离开发环境
@@ -190,9 +191,10 @@ Read `{skill_base}/phases/05-worktree.md`，按指令执行：
 1. **Environment Detection** — Step 0 检测当前环境
 2. **Generate Branch Name** — 从实施计划提取描述
 3. **Create Worktree** — Claude Code: EnterWorktree; 其他: git worktree add
-4. **Environment Setup** — kill 旧进程 + npm/mvn install + 编译验证
-5. **Update Flow State** — Phase 05 → completed
-6. **Capture Learning** — 记录 worktree 经验
+4. **Write Session Links** — 调用 `scripts/dev_flow_state.py link-worktree` 写主仓库 `.worktrees/{branch}.flow-link` 和 worktree `.dev-flow-session.link`
+5. **Environment Setup** — kill 旧进程 + npm/mvn install + 编译验证
+6. **Update Flow State** — Phase 05 → completed；worktree 内更新必须经 `.dev-flow-session.link` 写回主仓库 flow-state
+7. **Capture Learning** — 记录 worktree 经验
 
 ### 平台适配
 

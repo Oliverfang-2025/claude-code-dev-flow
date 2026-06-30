@@ -85,19 +85,22 @@ For each scenario from Chapter 2, generate test cases:
 **Chain (CHAIN)** — End-to-end:
 - At least 1 full chain covering all P0 scenarios in sequence
 - Data flows from one scenario output to the next scenario input
-- **封测启用时（`config.patterns_enabled` 含 `semicon/*`）CHAIN 升级**：除顺序跑 P0 场景外，必须额外含：
-  - **反向追溯链**：给一个 die/Lot → 反查全部生产履历（见 `patterns/semicon/traceability-model.md` 向上追溯 SQL）
-  - **Split/Merge 数量守恒链**：Split → 子 Lot 加工 → Merge，全程数量守恒校验（见 `patterns/semicon/lot-state-machine.md`）
-  - **审计动线链**：一次状态变更 → 审计日志写入 → 链式哈希完整（见 `patterns/semicon/data-integrity.md`）
+- **领域 gates 启用时 CHAIN 升级**：除顺序跑 P0 场景外，读取已启用 `patterns/<domain>/gates.md` 的 `Route Rules` / `Redline Tests`，补充该领域要求的追溯、数量守恒、审计、合规或协议链路用例。
 
-### 用例分级（封测启用时增 P0-业务红线）
+**Unit (UNIT)** — Service / domain 核心方法:
+- 新增或修改的核心 Service/domain/use-case 方法至少 1 个 happy path 单测
+- 状态流转、权限、参数校验、并发冲突、异常分支至少 1 个 exception/boundary 单测
+- 标明 mock/stub 边界，不依赖真实外部 API/MQ/定时任务
+- 覆盖率目标引用 `verifiers/unit-coverage.md`，默认核心方法行覆盖率 >= 60%
 
-> 封测/强领域项目启用时，在 P0 之上新增 `P0-业务红线` 标记；通用项目保持 P0/P1/P2 不变。
+### 用例分级（领域 gates 启用时增 P0-业务红线）
+
+> 强领域项目启用 `patterns/<domain>/gates.md` 且声明 redline tests 时，在 P0 之上新增 `P0-业务红线` 标记；通用项目保持 P0/P1/P2 不变。
 
 | 级别 | 定义 | 失败影响 |
 |------|------|---------|
 | `P0` | 主链路阻断用例 | 任一失败则全流程 FAIL |
-| `P0-业务红线`（封测启用时） | 追溯完整/状态机零非法转移/审计可演示/数量守恒 | **任一失败即全流程 FAIL，不受 P0 通过率稀释** |
+| `P0-业务红线`（领域 gate 启用时） | 由 `patterns/<domain>/gates.md` 声明的追溯、状态、审计、数量、合规或协议红线 | **任一失败即全流程 FAIL，不受 P0 通过率稀释** |
 | `P1` | 重要支撑能力 | 允许失败但需记录风险，不得破坏数据链 |
 | `P2` | 可用性回归 | 可记 warning，不阻断主链 |
 
@@ -110,7 +113,7 @@ Each test case must include:
 ```markdown
 ### TC-S{scenario_nn}-{type}-{nnn}: {title}
 
-**Type**: {N|E|B|CHAIN}
+**Type**: {N|E|B|CHAIN|UNIT}
 **Priority**: {P0|P1|P2}
 **Preconditions**:
 - {precondition 1}
@@ -141,8 +144,9 @@ SELECT ... FROM ... WHERE ...;
 - `TYPE`: N (normal), E (exception), B (boundary)
 - `NNN`: sequential number within scenario and type
 - Chain tests: `TC-CHAIN-{NNN}`
+- Unit tests: `TC-UNIT-{module}-{NNN}`
 
-Examples: `TC-S01-N-001`, `TC-S01-E-001`, `TC-S02-B-001`, `TC-CHAIN-001`
+Examples: `TC-S01-N-001`, `TC-S01-E-001`, `TC-S02-B-001`, `TC-CHAIN-001`, `TC-UNIT-order-001`
 
 ### Step 5: Generate Summary Table
 
@@ -157,8 +161,9 @@ Create a summary table of all test cases:
 | TC-S01-E-001 | Scenario 1 | E | Validation failure | P0 | pending |
 | TC-S02-B-001 | Scenario 2 | B | Max capacity | P1 | pending |
 | TC-CHAIN-001 | All P0 | CHAIN | End-to-end chain | P0 | pending |
+| TC-UNIT-order-001 | OrderService | UNIT | approve happy path + invalid state | P0 | pending |
 
-**Totals**: {N} Normal, {N} Exception, {N} Boundary, {N} Chain = {Total} test cases
+**Totals**: {N} Normal, {N} Exception, {N} Boundary, {N} Chain, {N} Unit = {Total} test cases
 ```
 
 ### Step 6: Save Test Document
@@ -201,6 +206,7 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 - Every exception branch has a corresponding Exception test case
 - Every boundary condition has a corresponding Boundary test case
 - At least 1 CHAIN test case covering all P0 scenarios
+- 新增/修改的核心 Service/domain/use-case 方法有 TC-UNIT 单测用例
 - All test cases have DB verification SQL
 - Test base data SQL is idempotent (DELETE + INSERT or ON CONFLICT)
 - No test case has empty operation steps or missing expected responses

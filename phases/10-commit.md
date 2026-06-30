@@ -55,6 +55,27 @@ Categorize files by type:
 
 **硬性卡点**：未收到用户明确"提交"答复 → **不得**执行任何 `git commit` 命令；用户沉默 = 必须再次询问，禁止自主推进。
 
+### Step 1.6: pre-commit hook 硬门
+
+`scripts/install.sh` / `install.ps1` 会默认设置 `git config core.hooksPath .githooks` 并安装 dev-flow `pre-commit` hook。提交前必须确认 hook 仍启用：
+
+```bash
+git config --get core.hooksPath
+```
+
+Layer 3 的提交门槛：
+- quick preset：Phase 07 必须为 `completed`
+- standard/full preset：Phase 09 必须为 `completed`
+- `commit.block_incomplete_phase_commit` 默认 `true`；仅在 hook 误报、紧急热修且已记录负责人/原因时，才允许临时改为 `false`，提交后必须恢复
+
+紧急逃生口仅用于 hook 误报或生产紧急修复：
+
+```bash
+DEVFLOW_BYPASS=1 DEVFLOW_BYPASS_REASON="reason + approver" git commit ...
+```
+
+使用逃生口时 hook 会写入 `.dev-flow/pre-commit-bypass.log`。提交总结必须说明 bypass 原因，并在后续修复/复盘中消除根因。
+
 ### Step 2: Atomic Commit Splitting
 
 Follow the CLAUDE.md commit strategy. Create commits in this order:
@@ -260,6 +281,19 @@ Per CLAUDE.md, the following files must NOT be committed:
 - 设计文档缺失项
 
 #### 7.2 合并到 .dev-flow/learnings.md
+
+**唯一写入工具**：合并学习条目时必须调用 `scripts/dev_flow_state.py capture-learning`，不得手工编辑 `.dev-flow/learnings.md`：
+
+```bash
+python scripts/dev_flow_state.py capture-learning \
+  --learnings-file .dev-flow/learnings.md \
+  --phase {phase-NN} \
+  --experience "{learning}" \
+  --trigger "{trigger}" \
+  --prevention "{prevention}"
+```
+
+该命令会加文件锁、写入前脱敏，并在文件超过 500KB 或跨季度时自动归档到 `learnings.archive-{YYYYMM}.md`。若输出 `WARN: redacted ...`，提交摘要必须说明已脱敏。
 
 **增量去重规则**（严格执行）：
 

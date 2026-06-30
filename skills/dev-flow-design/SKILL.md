@@ -1,7 +1,8 @@
 ---
 name: dev-flow:design
 description: "交互式需求梳理，产出13章设计文档。Triggers: '/dev-flow:design', '需求梳理', '设计', '从设计开始', 'design', '新功能', '新模块'. Merge: superpowers:brainstorming v5.1.0 + dev-flow phase 01."
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#01"
 ---
 
 # Design: 需求梳理与设计文档

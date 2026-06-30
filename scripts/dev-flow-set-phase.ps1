@@ -6,80 +6,77 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet("pending", "in_progress", "completed", "failed", "skipped")]
     [string]$Status,
-    [string]$Evidence = ""
+    [string]$Evidence = "",
+    [string]$PlanDir = "PLAN",
+    [string]$Branch = ""
 )
 
 $ErrorActionPreference = "Stop"
 
-function Get-LatestStateFile {
-    $file = Get-ChildItem -Path "PLAN" -Filter "*-flow-state.md" -File -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1
-    if (-not $file) { throw "No flow-state file found. Create one with dev-flow-new.ps1." }
-    return $file.FullName
+function Test-PythonCommand([string[]]$Command) {
+    if ($Command.Count -eq 0) { return $false }
+    $exe = $Command[0]
+    $prefixArgs = @()
+    if ($Command.Count -gt 1) {
+        $prefixArgs = $Command[1..($Command.Count - 1)]
+    }
+    & $exe @prefixArgs --version *> $null
+    return $LASTEXITCODE -eq 0
 }
 
-if ([string]::IsNullOrWhiteSpace($StateFile)) {
-    $StateFile = Get-LatestStateFile
+function Find-Python {
+    if (-not [string]::IsNullOrWhiteSpace($env:DEVFLOW_PYTHON)) {
+        $candidate = @($env:DEVFLOW_PYTHON)
+        if (Test-PythonCommand $candidate) { return $candidate }
+    }
+
+    foreach ($candidate in @("python3", "python")) {
+        $python = Get-Command $candidate -ErrorAction SilentlyContinue
+        if ($python) {
+            $command = @($python.Source)
+            if (Test-PythonCommand $command) { return $command }
+        }
+    }
+
+    $pyLauncher = Get-Command "py" -ErrorAction SilentlyContinue
+    if ($pyLauncher) {
+        $python = @($pyLauncher.Source, "-3")
+        if (Test-PythonCommand $python) { return $python }
+    }
+
+    throw "Python 3 is required to update dev-flow state."
 }
 
-if (-not (Test-Path $StateFile)) {
-    throw "State file not found: $StateFile"
+$terminalStatuses = @("completed", "failed", "skipped")
+if ($terminalStatuses -contains $Status -and [string]::IsNullOrWhiteSpace($Evidence)) {
+    throw "Phase status '$Status' requires non-empty -Evidence."
 }
 
-if (($Status -eq "completed" -or $Status -eq "failed" -or $Status -eq "skipped") -and [string]::IsNullOrWhiteSpace($Evidence)) {
-    throw "Phase status '$Status' requires non-empty -Evidence. Record the command/result, blocker, or Oliver-visible skip reason."
+$ScriptPath = Join-Path $PSScriptRoot "dev_flow_state.py"
+$Arguments = @(
+    $ScriptPath,
+    "update-phase",
+    "--phase", $Phase,
+    "--status", $Status,
+    "--plan-dir", $PlanDir
+)
+
+if (-not [string]::IsNullOrWhiteSpace($StateFile)) {
+    $Arguments += @("--state-file", $StateFile)
+}
+if (-not [string]::IsNullOrWhiteSpace($Evidence)) {
+    $Arguments += @("--evidence", $Evidence)
+}
+if (-not [string]::IsNullOrWhiteSpace($Branch)) {
+    $Arguments += @("--branch", $Branch)
 }
 
-if ($Status -eq "skipped" -and $Evidence -notmatch "(?i)risk|风险|Oliver|accepted|接受|blocker|阻塞|not applicable|不适用") {
-    throw "Skipped phases require evidence that names the reason and visible risk/acceptance."
+$Python = @(Find-Python)
+$PythonExe = $Python[0]
+$PythonPrefixArgs = @()
+if ($Python.Count -gt 1) {
+    $PythonPrefixArgs = $Python[1..($Python.Count - 1)]
 }
 
-$phaseKeys = @{
-    "1" = "01"; "01" = "01"
-    "2" = "02"; "02" = "02"
-    "3" = "03"; "03" = "03"
-    "4" = "04"; "04" = "04"
-    "5" = "05"; "05" = "05"
-    "6" = "06"; "06" = "06"
-    "7" = "07"; "07" = "07"
-    "8" = "08"; "08" = "08"
-    "08b" = "08b"
-    "9" = "09"; "09" = "09"
-    "10" = "10"
-    "11" = "11"
-    "12" = "12"
-}
-
-$phaseNames = @{
-    "01" = "Design"
-    "02" = "Design Review"
-    "03" = "Test Plan"
-    "04" = "Implementation Plan"
-    "05" = "Worktree"
-    "06" = "Implement"
-    "07" = "Code Review"
-    "08" = "E2E"
-    "08b" = "Business Closure Verify"
-    "09" = "Merge Verify"
-    "10" = "Commit"
-    "11" = "Toolkit Update"
-    "12" = "Learning Capture"
-}
-
-$phaseText = $phaseKeys[$Phase]
-$updated = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-$replacement = "| $phaseText | $($phaseNames[$phaseText]) | $Status | $Evidence | $updated |"
-
-$content = Get-Content $StateFile -Raw
-$pattern = "(?m)^\| $phaseText \| [^|]+ \| [^|]+ \| [^|]* \| [^|]* \|$"
-if ($content -notmatch $pattern) {
-    throw "Phase row not found for phase $phaseText in $StateFile. Use the current flow-state template."
-}
-
-$content = [regex]::Replace($content, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $replacement }, 1)
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText((Resolve-Path $StateFile).Path, $content, $utf8NoBom)
-
-Write-Output "Updated phase $phaseText -> $Status"
-Write-Output "State: $StateFile"
+& $PythonExe @PythonPrefixArgs @Arguments
+exit $LASTEXITCODE

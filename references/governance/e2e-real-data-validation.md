@@ -23,7 +23,7 @@ E2E 用例必须按角色组织，每个角色有独立测试账号：
 
 > 项目应按行业域替换账号语义：
 > - DCC 类项目：author/dcc/reader
-> - 封测类项目：pe（工艺工程师）/ee（设备工程师）/qe（质量工程师）/operator（操作员）/planner（计划员）/customer_audit（客户审计）
+> - 强领域项目：domain_expert（领域专家）/quality_owner（质量负责人）/operator（操作员）/auditor（审计员）等，按 `patterns/<domain>/gates.md` 调整
 > - 其他域：按 config.test_accounts 自定义
 
 ## 探测优先

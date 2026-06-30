@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bump-version.sh — Multi-file version sync for dev-flow
-# Usage: bash scripts/bump-version.sh [major|minor|patch] [--dry-run] [--sync-superpowers <path>]
+# Usage: bash scripts/bump-version.sh [major|minor|patch] [--dry-run] [--sync-current] [--validate-only] [--sync-superpowers <path>]
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,15 +8,35 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 CONFIG="$ROOT_DIR/.version-bump.json"
 
 # Parse arguments
-BUMP_TYPE="${1:-patch}"
+BUMP_TYPE="patch"
 DRY_RUN=false
+SYNC_CURRENT=false
+VALIDATE_ONLY=false
 SYNC_SP_PATH=""
+usage() {
+  echo "Usage: bump-version.sh [major|minor|patch] [--dry-run] [--sync-current] [--validate-only] [--sync-superpowers <path>]" >&2
+}
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=true ;;
-    --sync-superpowers) shift; SYNC_SP_PATH="${1:-}" ;;
+    --sync-current) SYNC_CURRENT=true ;;
+    --validate-only) VALIDATE_ONLY=true ;;
+    --sync-superpowers)
+      shift
+      if [ $# -eq 0 ] || [ -z "${1:-}" ]; then
+        echo "ERROR: --sync-superpowers requires a path" >&2
+        usage
+        exit 1
+      fi
+      SYNC_SP_PATH="$1"
+      ;;
     major|minor|patch) BUMP_TYPE="$1" ;;
+    *)
+      echo "ERROR: Unknown argument: $1" >&2
+      usage
+      exit 1
+      ;;
   esac
   shift
 done
@@ -26,114 +46,159 @@ if [ ! -f "$CONFIG" ]; then
   exit 1
 fi
 
-# Python 可用性前置检查
-if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then
+PYTHON_BIN=""
+for candidate in python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import json, re, sys" >/dev/null 2>&1; then
+    PYTHON_BIN="$candidate"
+    break
+  fi
+done
+
+if [ -z "$PYTHON_BIN" ]; then
   echo "ERROR: python3 or python is required but not found." >&2
   exit 1
 fi
 
-# Get current version
-CURRENT=$(python3 -c "import json; print(json.load(open('$CONFIG'))['currentVersion'])" || \
-           python -c "import json; print(json.load(open('$CONFIG'))['currentVersion'])")
-
-if [ -z "$CURRENT" ]; then
-  echo "ERROR: Could not parse currentVersion from .version-bump.json"
-  exit 1
-fi
-
-# Calculate new version
-IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
-case "$BUMP_TYPE" in
-  major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
-  minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
-  patch) PATCH=$((PATCH + 1)) ;;
-  *) echo "Usage: $0 [major|minor|patch] [--dry-run]"; exit 1 ;;
-esac
-NEW_VERSION="$MAJOR.$MINOR.$PATCH"
-
-echo "Bumping version: $CURRENT → $NEW_VERSION"
-if [ "$DRY_RUN" = true ]; then
-  echo "[DRY RUN] No files will be modified."
-fi
-
-# Get files list from config
-FILES=$(python3 -c "
+export ROOT_DIR CONFIG BUMP_TYPE DRY_RUN SYNC_CURRENT VALIDATE_ONLY
+"$PYTHON_BIN" <<'PY'
 import json
-cfg = json.load(open('$CONFIG'))
-for f in cfg.get('files', []):
-    print(f['path'])
-" || python -c "
-import json
-cfg = json.load(open('$CONFIG'))
-for f in cfg.get('files', []):
-    print(f['path'])
-")
+import os
+import re
+import sys
+from pathlib import Path
 
-if [ -z "$FILES" ]; then
-  echo "WARNING: No files listed in .version-bump.json. Nothing to bump."
-fi
+root = Path(os.environ["ROOT_DIR"])
+config_path = Path(os.environ["CONFIG"])
+bump_type = os.environ["BUMP_TYPE"]
+dry_run = os.environ["DRY_RUN"] == "true"
+sync_current = os.environ["SYNC_CURRENT"] == "true"
+validate_only = os.environ["VALIDATE_ONLY"] == "true"
 
-while IFS= read -r rel_path; do
-  [ -z "$rel_path" ] && continue
-  file="$ROOT_DIR/$rel_path"
-  if [ ! -f "$file" ]; then
-    echo "  SKIP: $rel_path (not found)"
-    continue
-  fi
 
-  # Check if this file has a custom linePattern
-  LINE_PATTERN=$(python3 -c "
-import json
-cfg = json.load(open('$CONFIG'))
-for f in cfg.get('files', []):
-    if f['path'] == '$rel_path' and 'linePattern' in f:
-        print(f['linePattern'])
-        break
-" || python -c "
-import json
-cfg = json.load(open('$CONFIG'))
-for f in cfg.get('files', []):
-    if f['path'] == '$rel_path' and 'linePattern' in f:
-        print(f['linePattern'])
-        break
-")
+def fail(message: str) -> None:
+    print(f"ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
 
-  if [ "$DRY_RUN" = true ]; then
-    echo "  WOULD UPDATE: $rel_path ($CURRENT → $NEW_VERSION)"
-  else
-    if [ -n "$LINE_PATTERN" ]; then
-      # Use linePattern for YAML-style files (e.g., ^version: → version: "NEW")
-      if [[ "$(uname)" == "Darwin" ]]; then
-        sed -i '' "s/\\(${LINE_PATTERN}\\) \"${CURRENT}\"/\\1 \"${NEW_VERSION}\"/g" "$file"
-      else
-        sed -i "s/\\(${LINE_PATTERN}\\) \"${CURRENT}\"/\\1 \"${NEW_VERSION}\"/g" "$file"
-      fi
-    else
-      # Default JSON pattern
-      if [[ "$(uname)" == "Darwin" ]]; then
-        sed -i '' "s/\"version\": \"$CURRENT\"/\"version\": \"$NEW_VERSION\"/g" "$file"
-        sed -i '' "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$file"
-      else
-        sed -i "s/\"version\": \"$CURRENT\"/\"version\": \"$NEW_VERSION\"/g" "$file"
-        sed -i "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$file"
-      fi
-    fi
-    echo "  UPDATED: $rel_path"
-  fi
-done <<< "$FILES"
 
-# Update .version-bump.json itself
-if [ "$DRY_RUN" = false ]; then
-  if [[ "$(uname)" == "Darwin" ]]; then
-    sed -i '' "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$CONFIG"
-  else
-    sed -i "s/\"currentVersion\": \"$CURRENT\"/\"currentVersion\": \"$NEW_VERSION\"/g" "$CONFIG"
-  fi
-  echo "  UPDATED: .version-bump.json"
-fi
+def load_config() -> dict:
+    try:
+        return json.loads(config_path.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        fail(f"could not parse .version-bump.json: {exc}")
 
-echo ""
-echo "Version bump complete: $CURRENT → $NEW_VERSION"
+
+def calculate_version(current: str) -> str:
+    try:
+        major, minor, patch = [int(part) for part in current.split(".")]
+    except ValueError:
+        fail(f"invalid currentVersion: {current}")
+    if bump_type == "major":
+        return f"{major + 1}.0.0"
+    if bump_type == "minor":
+        return f"{major}.{minor + 1}.0"
+    if bump_type == "patch":
+        return f"{major}.{minor}.{patch + 1}"
+    fail("Usage: bump-version.sh [major|minor|patch] [--dry-run] [--sync-current]")
+    raise AssertionError("unreachable")
+
+
+def read_version(entry: dict) -> str:
+    path = root / entry["path"]
+    if not path.exists():
+        fail(f"{entry['path']} listed in .version-bump.json but file is missing")
+    text = path.read_text(encoding="utf-8-sig")
+    if "linePattern" in entry:
+        match = re.search(rf"(?m){entry['linePattern']}\s+\"?([^\"\s]+)\"?", text)
+        if not match:
+            fail(f"{entry['path']} has no version line matching {entry['linePattern']!r}")
+        return match.group(1)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        fail(f"{entry['path']} is not valid JSON: {exc}")
+    field = entry.get("field", "version")
+    if field not in data:
+        fail(f"{entry['path']} missing JSON field {field!r}")
+    return str(data[field])
+
+
+def write_version(entry: dict, old: str, new: str) -> None:
+    path = root / entry["path"]
+    text = path.read_text(encoding="utf-8-sig")
+    if "linePattern" in entry:
+        pattern = re.compile(rf"(?m)({entry['linePattern']})\s+\"?{re.escape(old)}\"?")
+        updated, count = pattern.subn(rf'\1 "{new}"', text, count=1)
+    else:
+        field = re.escape(entry.get("field", "version"))
+        pattern = re.compile(rf'("{field}"\s*:\s*)"{re.escape(old)}"')
+        updated, count = pattern.subn(rf'\1"{new}"', text, count=1)
+    if count != 1:
+        fail(f"{entry['path']} did not contain expected version {old}; aborting")
+    path.write_text(updated, encoding="utf-8", newline="\n")
+
+
+def validate_versions(cfg: dict, expected: str) -> None:
+    failures = []
+    for entry in cfg.get("files", []):
+        actual = read_version(entry)
+        if actual != expected:
+            failures.append(f"{entry['path']}: expected {expected}, found {actual}")
+    if failures:
+        print("Version validation failed:", file=sys.stderr)
+        for item in failures:
+            print(f"  {item}", file=sys.stderr)
+        raise SystemExit(1)
+
+
+cfg = load_config()
+current = str(cfg.get("currentVersion", ""))
+if not current:
+    fail("currentVersion missing in .version-bump.json")
+
+if not cfg.get("files"):
+    fail("no files listed in .version-bump.json")
+
+if validate_only:
+    validate_versions(cfg, current)
+    print(f"Version validation passed: {current}")
+    raise SystemExit(0)
+
+if sync_current:
+    target = current
+    print(f"Syncing version entries to currentVersion: {target}")
+else:
+    validate_versions(cfg, current)
+    target = calculate_version(current)
+    print(f"Bumping version: {current} -> {target}")
+
+if dry_run:
+    print("[DRY RUN] No files will be modified.")
+    for entry in cfg["files"]:
+        print(f"  WOULD UPDATE: {entry['path']} ({current} -> {target})")
+    raise SystemExit(0)
+
+for entry in cfg["files"]:
+    actual = read_version(entry)
+    if actual == target:
+        print(f"  OK: {entry['path']} ({target})")
+        continue
+    expected_old = actual if sync_current else current
+    write_version(entry, expected_old, target)
+    print(f"  UPDATED: {entry['path']} ({actual} -> {target})")
+
+if not sync_current:
+    cfg["currentVersion"] = target
+    config_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print("  UPDATED: .version-bump.json")
+
+cfg_after = load_config()
+validate_versions(cfg_after, target)
+if str(cfg_after.get("currentVersion")) != target:
+    fail(f".version-bump.json currentVersion did not update to {target}")
+
+print("")
+print(f"Version sync complete: {current} -> {target}")
+PY
 
 # Sync superpowers (future use)
 if [ -n "$SYNC_SP_PATH" ]; then

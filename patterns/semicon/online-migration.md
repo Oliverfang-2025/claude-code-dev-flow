@@ -1,69 +1,50 @@
-# 在线迁移 Pattern（CREATE INDEX CONCURRENTLY + 分批 backfill + 双写灰度）
+---
+id: semicon/online-migration
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/online-migration
+external_authority_required: true
+---
+
+# 封测在线迁移 Pattern（die/param_measurement 行业补充）
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/online-migration`。
-> 适用场景：封测大表（die/param_measurement 千万-亿级）在线 schema 变更与数据迁移，不停机。
+> 通用在线 DDL、分批 backfill、双写切换见 `patterns/db/online-migration.md`；本文件只描述封测大表和测试数据特例。
 
-## 适用场景
+## 行业大表
 
-- 大表加索引/加列/改类型
-- 数据回填（新增非空列填默认值）
-- 表结构重构（拆表/合并）双写灰度切换
+| 表/数据 | 规模特征 | 迁移注意点 |
+|---------|----------|------------|
+| `die` | 单 Lot/wafer 可达数万 die | 按 lot_id/wafer_id/die_id 分片回填 |
+| `param_measurement` | 数十到数百参数 × die | 优先列存/分区；避免在线宽表重写 |
+| `stdf_raw_file` | 大文件和解析状态 | 保留原始文件 hash，不破坏可追溯 |
+| `spc_point` | 时间序列持续增长 | 按时间分区，索引在线创建 |
 
-## 编号步骤
+## die/param 回填规则
 
-1. **索引并发建**（PostgreSQL）：`CREATE INDEX CONCURRENTLY` 不锁表，但耗时长；禁止在生产用普通 `CREATE INDEX`（锁写）
-2. **加列分两步**：
-   ```sql
-   -- Step1: 加列（可空，瞬时，不锁表）
-   ALTER TABLE die ADD COLUMN new_col VARCHAR(32);
-   -- Step2: 分批 backfill 默认值（小事务，不锁）
-   -- Step3:（如需非空）backfill 完后加 NOT NULL 约束
-   ```
-3. **分批 backfill**：按主键分片，每批 N 千行小事务，避免长事务锁 + WAL 暴涨
-   ```sql
-   -- 循环直到影响 0 行
-   UPDATE die SET new_col = compute_default(id)
-   WHERE id BETWEEN :start AND :start+:batch
-     AND new_col IS NULL;
-   ```
-4. **改类型用双写**（破坏性变更）：
-   - 加新列（新类型）→ 双写新旧列 → backfill 新列 → 读切到新列 → 验证 → 删旧列
-   - 禁止直接 `ALTER COLUMN TYPE`（锁全表 + 重写）
-5. **灰度切换表结构**（拆表场景）：
-   - 双写期：同时写旧表 + 新表
-   - 校验期：对账（旧表聚合 == 新表聚合）
-   - 切读：读改到新表（灰度 10%→100%）
-   - 清理：停旧表写 + 删旧表
-6. **回滚预案**：每步都可回滚（双写期间删新列即可；切读后改回旧表读）
+1. **分片键**：优先按 `lot_id + wafer_id + die_id`，不要用 OFFSET。
+2. **良率口径不变**：迁移期间旧/新表聚合良率必须一致，误差阈值在设计文档写明。
+3. **STDF 原始链路**：拆表/迁移后仍能从加工记录追溯到原始 STDF 文件和解析批次。
+4. **切读灰度**：报表/大屏读新表前先抽样对账；客户门户先小流量灰度。
+5. **不可逆清理延后**：旧列/旧表保留至少一个观察窗口，确认无客户追溯需求后再归档。
 
-## 伪代码（分批 backfill）
+## 对账示例
 
-```python
-def backfill(conn, batch=5000):
-    cur = conn.cursor()
-    while True:
-        n = cur.execute("""
-            UPDATE die SET new_col = left(bin::text, 2)
-            WHERE die_id IN (
-                SELECT die_id FROM die WHERE new_col IS NULL LIMIT %s FOR UPDATE SKIP LOCKED
-            )
-        """, (batch,))
-        conn.commit()
-        if cur.rowcount == 0: break
-        time.sleep(0.1)  # 抑制负载
+```sql
+SELECT lot_id, wafer_id, COUNT(*) die_qty, SUM(CASE WHEN pass_flag=1 THEN 1 ELSE 0 END) pass_qty
+FROM new_die_measurement
+WHERE lot_id = :lot_id
+GROUP BY lot_id, wafer_id;
 ```
 
-## 关键陷阱
-
-| 陷阱 | 触发 | 修复 |
-|------|------|------|
-| 锁表 | 生产 CREATE INDEX（非 CONCURRENTLY）| CONCURRENTLY |
-| 长事务 | 单大事务 backfill | 分批小事务 |
-| WAL 暴涨 | 批太大 | 小批 + sleep 抑制 |
-| 类型改失败 | 直接 ALTER TYPE | 双写新列 |
-| 双写不一致 | 切读前未对账 | 强制对账校验 |
+对比旧表同口径结果，差异必须在切读前关闭。
 
 ## 关联
 
-- schema 变更走 design-template §13 数据库变更脚本
-- 破坏性变更标注 `[ALTER-TYPE]`/`[DROP]`（见 `references/governance/schema-preflight.md`）
+- 通用在线迁移：`patterns/db/online-migration.md`
+- STDF 数据来源：`patterns/semicon/stdf-parser.md`
+- 海量表格：`patterns/semicon/bigdata-table.md`

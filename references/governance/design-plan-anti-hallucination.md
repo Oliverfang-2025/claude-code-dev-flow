@@ -38,9 +38,9 @@ PLAN 文档每条任务必须可回溯到 design 章节：
 - 任务声称"复用既有工具类 `XxxUtil`" → 必须确认存在且签名匹配
 - 涉及外部依赖版本 → 必须读 `pom.xml`/`package.json` 核实
 
-## 领域规则来源核实（封测/强领域项目启用时）
+## 领域规则来源核实（强领域 gates 启用时）
 
-> 当 `config.patterns_enabled` 含领域 pattern（如 `semicon/*`）时强化。
+> 当 `config.patterns_enabled` 含 `<domain>/<pattern>` 或 `<domain>/*`，且 `patterns/<domain>/gates.md` 要求外部权威源时强化。
 
 design 必须引用**外部权威源**（工艺规范文档 / 设备手册 / 客户规范 / 协议标准），并在 §相关参考列出：
 

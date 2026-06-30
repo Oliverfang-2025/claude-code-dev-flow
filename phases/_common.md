@@ -16,6 +16,32 @@
 
 如无匹配条目，跳过此步。
 
+## §config-preflight
+
+每个 phase 读取 `.dev-flow/config.md` 后必须先运行 doctor：
+
+```bash
+python scripts/dev_flow_doctor.py --config .dev-flow/config.md
+```
+
+配置加载顺序：
+
+- 未配置 `environments`：按顶层配置运行，单环境项目零侵入。
+- 配置 `environments.base` 且未设置 `DEVFLOW_ENV`：顶层配置 + `environments.base`。
+- 设置 `DEVFLOW_ENV=staging`：顶层配置 + `environments.base` + `environments.staging`；`dev` / `prod` 同理。
+- `sites` 表示多基地/多工厂/多区域维度，正交于 `dev` / `staging` / `prod` 环境维度，不要互相替代。
+- 环境覆盖层可以覆盖 `db.conn_string` 等字段，但数据库密码只能写 `password_env` 这类环境变量名，不写明文。
+
+规则：
+
+- `[必填-硬卡]` 缺失、空值、占位值（如 `my-project` / `example-project` / `ktg_mes`）或非法值 → 立即中止。
+- `build.backend_full` 必须可执行；含 `cd <dir> && ...` 的构建命令必须先确认 `cd` 目标目录存在。
+- `build.backend_port` / `build.frontend_port` 必须是数字。
+- `paths.plan_dir` 必须存在；首次使用前由安装/初始化流程创建。
+- `[必填-软提示]` 缺失只 WARN，但 phase 必须记录降级风险。
+
+doctor 失败时，不得继续执行 Phase 05/06 的 build 命令；先修配置。
+
 ## §capture-learning
 
 > 触发条件：本 phase 出现以下情况之一才记录（**不强制每次记录**）：
@@ -24,17 +50,29 @@
 > - 新发现的业务规则或代码模式
 > - subagent 兜底协议触发（lint 通过但运行时 undefined）
 
-记录格式（追加到 flow-state 的 Learnings 表）：
+记录命令（不要手写追加 `.dev-flow/learnings.md`）：
 
-```
-| {phase-NN} | {YYYY-MM-DD} | {一句话经验} | {触发场景} | {预防措施} |
+```bash
+python scripts/dev_flow_state.py capture-learning \
+  --learnings-file .dev-flow/learnings.md \
+  --phase {NN} \
+  --experience "{一句话经验}" \
+  --trigger "{触发场景}" \
+  --prevention "{预防措施}"
 ```
 
-不要为"没什么特别的"硬凑条目（垃圾数据稀释好数据）。
+规则：
+
+- `capture-learning` 会使用与 flow-state 同款文件锁，避免并发写入丢失。
+- 写入前会扫描 password/token/api_key/连接串/私钥等敏感值，替换为 `<redacted>` 并输出 WARN。
+- `.dev-flow/learnings.md` 超过 500KB 或跨季度时会自动归档到 `learnings.archive-{YYYYMM}.md`，主文件只保留归档索引和最近条目。
+- 不要为"没什么特别的"硬凑条目（垃圾数据稀释好数据）。
 
 ## §update-flow-state
 
 每个 phase 完成时更新 flow-state。主干优先使用 `state/flow-state.md` 中的 `## Phase Status` 表；旧的 `### Phase {NN}` 段落仅作兼容读取。
+
+**唯一写入工具**：必须通过 `scripts/dev_flow_state.py update-phase` 更新状态；`scripts/dev-flow-set-phase.ps1` 只是薄包装。不要用 PowerShell `Get-Content` / `Set-Content` 或手工编辑含中文的 flow-state 文件。
 
 ```markdown
 | {NN} | {Name} | completed | {验证命令/报告路径/产出文件/关键证据} | {YYYY-MM-DD HH:mm:ss} |
@@ -50,7 +88,7 @@
 
 - `completed` / `failed` / `skipped` 必须有非空 evidence。
 - `skipped` 的 evidence 必须说明原因、风险和用户是否接受。
-- 优先用 `scripts/dev-flow-set-phase.ps1` 更新阶段，用 `scripts/dev-flow-log.ps1` 追加 Verification / RED GREEN / Root Cause / Review / Waiver / Learning 证据。
+- 用 `scripts/dev_flow_state.py update-phase` 更新阶段；Windows 可调用薄包装 `scripts/dev-flow-set-phase.ps1`。用 `scripts/dev-flow-log.ps1` 追加 Verification / RED GREEN / Root Cause / Review / Waiver / Learning 证据。
 - 不要用“测试通过了”替代证据；必须写明命令、报告路径、SQL/API 断言或浏览器操作结果。
 
 ## §gate-verification
@@ -274,6 +312,14 @@ C) 其他
 
 如果你没有完成 Phase 1（根因调查），就不能提修复方案。
 
+### BLOCKED / Resume Protocol
+
+- Phase 开始先用 `scripts/dev_flow_state.py update-phase --status in_progress` 标记断点；`in_progress` 不要求 evidence。
+- 每完成一个 Task 的代码或验证，调用 `scripts/dev_flow_state.py checkpoint --flow-id {flow-id} --phase {NN} --task-id {task-id} --state code_done|verified`。
+- 检测到 `in_progress` + heartbeat 超时，调用 `scripts/dev_flow_state.py resume` 生成 `RESUME.md`。
+- 恢复 = 重跑当前 Phase 验证 + 继续未完成 Task；已 `code_done` 但未 `verified` 的 Task 必须重跑 Gate。
+- 绝不跳过已声明必需的验证；E2E 恢复必须重跑整个 P0 套件。
+
 ### 何时使用
 
 对任何技术问题使用：
@@ -423,6 +469,7 @@ C) 其他
 | 失败类型 | 行为 |
 |---------|------|
 | 编译/运行时错误 | 系统化调试：观察→假设→验证→修复→记录 |
+| stale in_progress | 生成 RESUME.md，重跑当前 Phase 验证，再继续 checkpoint 中未 verified 的任务 |
 | 阻塞 ≥3 轮 | 输出问题暂停等待用户回复 |
 | 不可恢复 | 向用户提问（见下方平台适配） |
 ```

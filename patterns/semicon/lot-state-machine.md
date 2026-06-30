@@ -1,3 +1,15 @@
+---
+id: semicon/lot-state-machine
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/lot-state-machine
+external_authority_required: true
+---
+
 # Lot 状态机 Pattern（Split/Merge/Rework/Hold/Scrap）
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/lot-state-machine` 且 `config.complexity_factors.has_state_machine == true`。

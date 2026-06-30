@@ -1,69 +1,41 @@
-# 海量测试数据表格 Pattern
+---
+id: semicon/bigdata-table
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/bigdata-table
+external_authority_required: true
+---
+
+# 封测海量测试数据表格 Pattern（CP/FT die/param 视图）
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/bigdata-table`。
-> 适用场景：CP/FT 测试数据查询结果（千万 die × 数十参数），前端表格需虚拟滚动 + Pass/Fail/Bin 染色。
+> 通用虚拟滚动、游标分页、异步导出见 `patterns/frontend/virtual-scroll.md` 与 `patterns/backend/large-table.md`；本文件只描述 CP/FT 数据结构和行业展示语义。
 
-## 适用场景
+## 行业数据形态
 
-- 单次查询返回数万行 die 测试数据
-- 列多（参数列 30-50 个）需冻结关键列
-- Pass/Fail/Bin 染色（绿/红/蓝）快速识别
-- 后端分页/游标，前端虚拟滚动
+| 字段 | 说明 | UI 处理 |
+|------|------|---------|
+| lot_id / wafer_id | 批次与晶圆 | 固定列 |
+| die_x / die_y | die 坐标 | 固定列，可跳转 wafer map |
+| hard_bin / soft_bin | Bin 分类 | 按 bin_palette 染色 |
+| pass_fail | P/F 结果 | 高对比标签 |
+| param_* | 测试参数动态列 | 后端返回列元数据 |
+| test_time | 测试时间 | 支持范围过滤 |
 
-## 编号步骤
+## 行业门槛
 
-1. **虚拟滚动**：用 vxe-table / ag-grid virtual scroll，DOM 只渲染可见区（~50 行），不渲染全量
-   ```javascript
-   // vxe-table 配置
-   <vxe-table height="600" :row-config="{height: 40}" :scroll-y="{enabled: true, gt: 50}">
-   ```
-2. **后端分页/游标**：前端不全量拉，按页（page/size）或游标（last_id）加载；首屏快、滚到底加载下一页
-3. **列冻结**：关键列（die_id/x/y/bin）冻结左侧（`fixed: 'left'`），参数列横向滚动
-4. **染色**：Pass/Fail 列单元格按值染色（config.state_colors.bin_palette）；状态列染色（device_status）
-   ```javascript
-   cellClassName: ({ row, column }) => {
-     if (column.property === 'pass_fail') return row.pass_fail === 'P' ? 'cell-pass' : 'cell-fail';
-     if (column.property === 'bin') return `cell-bin-${row.bin}`;
-   }
-   ```
-5. **列动态**：参数列后端返回（不同测试项列不同），前端动态生成列定义，不硬编码
-6. **导出**：海量数据不在前端导出（OOM），触发后端异步生成 CSV/Excel + 下载链接（邮件/通知）
-
-## 伪代码（游标分页 + 虚拟滚动）
-
-```javascript
-data() { return { rows: [], loading: false, cursor: null, hasMore: true }; },
-methods: {
-  async loadNext() {
-    if (this.loading || !this.hasMore) return;
-    this.loading = true;
-    const res = await this.$api.queryDie({ lotId: this.lotId, cursor: this.cursor, size: 500 });
-    this.rows.push(...res.data);
-    this.cursor = res.next_cursor;
-    this.hasMore = res.has_more;
-    this.loading = false;
-  }
-},
-mounted() {
-  this.$refs.table.on('scroll', e => {  // 滚到底加载
-    if (e.scrollTop + e.clientHeight >= e.scrollHeight - 200) this.loadNext();
-  });
-  this.loadNext();
-}
-```
-
-## 关键陷阱
-
-| 陷阱 | 触发 | 修复 |
-|------|------|------|
-| 卡顿/崩溃 | 全量渲染 | 虚拟滚动 |
-| OOM 导出 | 前端拼大文件 | 后端异步生成 |
-| 列错位 | 参数列硬编码 | 后端返回列定义动态生成 |
-| 翻页慢 | OFFSET 大分页 | 游标分页（last_id） |
-| 染色看不清 | 只文字 | 单元格背景色 |
+1. **动态参数列**：不同产品/测试项参数不同，前端不得硬编码参数列。
+2. **Bin 染色**：hard_bin/soft_bin/pass_fail 使用 `config.ui_system.state_colors.bin_palette`。
+3. **Wafer Map 联动**：die 坐标列可跳转或联动 wafer map，高亮同一 die。
+4. **客户隔离**：查询条件必须带客户/站点约束或由后端权限注入。
+5. **导出留痕**：大批量导出记录用户、客户、Lot 范围、导出原因。
 
 ## 关联
 
-- 数据来自 stdf-parser.md（param_measurement 表）
-- 大量数据走列存（config.storage.columnar: clickhouse）聚合
-- 染色配置 config.ui_system.state_colors.bin_palette
+- 通用前端虚拟滚动：`patterns/frontend/virtual-scroll.md`
+- 通用后端大列表：`patterns/backend/large-table.md`
+- STDF 来源：`patterns/semicon/stdf-parser.md`

@@ -1,3 +1,15 @@
+---
+id: semicon/secs-gem
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/secs-gem
+external_authority_required: true
+---
+
 # SECS/GEM 设备联机 Pattern
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/secs-gem` 且 `config.complexity_factors.involves_device_integration == true`。

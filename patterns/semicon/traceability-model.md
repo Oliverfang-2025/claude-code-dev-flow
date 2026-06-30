@@ -1,3 +1,15 @@
+---
+id: semicon/traceability-model
+domain: semicon
+classification: domain-data
+scope: industry-only
+knowledge_boundary: domain-data
+enabled_when:
+  patterns_enabled:
+    - semicon/traceability-model
+external_authority_required: true
+---
+
 # 追溯模型 Pattern（die↔wafer↔lot↔工序↔设备↔Recipe 血缘）
 
 > 启用条件：`config.patterns_enabled` 含 `semicon/traceability-model` 且 `config.complexity_factors.involves_lot_traceability == true`。

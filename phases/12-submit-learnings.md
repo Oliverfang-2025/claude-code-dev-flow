@@ -23,6 +23,19 @@
 
 ## Step-by-Step Instructions
 
+### Step 0: Sensitive Scan + Archive Safety
+
+提交学习分支前先复扫学习库，确保旧数据也不会泄露敏感信息：
+
+```bash
+python scripts/dev_flow_state.py sanitize-learnings --learnings-file .dev-flow/learnings.md
+```
+
+规则：
+- 输出 `Sensitive values redacted: N` 且 `N > 0` 时，后续 diff/commit 摘要必须说明已脱敏。
+- 新增学习条目只能通过 `capture-learning` 写入；不要手工追加 `.dev-flow/learnings.md`。
+- 若 `.dev-flow/learnings.md` 已触发归档，learning 分支必须同时包含 `learnings.archive-{YYYYMM}.md` 与主文件中的 `## 归档索引`。
+
 ### Step 1: Detect Changes
 
 只看本仓库内的 dev-flow state / prompts / phases 是否有变更：
@@ -132,6 +145,7 @@ git push -u origin learning/{YYYYMMDD}-{flow-id}
 | Push 失败（权限） | 提示检查 SSH key / token |
 | 分支已存在 | 追加 `-v2`, `-v3` 后缀 |
 | 用户拒绝 push | 保留本地分支，提示稍后手动 `git push` |
+| stale `in_progress` | 生成 `RESUME.md`，重新执行 `sanitize-learnings` 和 learning diff 后继续 |
 
 ## PR Review 建议
 

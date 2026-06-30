@@ -23,6 +23,7 @@ Execute all code changes from the implementation plan in the correct order, with
 ### Step 0: Environment Self-Check（含平台适配说明）
 
 > 图谱工具（get_minimal_context / query_graph 等）不可用时，跳过图谱步骤，用 Grep 替代。
+> 执行任何 `{{config.build.*}}` 命令前，必须先运行 `scripts/dev_flow_doctor.py --config .dev-flow/config.md`；doctor 失败（缺必填、占位值、端口非法、`cd` 目标不存在）时立即停止。
 
 | 检查项 | 修复 |
 |--------|------|
@@ -42,11 +43,14 @@ Read `.dev-flow/learnings.md`，提取本 phase 相关经验。
 ### Step 1: Execute Tasks from Plan
 
 按 plan-doc 任务清单逐项执行：
+- Phase 06 进入时先标记 `in_progress`；每个 Task 初始为 `not_started`
 - DDL 脚本优先执行，本地 DB 验证
 - 后端顺序: 按 `{{config.stack.layer_order}}` 定义的层次（默认 DDL → 后端 → 前端）。Java/MyBatis 参考顺序：Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
 - 前端顺序: API 文件 → 列表页 → 弹窗组件 → 路由配置
 - 外部 API 凭证: @Value 读取 .env，缺失用 @ConditionalOnProperty 降级
 - 编译验证: `{{config.build.backend_full}}`
+- 每个 Task 代码完成后记录 checkpoint：`scripts/dev_flow_state.py checkpoint --flow-id {flow-id} --phase 06 --task-id {task-id} --state code_done`
+- 每个 Task 通过对应 Gate 后记录 checkpoint：`scripts/dev_flow_state.py checkpoint --flow-id {flow-id} --phase 06 --task-id {task-id} --state verified`
 - 编译前 kill 旧 Java 进程
 - 编译失败: Stop-and-replan
 
@@ -80,7 +84,7 @@ Read `.dev-flow/learnings.md`，提取本 phase 相关经验。
 
 **硬门（🔴 必过）**：
 - [ ] G1 任务覆盖：全部 Task Done + 无越界 + 需求全实现
-- [ ] G2 编译+Lint：mvn 0 + lint 0
+- [ ] G2 编译+Lint+安全扫描：mvn 0 + lint 0；如配置 `security.scan_tools`，`python scripts/dev_flow_security_gate.py --config .dev-flow/config.md` 必须 0
 - [ ] G3 设计一致：字段/API/权限三点对齐
 - [ ] G4 浏览器验证：core path 通 + console 0
 
@@ -115,6 +119,7 @@ Record to flow-state: `| {date} | {learning} | {trigger} | {prevention} |`
 | Compile failure | Stop-and-replan. Fix root cause. Do NOT push through. |
 | Anti-hallucination miss | Re-verify path. Fix or create as needed. |
 | Import error | Check actual package structure. Fix import. |
+| Stale `in_progress` | Generate `RESUME.md`; rerun Phase 06 gates, then continue tasks not marked `verified`. |
 
 ### Graph-assisted Debugging（编译或运行时失败时）
 

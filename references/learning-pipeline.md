@@ -17,7 +17,7 @@
 
 ## 领域知识 vs 工程踩坑分离原则
 
-> 封测/强领域项目启用时尤其重要。两者正交，不可混存。
+> 强领域项目启用 domain gates 时尤其重要。两者正交，不可混存。
 
 | 类型 | 内容 | 存储 | 跨项目共享 |
 |------|------|------|-----------|
@@ -27,7 +27,7 @@
 **为什么分离**：
 
 - **生命周期不同**：工程踩坑随 dev-flow 版本/项目技术栈变化；领域知识随行业标准/客户长期稳定
-- **共享范围不同**：踩坑是单个项目的执行经验；领域知识（如封测 SPC 标准、客户 X 的规范）需跨项目/跨基地复用
+- **共享范围不同**：踩坑是单个项目的执行经验；领域知识（如专业标准、客户规范、协议规则）需跨项目/跨基地复用
 - **更新责任不同**：踩坑由 dev-flow 使用者在流程中沉淀；领域知识由领域专家（PE/QE）维护
 
 **落地**：
@@ -42,9 +42,33 @@
 ```
 每个 Phase 完成时 → 仅在符合 capture-learning 触发条件时记录到 flow-state（见 phases/_common.md §capture-learning）
 Phase 10/11/12 完成时 → 执行学习汇总:
-  1. 合并去重 → .dev-flow/learnings.md（按 phase 标签分区）
+  1. 合并去重 → 通过 scripts/dev_flow_state.py capture-learning 写入 .dev-flow/learnings.md（按 phase 标签分区）
   2. 模板优化建议（输出提示文本，不修改文件）
   3. 度量数据 → .dev-flow/metrics.md
+```
+
+## 写入安全
+
+所有 `.dev-flow/learnings.md` 写入必须走脚本，不允许手工追加：
+
+```bash
+python scripts/dev_flow_state.py capture-learning \
+  --learnings-file .dev-flow/learnings.md \
+  --phase {NN} \
+  --experience "{learning}" \
+  --trigger "{trigger}" \
+  --prevention "{prevention}"
+```
+
+脚本保障：
+- **并发保护**：复用 flow-state 的 `StateFileLock`，写入等待锁释放后原子落盘。
+- **敏感信息脱敏**：写入前扫描 password/token/api_key/secret/连接串/私钥，命中替换为 `<redacted>` 并输出 WARN。
+- **归档瘦身**：主文件超过 500KB 或跨季度时归档到同目录 `learnings.archive-{YYYYMM}.md`，主文件保留 `## 归档索引` 和最近条目。
+
+Phase 12 提交学习分支前，必须对旧文件复扫：
+
+```bash
+python scripts/dev_flow_state.py sanitize-learnings --learnings-file .dev-flow/learnings.md
 ```
 
 ## 学习应用方式
@@ -65,6 +89,12 @@ Phase 10/11/12 完成时 → 执行学习汇总:
 
 ```markdown
 # dev-flow Learnings
+
+> active_quarter: 2026-Q2
+
+## 归档索引
+| 月份 | 文件 | 说明 |
+| 202606 | learnings.archive-202606.md | size > 500KB |
 
 ## [phase:01] Design 阶段经验
 | 日期 | 经验 | 触发 | 预防 |

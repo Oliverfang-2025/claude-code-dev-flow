@@ -7,6 +7,53 @@
 
 dev-flow 是通用开发流程框架，不是封测 MES/CIM。封测项目能用 dev-flow 做什么、不能做什么、怎么用才不踩坑——本指南给出明确边界与落地路径。
 
+## 与通用核心的边界
+
+OSAT 能力以行业扩展方式启用，不写入通用默认路径：
+
+- 通用项目只读取 `patterns/backend/`、`patterns/db/`、`patterns/frontend/`、`patterns/orm/`、`patterns/workflow/`。
+- OSAT 项目在 `config.patterns_enabled` 中显式启用 `semicon/*` 后，才加载 `patterns/semicon/`。
+- 从 OSAT 实践抽出的通用工程能力已经下沉到通用 pattern，例如消息、幂等、事务、在线迁移、审计字段、软删除、虚拟滚动、大表查询。
+- `patterns/semicon/*` 只保留行业语义：设备协议、STDF、Lot 状态机、Recipe 版本、SPC、追溯模型、工位终端、良率看板等。
+
+## G7 数据完整性门控
+
+G7 是 OSAT 扩展启用时的条件硬门；通用项目未启用行业扩展时不默认阻塞。
+
+| 检查点 | OSAT 要求 | Evidence |
+|--------|-----------|----------|
+| 审计字段 | 关键表必须具备创建/更新人、时间、来源系统或工站 | DDL diff + schema-preflight 输出 |
+| 逻辑删除 | 主数据和配置数据禁止物理删除，需保留唯一约束策略 | DDL diff + 回滚脚本 |
+| 变更履历 | Recipe、工艺参数、客户规范等关键对象必须有版本和审批记录 | 设计文档 + 测试用例 |
+| 追溯证据 | Lot / Wafer / Die / Equipment / Recipe 的关联链路不得断裂 | 查询截图或 API 响应 |
+| 回滚路径 | 破坏性 DDL、批量回填、状态迁移必须附 down.sql 或可执行回滚说明 | 迁移脚本 + 对账结果 |
+| 电子签名 | 涉合规变更时需保留签核人、签核时间、签核理由 | 审批记录或模拟数据 |
+
+G7 失败时必须 BLOCKED，不能用“后续补数据”“上线后修脚本”等方式绕过。
+
+## OSAT Pattern 覆盖
+
+`patterns/semicon/` 只承载行业特化能力：
+
+| 类别 | Pattern | 适用场景 |
+|------|---------|----------|
+| 设备与数据 | `secs-gem.md`、`stdf-parser.md` | 设备通信、测试文件解析的方法论参考 |
+| 生产状态 | `lot-state-machine.md`、`recipe-versioning.md` | Lot 状态、Recipe / ECN 版本和审批 |
+| 质量控制 | `spc-control-chart.md`、`traceability-model.md` | SPC 判异、批次 / 晶圆 / Die 追溯 |
+| 工位前端 | `workstation-terminal.md`、`lot-trace-tree.md`、`spc-chart.md` | 工站操作、追溯树、SPC 图表 |
+| 行业看板 | `dashboard.md`、`bigdata-table.md` | 良率、产出、设备状态等行业数据视图 |
+
+以下能力已归入通用 pattern，不应在 OSAT 文档里重复定义：
+
+| 通用能力 | 通用 pattern |
+|----------|--------------|
+| 消息、重试、死信、顺序 | `patterns/backend/messaging.md` |
+| 幂等、防重复提交 | `patterns/backend/idempotency.md` |
+| 事务传播、隔离、补偿 | `patterns/backend/transaction.md`、`patterns/backend/distributed-tx.md` |
+| 在线 DDL、迁移、回填 | `patterns/db/online-migration.md`、`patterns/db/migration.md`、`patterns/db/schema-evolution.md` |
+| 审计字段、软删除 | `patterns/db/audit-fields.md`、`patterns/db/soft-delete.md` |
+| 大表格、大查询 | `patterns/frontend/virtual-scroll.md`、`patterns/backend/large-table.md` |
+
 ## 适用边界（dev-flow 能做好的）
 
 dev-flow 适合封测项目中**低领域复杂度的 Web 模块**：
@@ -75,7 +122,8 @@ dev-flow 适合封测项目中**低领域复杂度的 Web 模块**：
 
 ## 相关
 
-- 封测 patterns：`patterns/semicon/*.md`（15 个，启用条件见各文件顶部）
-- 合规门控：`references/auto-mode.md` G7 数据完整性（封测启用时硬门）
+- 封测 patterns：`patterns/semicon/*.md`（15 个业务 pattern + `gates.md`，启用条件见各文件顶部）
+- 行业扩展包规范：`references/industry-plugin-guide.md`
+- 合规门控：`patterns/semicon/gates.md` G7 数据完整性（封测启用时硬门）
 - 集成方法论：`references/integration.md`
 - 通用治理规则：`references/governance/*.md`

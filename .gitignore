@@ -13,3 +13,4 @@ e2e-screenshots/
 .history/
 *.prev
 output/
+PLAN/.flow-state.bak/
