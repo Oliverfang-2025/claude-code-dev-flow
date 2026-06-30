@@ -25,12 +25,12 @@
 | 05 | Worktree | pending |  |  |
 | 06 | Implement | pending |  |  |
 | 07 | Code Review | pending |  |  |
-| 08 | E2E | pending |  |  |
-| 08b | Business Closure Verify | pending |  |  |
-| 09 | Merge Verify | pending |  |  |
-| 10 | Commit | pending |  |  |
-| 11 | Update | pending |  |  |
-| 12 | Submit Learnings | pending |  |  |
+| 08 | Merge Verify | pending |  |  |
+| 09 | E2E | pending |  |  |
+| 10 | Business Closure Verify | pending |  |  |
+| 11 | Commit | pending |  |  |
+| 12 | Update | pending |  |  |
+| 13 | Submit Learnings | pending |  |  |
 
 ## 🤖 自驱执行规则
 
@@ -126,19 +126,19 @@
 
 ### 硬门（🔴 必过，任一不过 → BLOCKED）
 
-| 门 | 检查项 | 06 | 07 | 08 | 08b | 09 |
-|----|--------|----|----|----|-----|----|
+| 门 | 检查项 | 06 | 07 | 08 | 09 | 10 |
+|----|--------|----|----|----|----|----|
 | G1 | 任务覆盖：全部 Task Done + 无越界 + 需求全实现 | ✅/❌ | — | — | — | — |
-| G2 | 编译+Lint：0 error + lint 0 error | ✅/❌ | ✅/❌ | — | — | ✅/❌ |
+| G2 | 编译+Lint：0 error + lint 0 error | ✅/❌ | ✅/❌ | ✅/❌ | — | — |
 | G3 | 设计一致：字段/API/权限三点对齐，任一缺失 → ❌ | ✅/❌ | — | — | — | ✅/❌ |
-| G4 | 浏览器验证：core path 通 + console 0 error | ✅/❌ | — | — | — | ✅/❌ |
-| G5 | E2E 覆盖：P0 100% + P1 100% | — | — | ✅/❌ | — | ✅/❌ |
+| G4 | 浏览器验证：core path 通 + console 0 error | ✅/❌ | — | — | ✅/❌ | — |
+| G5 | E2E 覆盖：P0 100% + P1 100% | — | — | — | ✅/❌ | — |
 
 ### 软门（🟡 不过可放行，但记录已知风险）
 
-| 门 | 检查项 | 06 | 07 | 08 | 08b | 09 |
-|----|--------|----|----|----|-----|----|
-| G6 | 业务闭环：审计路径+动线+前后端对齐+数据闭环 | — | — | — | ✅/🟡 | — |
+| 门 | 检查项 | 06 | 07 | 08 | 09 | 10 |
+|----|--------|----|----|----|----|----|
+| G6 | 业务闭环：审计路径+动线+前后端对齐+数据闭环 | — | — | — | — | ✅/🟡 |
 
 **判定**：硬门全 ✅ → 🟢 放行 | 硬门有 ❌ → 🔴 阻塞 | 软门 🟡 → 放行 + 标注风险
 
@@ -150,7 +150,7 @@
 
 ## 阶段进度
 
-> 注：Phase 08b 为 E2E 之后的业务闭环验证，编号在 08 和 09 之间。
+> 注：Phase 10 为 E2E（Phase 09）之后的业务闭环验证。
 
 | # | 阶段 | 命令 | 状态 | 产出 | 完成时间 |
 |---|------|------|------|------|---------|
@@ -161,12 +161,12 @@
 | 5 | 创建 worktree | /dev-flow:worktree | pending | worktree path | — |
 | 6 | 代码实现 | /dev-flow:implement | pending | 代码变更 | — |
 | 7 | WT 内 review | /dev-flow:code-review | pending | review 结果 | — |
-| 8 | WT 内 e2e | /dev-flow:e2e | pending | 测试报告 | — |
-| 8b | 业务闭环验证 | /dev-flow:verify | pending | 验证报告 | — |
-| 9 | 合并+验证 | /dev-flow:merge-verify | pending | 合并结果 | — |
-| 10 | 提交 | /dev-flow:commit | pending | commit SHA | — |
-| 11 | 更新 | /dev-flow:update | pending | 更新结果 | — |
-| 12 | 学习提交 | /dev-flow:submit-learnings | pending | PR 链接 | — |
+| 8 | 合并验证 | /dev-flow:merge-verify | pending | 合并结果 | — |
+| 9 | 合并后 e2e | /dev-flow:e2e | pending | 测试报告 | — |
+| 10 | 业务闭环验证 | /dev-flow:verify | pending | 验证报告 | — |
+| 11 | 提交 | /dev-flow:commit | pending | commit SHA | — |
+| 12 | 更新 | /dev-flow:update | pending | 更新结果 | — |
+| 13 | 学习提交 | /dev-flow:submit-learnings | pending | PR 链接 | — |
 
 ## Review 记录
 
@@ -176,35 +176,17 @@
 - Critical: — / Important: — / Minor: —
 - 结果: —
 
-### Review #2: WT 内代码评审
+### Review #2: 代码评审（worktree 内）
 - 时间: —
 - 参与专家: 3 (backend/frontend/database)
 - Critical: — / Important: — / Minor: —
 - 结果: —
 
-### Review #3: 合并后代码评审
-- 时间: —
-- 参与专家: 4 (architect/backend/frontend/database)
-- Critical: — / Important: — / Minor: —
-- 结果: —
-
-### Review #4: Round 2 评审
-- 时间: —
-- 参与专家: 3 (backend/frontend/database)
-- Critical: — / Important: — / Minor: —
-- 结果: —
+> full 预设在此 Review 内做 Round 2 交叉验证。合并后不再单独 review（Phase 08 merge-verify 已瘦身为仅合并+编译）。
 
 ## E2E 测试记录
 
-### E2E #1: WT 内
-- 时间: —
-- 用例: 通过 — / 失败 — / 跳过 —
-
-### E2E #2: 合并后 Round 1
-- 时间: —
-- 用例: 通过 — / 失败 — / 跳过 —
-
-### E2E #3: 最终 Round 2
+### E2E #1: 合并后（Phase 09）
 - 时间: —
 - 用例: 通过 — / 失败 — / 跳过 —
 

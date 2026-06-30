@@ -17,8 +17,8 @@ FLOW_STATE_PENDING_09 = """# Dev-Flow state
 | # | Phase | Status | Evidence | Updated |
 |---|---|---|---|---|
 | 07 | Code Review | completed | review passed | 2026-06-29 10:00:00 |
-| 09 | Merge Verify | pending |  |  |
-| 10 | Commit | pending |  |  |
+| 09 | E2E | pending |  |  |
+| 11 | Commit | pending |  |  |
 """
 
 FLOW_STATE_COMPLETED_09 = """# Dev-Flow state
@@ -28,8 +28,8 @@ FLOW_STATE_COMPLETED_09 = """# Dev-Flow state
 | # | Phase | Status | Evidence | Updated |
 |---|---|---|---|---|
 | 07 | Code Review | completed | review passed | 2026-06-29 10:00:00 |
-| 09 | Merge Verify | completed | merge verify passed | 2026-06-29 11:00:00 |
-| 10 | Commit | pending |  |  |
+| 09 | E2E | completed | e2e passed | 2026-06-29 11:00:00 |
+| 11 | Commit | pending |  |  |
 """
 
 

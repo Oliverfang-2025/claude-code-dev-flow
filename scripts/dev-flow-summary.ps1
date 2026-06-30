@@ -43,7 +43,7 @@ function Get-TableRowsFromSection([string[]]$allLines, [string]$sectionName, [st
     return $rows
 }
 
-$phaseRows = Get-TableRowsFromSection $lines "Phase Status" "^\| (0[1-9]|08b|1[0-2]) \|"
+$phaseRows = Get-TableRowsFromSection $lines "Phase Status" "^\| (0[1-9]|1[0-3]) \|"
 if (-not $phaseRows) {
     throw "Flow-state is not using the current dev-flow evidence template: $StateFile"
 }

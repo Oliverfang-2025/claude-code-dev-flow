@@ -1,7 +1,7 @@
 # Dev-Flow 学习库
 
 > 本文件由 dev-flow 自动维护，记录跨项目的执行经验。
-> 每次 Phase 12 (submit-learnings) 完成后自动合并更新。正常运行时由 dev-flow 自动维护。迁移场景和首次使用可手动填入已知经验作为种子。
+> 每次 Phase 13 (submit-learnings) 完成后自动合并更新。正常运行时由 dev-flow 自动维护。迁移场景和首次使用可手动填入已知经验作为种子。
 > active_quarter: {YYYY}-Q{N}
 
 ## 归档索引
@@ -33,22 +33,22 @@
 ### [phase:07] Code Review Phase (07)
 <!-- 格式: | 日期 | 问题类别 | 典型问题 | 出现次数 | 建议预防方式 | -->
 
-### [phase:08] E2E Phase (08)
-<!-- 格式: | 日期 | 失败类别 | 典型原因 | 出现次数 | 建议预防方式 | -->
-
-### [phase:08b] Verify Phase (08b)
-<!-- 格式: | 日期 | 验证类别 | 典型问题 | 出现次数 | 建议预防方式 | -->
-
-### [phase:09] Merge-Verify Phase (09)
+### [phase:08] Merge-Verify Phase (08)
 <!-- 格式: | 日期 | 合并问题 | 典型原因 | 预防措施 | -->
 
-### [phase:10] Commit Phase (10)
+### [phase:09] E2E Phase (09)
+<!-- 格式: | 日期 | 失败类别 | 典型原因 | 出现次数 | 建议预防方式 | -->
+
+### [phase:10] Verify Phase (10)
+<!-- 格式: | 日期 | 验证类别 | 典型问题 | 出现次数 | 建议预防方式 | -->
+
+### [phase:11] Commit Phase (11)
 <!-- 格式: | 日期 | 提交问题 | 典型原因 | 预防措施 | -->
 
-### [phase:11] Update Phase (11)
+### [phase:12] Update Phase (12)
 <!-- 格式: | 日期 | 更新问题 | 典型原因 | 预防措施 | -->
 
-### [phase:12] Submit-Learnings Phase (12)
+### [phase:13] Submit-Learnings Phase (13)
 <!-- 格式: | 日期 | PR 问题 | 典型原因 | 预防措施 | -->
 
 ## Review 常见问题模式

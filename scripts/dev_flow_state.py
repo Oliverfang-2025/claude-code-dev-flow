@@ -44,12 +44,12 @@ PHASE_KEYS = {
     "07": "07",
     "8": "08",
     "08": "08",
-    "08b": "08b",
     "9": "09",
     "09": "09",
     "10": "10",
     "11": "11",
     "12": "12",
+    "13": "13",
 }
 
 PHASE_NAMES = {
@@ -60,12 +60,12 @@ PHASE_NAMES = {
     "05": "Worktree",
     "06": "Implement",
     "07": "Code Review",
-    "08": "E2E",
-    "08b": "Business Closure Verify",
-    "09": "Merge Verify",
-    "10": "Commit",
-    "11": "Update",
-    "12": "Submit Learnings",
+    "08": "Merge Verify",
+    "09": "E2E",
+    "10": "Business Closure Verify",
+    "11": "Commit",
+    "12": "Update",
+    "13": "Submit Learnings",
 }
 
 LEARNING_KV_SECRET_RE = re.compile(
@@ -616,7 +616,7 @@ def update_phase(
 
 def parse_phase_rows(content: str) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
-    pattern = re.compile(r"^\| (?P<phase>\d{2}|08b) \| (?P<name>[^|]+) \| (?P<status>[^|]+) \| (?P<evidence>[^|]*) \| (?P<updated>[^|]*) \|$", re.MULTILINE)
+    pattern = re.compile(r"^\| (?P<phase>\d{2}) \| (?P<name>[^|]+) \| (?P<status>[^|]+) \| (?P<evidence>[^|]*) \| (?P<updated>[^|]*) \|$", re.MULTILINE)
     for match in pattern.finditer(content):
         rows.append({key: value.strip() for key, value in match.groupdict().items()})
     return rows

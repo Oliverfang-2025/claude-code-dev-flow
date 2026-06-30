@@ -15,12 +15,12 @@ $required = @(
     "$base\phases\05-worktree.md",
     "$base\phases\06-implement.md",
     "$base\phases\07-code-review.md",
-    "$base\phases\08-e2e.md",
-    "$base\phases\08b-verify.md",
-    "$base\phases\09-merge-verify.md",
-    "$base\phases\10-commit.md",
-    "$base\phases\11-update.md",
-    "$base\phases\12-submit-learnings.md",
+    "$base\phases\08-merge-verify.md",
+    "$base\phases\09-e2e.md",
+    "$base\phases\10-verify.md",
+    "$base\phases\11-commit.md",
+    "$base\phases\12-update.md",
+    "$base\phases\13-submit-learnings.md",
     "$base\scripts\doctor.ps1",
     "$base\scripts\dev-flow-status.ps1",
     "$base\scripts\dev-flow-new.ps1",
@@ -76,14 +76,14 @@ $quickLine = ($skillText -split "\r?\n") | Where-Object { $_ -like "| **quick** 
 $standardLine = ($skillText -split "\r?\n") | Where-Object { $_ -like "| **standard** |*" } | Select-Object -First 1
 $fullLine = ($skillText -split "\r?\n") | Where-Object { $_ -like "| **full** |*" } | Select-Object -First 1
 
-if ($quickLine -notmatch "01" -or $quickLine -notmatch "04" -or $quickLine -notmatch "05" -or $quickLine -notmatch "06" -or $quickLine -notmatch "07" -or $quickLine -notmatch "10") {
+if ($quickLine -notmatch "01" -or $quickLine -notmatch "04" -or $quickLine -notmatch "05" -or $quickLine -notmatch "06" -or $quickLine -notmatch "07" -or $quickLine -notmatch "11") {
     throw "Quick preset must keep design, plan, worktree, implement, review, and commit."
 }
 Write-Output "OK quick preset keeps lightweight design/plan/worktree path"
 
 foreach ($line in @($standardLine, $fullLine)) {
-    if ($line -notmatch "02" -or $line -notmatch "03" -or $line -notmatch "08b" -or $line -notmatch "09") {
-        throw "Standard/full preset must include review, test-doc, verify, and merge-verify."
+    if ($line -notmatch "02" -or $line -notmatch "03" -or $line -notmatch "08" -or $line -notmatch "10") {
+        throw "Standard/full preset must include review, test-doc, merge-verify, and verify."
     }
 }
 Write-Output "OK standard/full presets include review, test-doc, verify, and merge-verify"
@@ -96,9 +96,9 @@ Assert-FileContains "$base\state\flow-state.md" "Phase Status" "flow-state phase
 Assert-FileContains "$base\state\flow-state.md" "RED GREEN Log" "flow-state RED/GREEN log"
 Assert-FileContains "$base\state\flow-state.md" "Root Cause Log" "flow-state root-cause log"
 Assert-FileContains "$base\phases\_common.md" "completed.*failed.*skipped.*evidence" "non-empty evidence rule"
-Assert-FileContains "$base\phases\08-e2e.md" "/dev-flow:verify" "Phase 08 next step is verify"
-Assert-FileNotContains "$base\phases\08-e2e.md" "建议下一步: /dev-flow:merge-verify" "Phase 08 direct merge-verify next step"
-Assert-FileContains "$base\phases\09-merge-verify.md" "Phase 8b.*completed" "Phase 09 requires Phase 08b"
+Assert-FileContains "$base\phases\09-e2e.md" "/dev-flow:verify" "Phase 09 next step is verify"
+Assert-FileNotContains "$base\phases\09-e2e.md" "建议下一步: /dev-flow:merge-verify" "Phase 09 direct merge-verify next step"
+Assert-FileContains "$base\phases\08-merge-verify.md" "Phase 07" "Phase 08 requires Phase 07 code-review"
 Assert-FileContains "$base\scripts\dev-flow-set-phase.ps1" "requires non-empty -Evidence" "set-phase evidence enforcement"
 Assert-FileContains "$base\scripts\dev-flow-log.ps1" "redgreen" "log script RED/GREEN support"
 

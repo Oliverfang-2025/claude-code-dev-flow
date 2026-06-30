@@ -19,7 +19,7 @@ $latest = $files[0]
 Write-Output "Latest dev-flow state:"
 Write-Output "  $($latest.FullName)"
 Write-Output ""
-$phaseLines = Get-Content $latest.FullName | Select-String -Pattern "^\| (0[1-9]|08b|1[0-2]) \|" | ForEach-Object { $_.Line }
+$phaseLines = Get-Content $latest.FullName | Select-String -Pattern "^\| (0[1-9]|1[0-3]) \|" | ForEach-Object { $_.Line }
 if (-not $phaseLines) {
     throw "Latest flow-state is not using the current dev-flow evidence template: $($latest.FullName). Create a new flow-state with dev-flow-new.ps1."
 }

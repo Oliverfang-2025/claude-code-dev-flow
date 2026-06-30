@@ -21,7 +21,7 @@ FLOW_TEMPLATE = """# Dev-Flow state
 |---|---|---|---|---|
 | 01 | Design | pending |  |  |
 | 02 | Design Review | pending |  |  |
-| 08b | Business Closure Verify | pending |  |  |
+| 10 | Business Closure Verify | pending |  |  |
 """
 
 FLOW_WITH_PROGRESS = """# Dev-Flow state
