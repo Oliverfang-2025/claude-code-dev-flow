@@ -1,19 +1,19 @@
 ---
 name: dev-flow:commit
-description: "原子提交拆分（不自动push）。Triggers: '/dev-flow:commit', '提交', 'commit'. Merge: dev-flow phase 10 + atomic commit strategy."
+description: "原子提交拆分（不自动push）。Triggers: '/dev-flow:commit', '提交', 'commit'. Merge: dev-flow phase 11 + atomic commit strategy."
 version: "2.2.1"
-phase_index_ref: "phases/_index.yaml#10"
+phase_index_ref: "phases/_index.yaml#11"
 ---
 
 # Commit: 原子提交
 
-> 合并自 dev-flow phase 10 + 原子提交分组策略
+> 合并自 dev-flow phase 11 + 原子提交分组策略
 
 ## 前置检查
 
 - 读取 flow-state 中 `preset` 字段：
-  - **preset=quick**：跳过 Phase 08/09 前置检查，直接进入 commit
-  - **preset=standard/full**：要求 Phase 09 (merge-verify) = completed
+  - **preset=quick**：跳过 Phase 08/09/10 前置检查，直接进入 commit
+  - **preset=standard/full**：要求 Phase 09 (e2e) = completed
   - **无 preset**（单阶段调用）：要求 Phase 09 = completed，用户确认可跳过
 - 前置不满足 → 按 preset 规则处理（quick 自动跳过，其他提示先做缺失阶段）
 
@@ -79,13 +79,13 @@ commit 后提示用户确认是否 push。不自动执行。
 
 ### 执行步骤
 
-Read `{skill_base}/phases/10-commit.md`，按指令执行：
+Read `{skill_base}/phases/11-commit.md`，按指令执行：
 
 1. **Review All Changes** — `git diff` 审查所有变更
 2. **Categorize Changes** — 按 Part I 的分组策略分类
 3. **Split Commits** — 按依赖顺序逐组提交
 4. **Verify Each Commit** — 每次提交后确认
-5. **Update Flow State** — Phase 10 → completed
+5. **Update Flow State** — Phase 11 → completed
 6. **Capture Learning** — 记录提交经验
 
 ### 完成动作

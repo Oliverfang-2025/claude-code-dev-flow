@@ -42,7 +42,7 @@ G7 任一 hard checkpoint 失败时必须 BLOCKED；不得以“上线后补数�
 | Phase 02 review | 标准专家外，项目应追加 PE/QE 或合规人工评审 |
 | Phase 03 test-doc | CHAIN 增加反向追溯链、Split/Merge 数量守恒链、审计动线链 |
 | Phase 04 plan | 核实设计文档引用的设备手册、客户规范、协议标准真实存在且章节准确 |
-| Phase 08b verify | 状态变更审计、追溯链、链式哈希按 G7 evidence 逐项验证 |
+| Phase 10 verify | 状态变更审计、追溯链、链式哈希按 G7 evidence 逐项验证 |
 
 ## Redline Tests
 

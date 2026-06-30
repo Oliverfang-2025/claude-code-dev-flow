@@ -1,6 +1,6 @@
 # Verify Checklist (Business Closure)
 
-> 由 `phases/08b-verify.md` 加载。完整规则真源：`.claude/rules/verification-business-closure.md`。
+> 由 `phases/10-verify.md` 加载。完整规则真源：`.claude/rules/verification-business-closure.md`。
 > 来源：吸收 yx-flow `prompts/verify-checklist.md`。
 
 ## A. 审计演示路径
@@ -47,7 +47,7 @@
 ## E. 验证报告模板
 
 ```
-## Phase 08b — Verify Report
+## Phase 10 — Verify Report
 
 | 类别 | 状态 | 备注 |
 |------|------|------|
@@ -57,5 +57,5 @@
 | D. 数据闭环 | ✅ / ❌ | {孤立数据 if any} |
 
 Verdict: passed / blocked
-Next: /dev-flow:merge-verify | fix → re-run Phase 08b
+Next: /dev-flow:merge-verify | fix → re-run Phase 10
 ```

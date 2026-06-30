@@ -6,7 +6,7 @@
 
 ## 适用范围
 
-Phase 02（design review）和 Phase 08a（code-review）的专家评审组织。
+Phase 02（design review）和 Phase 07（code-review）的专家评审组织。
 核心方法：**4 视角并行 + 4 档严重等级 + 最多 3 轮修复循环**。
 
 ## 4 视角并行（dispatch 4 specialist sub-agents）
@@ -20,7 +20,7 @@ Phase 02（design review）和 Phase 08a（code-review）的专家评审组织�
 
 4 个 sub-agent **并行** dispatch（独立 prompt + 独立输出），主审汇总去重。
 
-> code-review（Phase 08a）额外含第 5 视角"质量审计专家"（详见 `skills/dev-flow/SKILL.md`）。
+> code-review（Phase 07）额外含第 5 视角"质量审计专家"（详见 `skills/dev-flow/SKILL.md`）。
 
 ## 4 档严重等级
 

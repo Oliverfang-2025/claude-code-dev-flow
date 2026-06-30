@@ -1,18 +1,17 @@
 ---
 name: dev-flow:merge-verify
-description: "worktree合并回主工作区 + 1轮review + 1轮E2E。Triggers: '/dev-flow:merge-verify', '合并验证', 'merge'. Merge: superpowers:finishing-a-development-branch v5.1.0 + dev-flow phase 09."
+description: "worktree 合并回主工作区 + 编译验证（review/E2E 已移至合并后，由 Phase 09/10 承担）。Triggers: '/dev-flow:merge-verify', '合并验证', 'merge'. Merge: superpowers:finishing-a-development-branch v5.1.0 + dev-flow phase 08."
 version: "2.2.1"
-phase_index_ref: "phases/_index.yaml#09"
+phase_index_ref: "phases/_index.yaml#08"
 ---
 
 # Merge-Verify: 合并验证
 
-> 合并自 superpowers:finishing-a-development-branch v5.1.0 + dev-flow phase 09
+> 合并自 superpowers:finishing-a-development-branch v5.1.0 + dev-flow phase 08
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 08b (verify) = completed
-- Phase 07 (code-review) 和 Phase 08 (e2e) 在 worktree 内已通过
+- 验证 flow-state 中 Phase 07 (code-review) = completed
 - 前置不满足 → 提示先做缺失阶段
 
 ## 项目配置
@@ -256,14 +255,14 @@ git worktree prune  # 自愈：清理任何过时的注册
 
 ### 执行步骤
 
-Read `{skill_base}/phases/09-merge-verify.md`，按指令执行：
+Read `{skill_base}/phases/08-merge-verify.md`，按指令执行：
 
 1. **Merge** — 读取 flow-state 中 `preset` 字段：有 preset（编排模式）→ 直接执行 Part I Step 5 选项 1（本地合并），不弹出选项菜单；无 preset（单阶段调用）→ 执行 Part I Step 4 呈现选项菜单
 2. **List Changed Files** — 展示合并变更
 3. **Post-Merge Code Review** — 按 preset 调整：standard = 1 轮 5 专家（含 audit）；full = 1 轮 5 专家（含 audit） + Critical 修复后再 1 轮交叉抽查
 4. **Post-Merge E2E** — 全量重跑 P0+P1
 5. **Cleanup** — 使用 Part I Step 6 的 Provenance 检查流程
-6. **Update Flow State** — Phase 09 → completed
+6. **Update Flow State** — Phase 08 → completed
 7. **Capture Learning** — 记录合并经验
 
 ### 平台适配

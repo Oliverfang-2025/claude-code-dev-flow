@@ -137,10 +137,10 @@ G7 领域数据完整性    仅当启用的 domain gates 注册为 hard 时 MUST
 01-design ──→ 02-review ──→ 03-test-doc ──→ 04-plan ──→ 05-worktree
                                                                │
                                                                ▼
-12-submit-learnings (可选)
+13-submit-learnings (可选)
        ↑
-10-commit ←── 09-merge-verify ←── 08b-verify ←── 08-e2e ←── 07-code-review ←── 06-implement
-                  │    │              │             │
-                  │    └── review ──→ 修复 ──→ 重跑 ─┘
-                  └── e2e 失败 ──→ 修复 ──→ 重跑 ────┘
+11-commit ←── 10-verify ←── 09-e2e ←── 08-merge-verify ←── 07-code-review ←── 06-implement
+               │             │
+               │             └── e2e 失败 ──→ 修复 ──→ 重跑 ─┘
+               └── verify 不通过 ──→ 修复 ──→ 重跑 ────┘
 ```

@@ -106,7 +106,7 @@ patterns_enabled:
 
 - Phase 01：涉及法规/专业协议时必须列外部权威源。
 - Phase 02：追加行业专家人工评审。
-- Phase 08b：按本文件 G7 evidence 判定是否 BLOCKED。
+- Phase 10：按本文件 G7 evidence 判定是否 BLOCKED。
 ```
 
 gate 设计要求：

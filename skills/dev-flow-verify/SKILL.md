@@ -1,17 +1,17 @@
 ---
 name: dev-flow:verify
-description: "业务闭环验证（审计/动线/对齐/数据）。Triggers: '/dev-flow:verify', '验证', '业务验证', 'verify'. Merge: superpowers:verification-before-completion v5.1.0 (实例化) + dev-flow phase 08b."
+description: "业务闭环验证（审计/动线/对齐/数据）。Triggers: '/dev-flow:verify', '验证', '业务验证', 'verify'. Merge: superpowers:verification-before-completion v5.1.0 (实例化) + dev-flow phase 10."
 version: "2.2.1"
-phase_index_ref: "phases/_index.yaml#08b"
+phase_index_ref: "phases/_index.yaml#10"
 ---
 
 # Verify: 业务闭环验证
 
-> 合并自 superpowers:verification-before-completion v5.1.0 (业务验证实例化版本) + dev-flow phase 08b
+> 合并自 superpowers:verification-before-completion v5.1.0 (业务验证实例化版本) + dev-flow phase 10
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 08 (e2e) = completed
+- 验证 flow-state 中 Phase 09 (e2e) = completed
 - **preset 感知**：full 预设下本阶段为必选 gate，不可跳过；standard 预设下为可选
 - 前置不满足 → full: 阻断并提示先完成 e2e / standard: 提示跳过或继续
 
@@ -63,14 +63,14 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 执行步骤
 
-Read `{skill_base}/phases/08b-verify.md`，按指令执行：
+Read `{skill_base}/phases/10-verify.md`，按指令执行：
 
 1. **Audit Trail Verification** — 审计演示路径可走通
 2. **User Journey Verification** — 用户操作动线不断裂
 3. **Frontend-Backend Alignment** — 新增后端能力有前端入口
 4. **Data Integrity Verification** — 数据闭环 SQL 可执行且无孤立数据
 5. **Gate Verification** — 按业务验证 Gate Function 逐项验证
-6. **Update Flow State** — Phase 08b → completed
+6. **Update Flow State** — Phase 10 → completed
 7. **Capture Learning** — 记录验证经验
 
 ### 使用模板

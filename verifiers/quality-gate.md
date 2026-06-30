@@ -216,8 +216,7 @@ Verdict: passed | auto-fixing | blocked
 
 - Phase 06 implement 完成后自动触发（按 `config.patterns_enabled`）
 - Phase 07 code-review 5 专家 agent（含质量审计）各加载本文件作为检查依据
-- Phase 09 verify 触发 `权限三点 + 菜单幽灵`（如配置启用）
-- Phase 10 merge-verify 全量再跑一次
+- Phase 10 verify 触发 `权限三点 + 菜单幽灵`（如配置启用）
 
 ## 自动修复策略
 

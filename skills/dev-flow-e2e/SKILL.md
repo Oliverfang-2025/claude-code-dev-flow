@@ -2,16 +2,16 @@
 name: dev-flow:e2e
 description: "测试文档→Playwright脚本→执行→报告"
 version: "2.2.1"
-phase_index_ref: "phases/_index.yaml#08"
+phase_index_ref: "phases/_index.yaml#09"
 ---
 
 # E2E: 端到端测试
 
-> Phase 08: 消费上游产物（design/test-doc/plan）→ 生成 Playwright 脚本 → 执行 → 报告
+> Phase 09: 消费上游产物（design/test-doc/plan）→ 生成 Playwright 脚本 → 执行 → 报告
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 07 (code-review) = completed
+- 验证 flow-state 中 Phase 08 (merge-verify) = completed
 - 前置不满足 → 提示先做 code-review / 用户确认跳过
 
 ## 项目配置
@@ -468,7 +468,7 @@ trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure |
 
 ## Part XI: Dev-Flow 集成
 
-被 `/dev-flow:e2e` 编排调用时，先 Read `phases/08-e2e.md` 确认前置条件、P0/P1 门禁和下一阶段路由；本文件负责具体 E2E 执行方法。
+被 `/dev-flow:e2e` 编排调用时，先 Read `phases/09-e2e.md` 确认前置条件、P0/P1 门禁和下一阶段路由；本文件负责具体 E2E 执行方法。
 
 ### 执行步骤
 

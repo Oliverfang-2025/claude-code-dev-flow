@@ -34,9 +34,9 @@
 
 | Gate | design 章节 | verify phase 走查 |
 |------|------------|------------------|
-| Gate 1 合规 | §14.4 审计应答卡片 | Phase 08b Step 2 |
-| Gate 2 操作 | §14.5 操作动线 | Phase 08b Step 3 |
-| Gate 3 对齐 | §14.6 数据闭环 SQL + §9/§10/§11 | Phase 08b Step 4/5 |
+| Gate 1 合规 | §14.4 审计应答卡片 | Phase 10 Step 2 |
+| Gate 2 操作 | §14.5 操作动线 | Phase 10 Step 3 |
+| Gate 3 对齐 | §14.6 数据闭环 SQL + §9/§10/§11 | Phase 10 Step 4/5 |
 
 ## 不通过时
 

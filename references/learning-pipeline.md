@@ -65,7 +65,7 @@ python scripts/dev_flow_state.py capture-learning \
 - **敏感信息脱敏**：写入前扫描 password/token/api_key/secret/连接串/私钥，命中替换为 `<redacted>` 并输出 WARN。
 - **归档瘦身**：主文件超过 500KB 或跨季度时归档到同目录 `learnings.archive-{YYYYMM}.md`，主文件保留 `## 归档索引` 和最近条目。
 
-Phase 12 提交学习分支前，必须对旧文件复扫：
+Phase 13 提交学习分支前，必须对旧文件复扫：
 
 ```bash
 python scripts/dev_flow_state.py sanitize-learnings --learnings-file .dev-flow/learnings.md
@@ -122,7 +122,7 @@ python scripts/dev_flow_state.py sanitize-learnings --learnings-file .dev-flow/l
 ### 用户主动提 PR
 
 ```
-Phase 10 commit 完成后:
+Phase 11 commit 完成后:
   → 自动提示: "本次积累 N 条新经验，是否提交到仓库？"
   → 用户确认 → 执行 /dev-flow:submit-learnings:
       1. 检测变更文件（learnings / metrics）

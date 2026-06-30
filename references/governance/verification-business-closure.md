@@ -2,11 +2,11 @@
 
 > 通用规则 — 适用于所有使用 dev-flow 的项目。
 > 项目级真源：`.claude/rules/verification-business-closure.md`（缺失时降级读本文件）。
-> 由 `phases/08b-verify.md` 加载，`prompts/verify-checklist.md` 是其清单化展开。
+> 由 `phases/10-verify.md` 加载，`prompts/verify-checklist.md` 是其清单化展开。
 
 ## 适用范围
 
-Phase 08b（verify）的业务闭环验证完整定义：审计路径 + 操作动线 + 前后端对齐 + 数据闭环。
+Phase 10（verify）的业务闭环验证完整定义：审计路径 + 操作动线 + 前后端对齐 + 数据闭环。
 发生在 E2E 通过后、合并验证前，独立确认本次变更的**业务可用性闭环**。
 
 ## 四维验证（A/B/C/D）
@@ -51,7 +51,7 @@ Phase 08b（verify）的业务闭环验证完整定义：审计路径 + 操作�
 ## 输出验证报告
 
 ```
-### Phase 08b: Verify
+### Phase 10: Verify
 | 类别 | 状态 | 备注 |
 |------|------|------|
 | A. 审计演示路径 | ✅ / ❌ | {断裂点 if any} |

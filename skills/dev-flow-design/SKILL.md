@@ -160,8 +160,8 @@ Read `{skill_base}/phases/_common.md §capture-learning`
 
 接下来的阶段将自动按序执行：
   Phase 02 review → 03 test-doc → 04 plan → 05 worktree
-  → 06 implement → 07 code-review → 08 e2e → 08b verify
-  → 09 merge-verify → 10 commit
+  → 06 implement → 07 code-review → 08 merge-verify → 09 e2e
+  → 10 verify → 11 commit
 
 仅在以下情况暂停：
   • 阶段执行失败（BLOCKED）
@@ -172,4 +172,4 @@ Read `{skill_base}/phases/_common.md §capture-learning`
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-此后不得在 Phase 02~10 中主动询问用户意见或等待用户确认，除非遇到上述例外情况。
+此后不得在 Phase 02~11 中主动询问用户意见或等待用户确认，除非遇到上述例外情况。

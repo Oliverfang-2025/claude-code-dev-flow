@@ -6,7 +6,7 @@
 
 - Phase 06 implement：涉及依赖、接口、鉴权、文件上传、反序列化、SQL、命令执行、CI/CD 时必须运行。
 - Phase 07 code-review：安全审查视角引用本 gate 的扫描结果。
-- Phase 09 / 10：合并前后可在 CI 中复跑。
+- Phase 08 merge-verify / 11 commit：合并与提交时可在 CI 中复跑。
 - CI G2：通过 `DEVFLOW_SECURITY_GATE` 或 `python scripts/dev_flow_security_gate.py --config .dev-flow/config.md` 接入。
 
 ## Step 1: 读取配置

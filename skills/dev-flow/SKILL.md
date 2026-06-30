@@ -49,16 +49,16 @@ Dev-flow is the orchestration layer. It must record concrete evidence instead of
 - No bug fix without root-cause evidence: reproduce, trace the failing layer, compare with working local patterns, then patch.
 - No phase may be marked `completed`, `failed`, or `skipped` with empty evidence.
 - A skipped phase/gate must record a concrete reason and user-visible risk or acceptance.
-- Phase 08 must consume Phase 03 test-doc and execute every listed P0 case; smoke/auth/route checks are environment gates only.
-- Phase 08b must map E2E/API/SQL evidence to business closure claims: user journey, workflow/state transition, history/version stability, permissions, and data pollution/isolation.
+- Phase 09 must consume Phase 03 test-doc and execute every listed P0 case; smoke/auth/route checks are environment gates only.
+- Phase 10 must map E2E/API/SQL evidence to business closure claims: user journey, workflow/state transition, history/version stability, permissions, and data pollution/isolation.
 
 ## 三档预设路由
 
 | 预设 | 适用 | 跑哪些 Phase | 入口 |
 |------|------|------------|------|
-| **quick** | S：1-3 文件 / 已知模式 | 01 → 04 → 05 → 06 → 07 → 10 | `/dev-flow:quick` |
-| **standard** | M：4-15 文件 / 1-2 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:standard` |
-| **full** | L：16+ 文件 / 3+ 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10 | `/dev-flow:full` |
+| **quick** | S：1-3 文件 / 已知模式 | 01 → 04 → 05 → 06 → 07 → 11 | `/dev-flow:quick` |
+| **standard** | M：4-15 文件 / 1-2 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 | `/dev-flow:standard` |
+| **full** | L：16+ 文件 / 3+ 模块 | 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 | `/dev-flow:full` |
 
 不确定时倾向 standard；新手首次使用建议先 quick，再升级 standard/full。quick 不是“跳过流程”，而是轻量流程：仍创建 design/plan/worktree/flow-state，但跳过设计专家评审、测试文档、E2E、merge-verify。
 
@@ -88,12 +88,12 @@ Dev-flow is the orchestration layer. It must record concrete evidence instead of
 | 05 | `/dev-flow:worktree` | 创建隔离 git worktree 并初始化环境 | 需 04 |
 | 06 | `/dev-flow:implement` | 按计划执行代码修改并做模块级编译验证 | 需 05 |
 | 07 | `/dev-flow:code-review` | 5 专家并行审查 git diff，Critical 自动修复 | 编排中需 06；也可手动触发 |
-| 08 | `/dev-flow:e2e` | 消费测试文档生成并执行 Playwright E2E，输出报告 | 需 07 |
-| 08b | `/dev-flow:verify` | 业务闭环验证，核对审计路径、用户动线、前后端和数据闭环 | 需 08 |
-| 09 | `/dev-flow:merge-verify` | worktree 合并回主工作区并执行最终 review/E2E 验证 | 需 08b |
-| 10 | `/dev-flow:commit` | 原子提交拆分，不自动 push | quick 需 07；standard/full 需 09 |
-| 11 | `/dev-flow:update` | 检查并安装 dev-flow 更新 | 独立 |
-| 12 | `/dev-flow:submit-learnings` | 经验数据去重，合并到 learnings 并提交 | Phase 10 后推荐 |
+| 08 | `/dev-flow:merge-verify` | worktree 合并回主工作区并做编译验证 | 需 07 |
+| 09 | `/dev-flow:e2e` | 消费测试文档生成并执行 Playwright E2E，输出报告 | 需 08 |
+| 10 | `/dev-flow:verify` | 业务闭环验证，核对审计路径、用户动线、前后端和数据闭环 | 需 09 |
+| 11 | `/dev-flow:commit` | 原子提交拆分，不自动 push | quick 需 07；standard/full 需 09 |
+| 12 | `/dev-flow:update` | 检查并安装 dev-flow 更新 | 独立 |
+| 13 | `/dev-flow:submit-learnings` | 经验数据去重，合并到 learnings 并提交 | Phase 11 后推荐 |
 
 ## 内置能力库
 
@@ -131,9 +131,9 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 | 设计评审 | 跳过 | 1 轮 4 专家并行 | 2 轮：第 1 轮 4 专家 → 修复 → 第 2 轮交叉验证 |
 | 代码审查 | 1 视角精简 | 1 轮 5 专家（含 audit） | 1 轮 5 专家（含 audit） + Critical 自动修复后再 1 轮抽查 |
 | E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
-| merge-verify 审查 | 跳过 | 1 轮 | 2 轮（同 code-review 模式）|
-| Phase 08b (verify) | 跳过 | 可选（非 gate）；领域 gates 注册为 hard gate 时必选 | 必选（gate） |
-| Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-10 不暂停 |
+| merge-verify | 跳过 | 合并 + 编译验证 | 合并 + 编译验证 |
+| Phase 10 (verify) | 跳过 | 可选（非 gate）；领域 gates 注册为 hard gate 时必选 | 必选（gate） |
+| Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-11 不暂停 |
 
 子 skill 读取 preset 的方式：`Read flow-state → 提取 preset 字段 → 按 preset 选择对应行为分支`。
 
@@ -144,18 +144,18 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 > Preset phase 链同步自 `phases/_index.yaml.presets`。
 
 ```
-quick:    01 → 04 → 05 → 06 → 07 → 10
-standard: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10
-full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 → 10
+quick:    01 → 04 → 05 → 06 → 07 → 11
+standard: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11
+full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11
 ```
 
 ### standard/full 验证铁律
 
-- Phase 08 必须读取 Phase 03 test-doc，逐条枚举并执行其中所有 P0 TC；只跑登录、路由、冒烟、单条 happy path，不能标记 E2E completed。
+- Phase 09 必须读取 Phase 03 test-doc，逐条枚举并执行其中所有 P0 TC；只跑登录、路由、冒烟、单条 happy path，不能标记 E2E completed。
 - test-doc 中的 P0 期望如果暴露产品缺口，必须回到实现阶段补齐或标记 BLOCKED；禁止把测试缩小成当前代码已经支持的范围。
-- Phase 08 完成证据必须包含 P0 总数、通过数、执行命令、session/report 路径、失败归因或 blockers。
-- Phase 08b 是业务闭环验证，不是重复一句“测试通过”。必须把 E2E/API/SQL 证据映射到真实业务声称，例如发起人动线、审批状态、历史版本不变、权限隔离、生产表不被污染。
-- 用户明确要求重启前后端时，先重启并做登录/路由可达性复检，再跑完整 E2E 与 08b 验证。
+- Phase 09 完成证据必须包含 P0 总数、通过数、执行命令、session/report 路径、失败归因或 blockers。
+- Phase 10 是业务闭环验证，不是重复一句“测试通过”。必须把 E2E/API/SQL 证据映射到真实业务声称，例如发起人动线、审批状态、历史版本不变、权限隔离、生产表不被污染。
+- 用户明确要求重启前后端时，先重启并做登录/路由可达性复检，再跑完整 E2E 与 Phase 10 验证。
 
 ### full 预设强制性规则（Iron Law）
 
@@ -169,7 +169,7 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
    - 您的需求确认是后续所有阶段的唯一依据
 
 2. design 文档经您确认输出后，进入无人值守执行模式
-   - Phase 02 ~ 10 将自动按序执行，不再暂停等待您的确认
+   - Phase 02 ~ 11 将自动按序执行，不再暂停等待您的确认
    - 每个阶段完成后输出进度：✅ Phase NN: {name} 完成 → 自动进入 Phase NN: {next_name}
    - 仅在阶段失败（BLOCKED）时暂停等待您的指示
 
@@ -184,7 +184,7 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 | 阶段 | 模式 | 行为 |
 |------|------|------|
 | Phase 01 design | **交互模式** | 逐一提问，等待用户回答；方案对比，等待用户选择；设计文档输出，等待用户审批 |
-| Phase 02 ~ 10 | **无人值守模式** | 自动按序执行，仅输出进度和结果；失败时暂停；成功时自动进入下一阶段 |
+| Phase 02 ~ 11 | **无人值守模式** | 自动按序执行，仅输出进度和结果；失败时暂停；成功时自动进入下一阶段 |
 
 **无人值守模式下的唯一例外**（允许暂停）：
 - 阶段执行失败且无法自动恢复（BLOCKED）
@@ -211,11 +211,11 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 08b → 09 →
 | 04 plan | 05 worktree | 05 worktree |
 | 05 worktree | 06 implement | 06 implement |
 | 06 implement | 07 code-review | 07 code-review |
-| 07 code-review | **10 commit** | 08 e2e |
-| 08 e2e | — | 08b verify |
-| 08b verify | — | 09 merge-verify |
-| 09 merge-verify | — | 10 commit |
-| 10 commit | 🎉 完成 | 🎉 完成 |
+| 07 code-review | **11 commit** | 08 merge-verify |
+| 08 merge-verify | — | 09 e2e |
+| 09 e2e | — | 10 verify |
+| 10 verify | — | 11 commit |
+| 11 commit | 🎉 完成 | 🎉 完成 |
 
 **无 preset 预设的单阶段调用**（如 `/dev-flow:design`）：
 - 执行单个阶段
@@ -272,7 +272,7 @@ powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\doctor.ps1
 powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-verify.ps1
 powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-status.ps1
 powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-new.ps1 -Name "feature-name"
-powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-set-phase.ps1 -Phase 08b -Status completed -Evidence "business closure evidence"
+powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-set-phase.ps1 -Phase 10 -Status completed -Evidence "business closure evidence"
 powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-log.ps1 -Type verification -Command "mvn test" -Result "passed" -Note "affected tests passed"
 powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-log.ps1 -Type redgreen -Task "mapper field mapping" -Red "API field missing" -Green "API field returned" -Note "field chain verified"
 powershell -ExecutionPolicy Bypass -File <dev-flow-install>\scripts\dev-flow-log.ps1 -Type rootcause -Issue "saved field lost" -Layer "Mapper XML" -Evidence "SELECT fragment missed column" -Fix "add ResultMap and SELECT column"
