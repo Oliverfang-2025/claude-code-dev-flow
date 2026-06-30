@@ -1,7 +1,7 @@
-# Phase 12 — Submit Learnings（在本仓库提 learning 分支）
+# Phase 13 — Submit Learnings（在本仓库提 learning 分支）
 
-> Trigger: Phase 10 完成后自动提示，或手动执行 `/dev-flow:submit-learnings`
-> 这是一个独立命令，不在 10 步主流程中。
+> Trigger: Phase 11 完成后自动提示，或手动执行 `/dev-flow:submit-learnings`
+> 这是一个独立命令，不在 11 步主流程中。
 
 ## Objective
 
@@ -13,7 +13,7 @@
 
 ## Pre-conditions
 
-- Phase 10 (commit) completed
+- Phase 11 (commit) completed
 - 当前在主仓库 `{{project_root}}`
 - `.claude/skills/dev-flow/` 已纳入版本控制（`.gitignore` 例外规则已配置）
 

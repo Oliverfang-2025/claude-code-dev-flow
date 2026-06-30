@@ -5,13 +5,13 @@ description: "Canonical dev-flow phase metadata. Edit this file first when addin
 presets:
   quick:
     description: "S scope: lightweight route with design, plan, worktree, implement, review, commit."
-    phases: ["01", "04", "05", "06", "07", "10"]
+    phases: ["01", "04", "05", "06", "07", "11"]
   standard:
-    description: "M scope: full route with single design review, test-doc, E2E, business closure, merge verify."
-    phases: ["01", "02", "03", "04", "05", "06", "07", "08", "08b", "09", "10"]
+    description: "M scope: full route with single design review, test-doc, merge-verify, E2E, business closure."
+    phases: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]
   full:
     description: "L scope: same phase chain as standard, with full Iron Law and stricter review/E2E gates."
-    phases: ["01", "02", "03", "04", "05", "06", "07", "08", "08b", "09", "10"]
+    phases: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]
 
 phases:
   - id: "01"
@@ -98,45 +98,45 @@ phases:
     independent: "manual-anytime"
 
   - id: "08"
-    slug: "e2e"
-    title: "End-to-End Testing"
-    command: "/dev-flow:e2e"
-    skill: "dev-flow:e2e"
-    skill_dir: "skills/dev-flow-e2e"
-    file: "phases/08-e2e.md"
-    description: "消费测试文档生成并执行 Playwright E2E，输出报告"
-    prerequisites: ["07"]
-    independent: false
-
-  - id: "08b"
-    slug: "verify"
-    title: "Business Closure Verify"
-    command: "/dev-flow:verify"
-    skill: "dev-flow:verify"
-    skill_dir: "skills/dev-flow-verify"
-    file: "phases/08b-verify.md"
-    description: "业务闭环验证，核对审计路径、用户动线、前后端和数据闭环"
-    prerequisites: ["08"]
-    independent: false
-
-  - id: "09"
     slug: "merge-verify"
     title: "Merge Verify"
     command: "/dev-flow:merge-verify"
     skill: "dev-flow:merge-verify"
     skill_dir: "skills/dev-flow-merge-verify"
-    file: "phases/09-merge-verify.md"
-    description: "worktree 合并回主工作区并执行最终 review/E2E 验证"
-    prerequisites: ["08b"]
+    file: "phases/08-merge-verify.md"
+    description: "worktree 合并回主工作区并做编译验证"
+    prerequisites: ["07"]
+    independent: false
+
+  - id: "09"
+    slug: "e2e"
+    title: "End-to-End Testing"
+    command: "/dev-flow:e2e"
+    skill: "dev-flow:e2e"
+    skill_dir: "skills/dev-flow-e2e"
+    file: "phases/09-e2e.md"
+    description: "消费测试文档生成并执行 Playwright E2E，输出报告"
+    prerequisites: ["08"]
     independent: false
 
   - id: "10"
+    slug: "verify"
+    title: "Business Closure Verify"
+    command: "/dev-flow:verify"
+    skill: "dev-flow:verify"
+    skill_dir: "skills/dev-flow-verify"
+    file: "phases/10-verify.md"
+    description: "业务闭环验证，核对审计路径、用户动线、前后端和数据闭环"
+    prerequisites: ["09"]
+    independent: false
+
+  - id: "11"
     slug: "commit"
     title: "Commit"
     command: "/dev-flow:commit"
     skill: "dev-flow:commit"
     skill_dir: "skills/dev-flow-commit"
-    file: "phases/10-commit.md"
+    file: "phases/11-commit.md"
     description: "原子提交拆分，不自动 push"
     prerequisites:
       quick: ["07"]
@@ -145,25 +145,25 @@ phases:
       single: ["09"]
     independent: false
 
-  - id: "11"
+  - id: "12"
     slug: "update"
     title: "Update"
     command: "/dev-flow:update"
     skill: "dev-flow:update"
     skill_dir: "skills/dev-flow-update"
-    file: "phases/11-update.md"
+    file: "phases/12-update.md"
     description: "检查并安装 dev-flow 更新"
     prerequisites: []
     independent: true
 
-  - id: "12"
+  - id: "13"
     slug: "submit-learnings"
     title: "Submit Learnings"
     command: "/dev-flow:submit-learnings"
     skill: "dev-flow:submit-learnings"
     skill_dir: "skills/dev-flow-submit-learnings"
-    file: "phases/12-submit-learnings.md"
+    file: "phases/13-submit-learnings.md"
     description: "经验数据去重，合并到 learnings 并提交"
     prerequisites:
-      recommended: ["10"]
+      recommended: ["11"]
     independent: true

@@ -1,7 +1,7 @@
 # Phase Common Helpers
 
 > 共享步骤片段。被 phase 文件以 `Read phases/_common.md §<section>` 方式引用，
-> 替代 13 个 phase（含 08b）中重复的 boilerplate（之前每个 phase 都复制 Load Learning / Capture Learning / Update Flow State）。
+> 替代 13 个 phase 中重复的 boilerplate（之前每个 phase 都复制 Load Learning / Capture Learning / Update Flow State）。
 
 ## §load-learning
 

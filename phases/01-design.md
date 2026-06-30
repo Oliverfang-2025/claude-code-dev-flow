@@ -38,7 +38,7 @@ Create a flow-state tracking file:
 - **Content**: Use the template from `state/flow-state.md`
 - **Tool**: use `scripts/dev_flow_state.py new` (or `scripts/dev-flow-new.ps1`) so creation is atomic and sequence-safe
 - **Anchors**: write `primary_repo_root` + `flow_state_abs_path` + `skill_base` as absolute paths with forward slashes at creation time
-- Initialize all workflow phases listed in `state/flow-state.md` (13 phases: 01-12 + 08b) with status `pending`
+- Initialize all workflow phases listed in `state/flow-state.md` (13 phases: 01-13) with status `pending`
 - Set Phase 1 status to `in_progress`
 
 ### Step 2: Load Design Template

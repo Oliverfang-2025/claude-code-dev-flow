@@ -1,7 +1,7 @@
-# Phase 11 — Update（检查并安装更新）
+# Phase 12 — Update（检查并安装更新）
 
 > Trigger: `/dev-flow:update`
-> 这是一个独立命令，不在 10 步主流程中。
+> 这是一个独立命令，不在 11 步主流程中。
 
 ## Objective
 

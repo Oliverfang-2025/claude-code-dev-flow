@@ -1,4 +1,4 @@
-# Phase 10 — Git Commit
+# Phase 11 — Git Commit
 
 > Trigger: `/dev-flow:commit` or automatic after merge verification completes.
 
@@ -9,7 +9,7 @@ Create atomic git commits following the project commit strategy. Split changes i
 ## Pre-conditions
 
 - quick preset: Phase 7 (code-review) completed, working directory is the main workspace, and the user explicitly accepts skipping E2E/merge-verify
-- standard/full preset: Phase 9 (merge-verify) completed — code merged and verified in main workspace
+- standard/full preset: Phase 9 (e2e) completed — code merged and E2E passed in main workspace
 - standard/full preset: all E2E tests pass
 - No uncommitted compile errors or test failures
 - Working directory is the main workspace (not worktree)
@@ -43,8 +43,8 @@ Categorize files by type:
 按 CLAUDE.md §提交前强制门禁顺序确认四步，**第 4 步是本 phase 的硬性卡点**：
 
 1. **Lint** — 已在前序 phase 通过（implement / code-review）
-2. **审查** — 已在前序 phase 通过（07-code-review / 09-merge-verify）
-3. **功能验证** — 已在前序 phase 通过（08-e2e / 08b-verify）
+2. **审查** — 已在前序 phase 通过（07-code-review / 08-merge-verify）
+3. **功能验证** — 已在前序 phase 通过（09-e2e / 10-verify）
 4. **等待用户确认** ← 本步必做，缺失即视为违规（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）
 
 **执行**：展示给用户以下信息，等待用户明确回复"提交"后才执行 git commit（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出问题等待回复）：
@@ -206,12 +206,12 @@ Every commit must include:
 ### Step 4: Update Flow State
 
 Update the flow-state file:
-- Phase 10 status: `completed`
+- Phase 11 status: `completed`
 - Record all commit SHAs
 - Record branch name for push
 
 ```
-### Phase 10: Commit
+### Phase 11: Commit
 - commits created: {N}
 - SHAs:
   - {sha1}: chore: .gitignore cleanup

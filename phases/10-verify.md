@@ -1,4 +1,4 @@
-# Phase 08b — Business Closure Verify
+# Phase 10 — Business Closure Verify
 
 > Trigger: `/dev-flow:verify` or automatic after `/dev-flow:e2e` completes (standard / full preset).
 > 来源：吸收 yx-flow verify 阶段，作为 dev-flow 的业务闭环验证环节。
@@ -15,11 +15,11 @@
 
 ## Objective
 
-业务闭环验证：在 E2E 通过后、合并验证之前，独立确认本次变更的**业务可用性闭环**已成立——审计员能演示、用户能跑完动线、配置能落地、数据能流转。
+业务闭环验证：在 E2E（Phase 09）通过后、提交（Phase 11）之前，独立确认本次变更的**业务可用性闭环**已成立——审计员能演示、用户能跑完动线、配置能落地、数据能流转。
 
 ## Pre-conditions
 
-- Phase 08（e2e）已完成，P0 用例全部通过
+- Phase 09（e2e）已完成，P0 用例全部通过
 - 设计文档（`PLAN/...-design.md`）含 §14 追溯与审计可演示（来自 `prompts/design-template.md`，含 §14.4 审计应答卡片 / §14.5 操作动线 / §14.6 数据闭环验证 SQL）；如设计文档标注 §14 为 `N/A`，需确认判断依据后再跳过本 phase 的审计走查
 
 ## Step-by-Step Instructions
@@ -67,10 +67,10 @@ Read `prompts/verify-checklist.md`，按其中的清单逐项核对。
 
 ### Step 6: 输出验证报告
 
-写入 flow-state 的 Phase 08b 节：
+写入 flow-state 的 Phase 10 节：
 
 ```
-### Phase 08b: Verify
+### Phase 10: Verify
 - Audit demo path: ✅ / ❌（具体断裂点）
 - User journey: ✅ / ❌
 - Backend↔Frontend alignment: ✅ / ❌
@@ -87,13 +87,13 @@ Read `prompts/verify-checklist.md`，按其中的清单逐项核对。
 
 ### Step 8: Update Flow State
 
-- Phase 08b status: `completed`
+- Phase 10 status: `completed`
 - 记录验证结论
 
 ### Step 9: Prompt User
 
 ```
-业务闭环验证通过，建议下一步: /dev-flow:merge-verify
+业务闭环验证通过，建议下一步: /dev-flow:commit
 ```
 
 ### Step 10: Capture Learning
