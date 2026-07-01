@@ -67,6 +67,7 @@ When a user message matches, invoke the most specific skill first:
 | Code review | `dev-flow:code-review` | Implementation |
 | E2E testing | `dev-flow:e2e` | Implementation |
 | Commit | `dev-flow:commit` | Implementation |
+| 调试 bug / 排错 / "为什么报错" | `dev-flow:debug` | Tool |
 | Unknown / progress check | `dev-flow` (router) | Router |
 
 ## Three-Tier Preset Routing
