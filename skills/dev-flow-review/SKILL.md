@@ -1,7 +1,7 @@
 ---
 name: dev-flow:review
 description: "动态专家评审设计文档（CTO+PM+架构师+审计 基底 + 技术域 + AI by config）。Triggers: '/dev-flow:review', '评审设计', 'design review'. Merge: superpowers:dispatching-parallel-agents v5.1.0 + requesting-code-review v5.1.0 + dev-flow phase 02."
-version: "2.2.1"
+version: "2.3.0"
 phase_index_ref: "phases/_index.yaml#02"
 ---
 

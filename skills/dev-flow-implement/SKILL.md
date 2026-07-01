@@ -1,7 +1,7 @@
 ---
 name: dev-flow:implement
 description: "按计划执行代码修改，每模块编译验证。Triggers: '/dev-flow:implement', '实现', 'implement', '编码'. Merge: superpowers:executing-plans v5.1.0 + subagent-driven-development v5.1.0 + test-driven-development v5.1.0 + dev-flow phase 06."
-version: "2.2.1"
+version: "2.3.0"
 phase_index_ref: "phases/_index.yaml#06"
 ---
 

@@ -3,7 +3,7 @@ owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
 description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Standard/full require test-doc-driven full P0 E2E and separate business closure verification; smoke tests are not enough. Triggers: '/dev-flow', '/dev-flow:*', 'Dev-flow:full', 'orchestrated dev workflow', '从设计开始', '完整流程', '完整E2E', '业务验证'. Skip for: single-line fixes, doc-only changes, exploration questions."
-version: "2.2.1"
+version: "2.3.0"
 phase_index: "phases/_index.yaml"
 ---
 
@@ -285,7 +285,8 @@ These scripts are record-keeping helpers, not substitutes for engineering judgme
 
 ## 版本
 
-当前：2.2.1（2026-06-30 企业落地可信度加固）
+当前：2.3.0（2026-07-01 phase 重编号 + 10 角色专家组 + debug skill）
+- v2.2.1 → v2.3.0：① phase 重编号 + merge-verify 提前到 08；② 10 角色动态专家组 + AI 领域 patterns（config.ai.enabled 控制）；③ /dev-flow:debug 独立调试 skill（SRE排查树 / Five Whys / git bisect + 5 语言工具链）
 - v1.0.0 → v1.1.0：phase 自包含化（解外部 skill 调用）
 - v1.1.0 → v1.2.0：通用插件化（71 处硬编码 → 占位符；13 个 L1 skill 复刻）
 - v1.2.0 → v2.0.0：多平台插件 + 子 skill 拆分 + superpowers 方法论内嵌 + 自包含
