@@ -7,5 +7,6 @@
 - 标准功能 (4-15 文件)：`/dev-flow:standard`
 - 大型功能 (16+ 文件)：`/dev-flow:full`（建议跑通过 quick/standard 后使用）
 - 查看进度：`/dev-flow`
+- 调试任意 bug：`/dev-flow:debug`（独立工具，无需走主流程；根因调查 + SRE排查树/Five Whys/git bisect + 5语言工具链）
 
 @./skills/using-dev-flow/SKILL.md

@@ -105,6 +105,7 @@ dev-flow v2.0 自包含，不依赖外部 superpowers 插件。所有能力内�
 | E2E 测试 | `skills/dev-flow-e2e/` | Playwright 全流程 + 模板 |
 | 用户视角走查 | `skills/dev-flow-user-walkthrough/` | 角色旅程 · 按钮覆盖 · UX 启发式 · 修复计划 |
 | 插件贡献 | `skills/dev-flow-plugin-contribution/` | 上游分支边界判断 · 元数据验证 · MR 证据 |
+| 系统化调试 | `skills/dev-flow-debug/` | 任意 bug 调试：根因调查 + SRE排查树 / Five Whys / git bisect + 5 语言工具链（独立触发，无需 flow-state）|
 
 按 `{{config.stack.*}}` + `{{config.patterns_enabled}}` 启用对应内容。若 `patterns_enabled` 中存在 `<domain>/<pattern>` 或 `<domain>/*`，且 `patterns/<domain>/gates.md` 存在，则读取该 gates 文件追加本领域 gate、route、redline tests 和 complexity hints；核心流程不得直接写入领域专用规则。
 
@@ -249,6 +250,7 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 
 ## 特殊规则
 
 - `/dev-flow:code-review` 任意阶段触发，不要求前置
+- `/dev-flow:debug` 任意阶段触发，不要求 flow-state，不在 preset chain（独立调试工具，详见 `skills/dev-flow-debug/SKILL.md`）
 - `/dev-flow:design` 总是创建新 flow-state（新任务）
 - 阶段依赖不满足 → 提示先做缺失阶段
 - quick/standard 预设：用户坚持跳过 → 标记 skipped 后继续
