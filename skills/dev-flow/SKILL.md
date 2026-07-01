@@ -82,12 +82,12 @@ Dev-flow is the orchestration layer. It must record concrete evidence instead of
 | # | 命令 | 做什么 | 前置 / 独立性 |
 |---|------|--------|--------------|
 | 01 | `/dev-flow:design` | 交互式需求梳理，产出 13 章设计文档 | 新任务起点 |
-| 02 | `/dev-flow:review` | 4 专家并行评审设计文档 | 需 01 |
+| 02 | `/dev-flow:review` | 动态专家评审设计文档（基底 CTO+PM+架构师+审计 + 技术域 + AI） | 需 01 |
 | 03 | `/dev-flow:test-doc` | 设计文档生成测试用例、幂等数据 SQL 和验收映射 | 需 02 |
 | 04 | `/dev-flow:plan` | 防幻觉核实，产出任务级实施计划 | quick 需 01；standard/full 需 03 |
 | 05 | `/dev-flow:worktree` | 创建隔离 git worktree 并初始化环境 | 需 04 |
 | 06 | `/dev-flow:implement` | 按计划执行代码修改并做模块级编译验证 | 需 05 |
-| 07 | `/dev-flow:code-review` | 5 专家并行审查 git diff，Critical 自动修复 | 编排中需 06；也可手动触发 |
+| 07 | `/dev-flow:code-review` | 动态专家审查 git diff（基底 + 技术域/devops/AI），Critical 自动修复 | 编排中需 06；也可手动触发 |
 | 08 | `/dev-flow:merge-verify` | worktree 合并回主工作区并做编译验证 | 需 07 |
 | 09 | `/dev-flow:e2e` | 消费测试文档生成并执行 Playwright E2E，输出报告 | 需 08 |
 | 10 | `/dev-flow:verify` | 业务闭环验证，核对审计路径、用户动线、前后端和数据闭环 | 需 09 |
@@ -128,8 +128,8 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 
 | 维度 | quick | standard | full |
 |------|-------|----------|------|
-| 设计评审 | 跳过 | 1 轮 4 专家并行 | 2 轮：第 1 轮 4 专家 → 修复 → 第 2 轮交叉验证 |
-| 代码审查 | 1 视角精简 | 1 轮 5 专家（含 audit） | 1 轮 5 专家（含 audit） + Critical 自动修复后再 1 轮抽查 |
+| 设计评审 | 跳过 | 1 轮动态专家（基底+技术域+AI） | 2 轮：第 1 轮动态专家 → 修复 → 第 2 轮交叉验证 |
+| 代码审查 | 1 视角精简 | 1 轮动态专家（architect+audit+技术域/devops/AI） | 全相关专家 + Critical 自动修复后再 1 轮抽查 |
 | E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
 | merge-verify | 跳过 | 合并 + 编译验证 | 合并 + 编译验证 |
 | Phase 10 (verify) | 跳过 | 可选（非 gate）；领域 gates 注册为 hard gate 时必选 | 必选（gate） |

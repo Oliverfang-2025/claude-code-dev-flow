@@ -258,12 +258,14 @@ git worktree prune  # 自愈：清理任何过时的注册
 Read `{skill_base}/phases/08-merge-verify.md`，按指令执行：
 
 1. **Merge** — 读取 flow-state 中 `preset` 字段：有 preset（编排模式）→ 直接执行 Part I Step 5 选项 1（本地合并），不弹出选项菜单；无 preset（单阶段调用）→ 执行 Part I Step 4 呈现选项菜单
-2. **List Changed Files** — 展示合并变更
-3. **Post-Merge Code Review** — 按 preset 调整：standard = 1 轮 5 专家（含 audit）；full = 1 轮 5 专家（含 audit） + Critical 修复后再 1 轮交叉抽查
-4. **Post-Merge E2E** — 全量重跑 P0+P1
-5. **Cleanup** — 使用 Part I Step 6 的 Provenance 检查流程
+2. **Compile Verify** — 主工作区编译验证（失败 → Stop-and-replan，不继续）
+3. **Deploy Readiness Check** — diff 含部署/配置/迁移变更时做 devops 视角轻量核查（非完整 review panel，详见 `phases/08-merge-verify.md` Step 1.3）
+4. **List Changed Files** — 展示合并变更
+5. **Cleanup** — 清理 worktree flow-state 指针（`scripts/dev_flow_state.py cleanup-worktree-link`）
 6. **Update Flow State** — Phase 08 → completed
 7. **Capture Learning** — 记录合并经验
+
+> v2.3.0：本阶段不再做 Post-Merge Code Review 与 Post-Merge E2E（它们已下沉到 Phase 09 e2e / Phase 10 verify，在合并后的准生产代码上执行）。
 
 ### 平台适配
 

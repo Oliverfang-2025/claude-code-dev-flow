@@ -1,6 +1,6 @@
 ---
 name: dev-flow:review
-description: "4专家并行评审设计文档。Triggers: '/dev-flow:review', '评审设计', 'design review'. Merge: superpowers:dispatching-parallel-agents v5.1.0 + requesting-code-review v5.1.0 + dev-flow phase 02."
+description: "动态专家评审设计文档（CTO+PM+架构师+审计 基底 + 技术域 + AI by config）。Triggers: '/dev-flow:review', '评审设计', 'design review'. Merge: superpowers:dispatching-parallel-agents v5.1.0 + requesting-code-review v5.1.0 + dev-flow phase 02."
 version: "2.2.1"
 phase_index_ref: "phases/_index.yaml#02"
 ---
@@ -101,9 +101,9 @@ Read `.dev-flow/config.md`，缓存 config。
 Read `{skill_base}/phases/02-review.md`，按指令执行：
 1. **Load Design Document** — Read design-doc
 2. **Load Review Templates** — Read `{skill_base}/prompts/review-{role}.md`
-3. **Determine Expert Panel** — 按 preset 确定参与专家：
-   - standard: 4 专家（architect + backend + frontend + database）并行
-   - full: 4 专家（architect + backend + frontend + database）并行
+3. **Determine Expert Panel** — 按 `{skill_base}/helpers/expert-selector.md` 动态选专家：
+   - standard: 基底（CTO + PM + architect + audit）+ 技术域（按设计层）+ ai-architect（若 `ai.enabled`），1 轮并行
+   - full: 同 standard 专家集，2 轮（第 2 轮交叉验证）
    - quick: 跳过（Router 规定 quick 不做设计评审）
 4. **Parallel Expert Dispatch** — 按 Part I 的调度模式并行派发
 5. **Aggregate Results** — 按严重级别分组（Critical / Important / Minor）
@@ -112,10 +112,7 @@ Read `{skill_base}/phases/02-review.md`，按指令执行：
 8. **Update Flow State** — Phase 02 → completed
 9. **Capture Learning** — 记录审查经验
 
-- `prompts/review-architect.md`
-- `prompts/review-backend.md`
-- `prompts/review-frontend.md`
-- `prompts/review-database.md`
+专家模板按 selector 结果读取（`ai.enabled` 时含 AI 角色）：基底 `review-cto` / `review-pm` / `review-architect` / `review-audit`；技术域 `review-backend` / `review-frontend` / `review-database`；AI `review-ai-architect`。
 
 ### 平台适配
 
@@ -126,7 +123,7 @@ Read `{skill_base}/phases/02-review.md`，按指令执行：
 | Gemini CLI | 子 agent（如可用） | 直接输出等待回复 |
 | Copilot/Cursor | 串行执行 | 直接输出等待回复 |
 
-未启用 `multi_agent` 时，4 专家审查降级为串行执行，功能不丢失。
+未启用 `multi_agent` 时，选中的专家降级为串行执行，功能不丢失。
 
 ### 完成动作
 
