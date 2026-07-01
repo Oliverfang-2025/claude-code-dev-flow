@@ -6,20 +6,20 @@
 
 执行本 phase 前必须先 Read 项目级真源：
 
-1. `{{config.project_rules.review_strategy}}` — 5 视角并行（4 技术域 + 1 质量审计）+ Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环 + 项目专属检查点
+1. `{{config.project_rules.review_strategy}}` — 动态专家并行（基底 + 技术域 / devops / AI 按 diff）+ Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环 + 项目专属检查点
 2. 内置 `verifiers/quality-gate.md` — 按 `{{config.stack}}` 启用对应检查（NPE / JDK 兼容 / ORM 规范 / 前端框架陷阱等）
 
 ## Preset Routing
 
-| Preset    | Experts dispatched                              |
+| Preset    | Experts dispatched（按 `{skill_base}/helpers/expert-selector.md` 动态选）|
 |-----------|------------------------------------------------|
-| quick     | 1 view（按改动类型选最相关：backend / frontend / database） |
-| standard  | audit + 2-3 技术域专家（按改动类型组合）        |
-| full      | 5 views（architect + backend + frontend + database + audit） |
+| quick     | 1 view（按 diff 选最相关单一技术域，或 audit） |
+| standard  | architect + audit + 技术域（按 diff）+ devops / AI（若 diff 相关且 `ai.enabled`）|
+| full      | 全相关专家（基底 + 技术域 + devops + AI）+ Critical 修复后 1 轮抽查 |
 
 ## Objective
 
-Expert panel review of implemented code. Dispatch 4 general-purpose agents in parallel with different review prompts, aggregate findings, and auto-fix or escalate.
+Expert panel review of implemented code. **按 `{skill_base}/helpers/expert-selector.md` 动态选择专家子集**（基底 architect + audit；技术域 / devops / AI 按 `git diff` 与 `config.ai.enabled`），并行 dispatch、聚合 findings、auto-fix or escalate.
 
 ## Pre-conditions
 
@@ -28,12 +28,12 @@ Expert panel review of implemented code. Dispatch 4 general-purpose agents in pa
 
 ## Trigger Modes
 
-| Trigger | Scope | Experts |
+| Trigger | Scope | Experts（selector 决定具体子集）|
 |---------|-------|---------|
-| Auto (after implement) | `code` | audit + backend + frontend + database |
+| Auto (after implement) | `code` | architect + audit + 按 diff 的技术域 / devops / AI |
 | Manual `--scope=design` | `design` | audit + architect + database |
-| Manual `--scope=full` | `full` | all 5 experts |
-| Manual without `--scope` | `full` | all 5 experts |
+| Manual `--scope=full` | `full` | 全相关专家（含 AI，若 `ai.enabled`）|
+| Manual without `--scope` | `full` | 全相关专家（含 AI，若 `ai.enabled`）|
 
 ## Step-by-Step Instructions
 
@@ -56,12 +56,11 @@ git diff {base_sha}...HEAD
 
 ### Step 2: Load Review Templates
 
-Read review context templates from `prompts/`:
-- `prompts/review-architect.md`
-- `prompts/review-backend.md`
-- `prompts/review-frontend.md`
-- `prompts/review-database.md`
-- `prompts/review-audit.md`
+Read `{skill_base}/helpers/expert-selector.md`，按 Phase 07 矩阵 + `git diff` 确定专家子集，再 Read 选中的每个 `prompts/review-{role}.md`：
+- 固定基底：`review-architect.md` + `review-audit.md`
+- 技术域（按 diff）：`review-backend.md` / `review-frontend.md` / `review-database.md`
+- 运维（diff 含部署/配置/迁移）：`review-devops.md`
+- AI（`config.ai.enabled: true` 且 diff 相关）：`review-ai-architect.md` / `review-ai-application.md` / `review-ai-deployment.md`
 
 ### Step 2.5: Graph-powered Risk Pre-screening（专家审查前置）
 
@@ -109,14 +108,11 @@ Test coverage gaps: {list}
 4. 产出格式: Critical / Important / Minor 分级
 ```
 
-**并行 dispatch 参考**：
+**并行 dispatch 参考**（按 selector 选中的专家，每个一个 Agent）：
 
 ```
-Agent(subagent_type="general-purpose", prompt=review-architect.md content + design doc + git diff)
-Agent(subagent_type="general-purpose", prompt=review-backend.md content + design doc + git diff)
-Agent(subagent_type="general-purpose", prompt=review-frontend.md content + design doc + git diff)
-Agent(subagent_type="general-purpose", prompt=review-database.md content + design doc + git diff)
-Agent(subagent_type="general-purpose", prompt=review-audit.md content + design doc + git diff)
+# 示例：selector 选出 architect + backend + audit（+ ai-application if ai.enabled）
+Agent(subagent_type="general-purpose", prompt=review-{role}.md content + design doc + git diff)
 ```
 
 ### Step 4: Aggregate Results
