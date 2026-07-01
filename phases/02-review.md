@@ -6,14 +6,14 @@
 
 执行本 phase 前必须先 Read 项目级真源（避免内嵌弱版规则）：
 
-1. `{{config.project_rules.review_strategy}}` — 4 视角并行审查 + Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环；如未配置则 Read `{skill_base}/references/governance/review-strategy.md`
+1. `{{config.project_rules.review_strategy}}` — 动态专家并行审查 + Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环；如未配置则 Read `{skill_base}/references/governance/review-strategy.md`
 2. `{{config.project_rules.anti_hallucination}}` — 评审时核对引用清单是否真实；如未配置则 Read `{skill_base}/references/governance/design-plan-anti-hallucination.md`
 
 > **缺失处理**：rule 未配置且 `.claude/rules/` 文件不存在时，WARN 并降级 Read `{skill_base}/references/governance/{同名}.md` fallback（不静默跳过）。详见 `phases/_common.md §required-reading`。
 
 ## Objective
 
-Expert panel review of the design document. Dispatch 4 specialist views in parallel (powered by `js-cim-verifier`), aggregate findings, and either auto-fix or escalate.
+Expert panel review of the design document. **动态选择专家子集**（基底 CTO + PM + architect + audit；技术域按设计涉及的层；AI 视角由 `config.ai.enabled` 控制，详见 `{skill_base}/helpers/expert-selector.md`），并行 dispatch、聚合 findings、auto-fix or escalate.
 
 ## Pre-conditions
 
@@ -36,23 +36,31 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
 1. Read the flow-state file — confirm Phase 1 status is `completed`
 2. Extract the design-doc path from flow-state
 3. Read the design document
-4. Read `prompts/review-architect.md`, `prompts/review-backend.md`, `prompts/review-frontend.md`, `prompts/review-database.md` as context templates for each expert
+4. Read `{skill_base}/helpers/expert-selector.md` — 按 Phase 02 选择矩阵确定专家子集
+5. Read 选中的每个专家对应的 `prompts/review-{role}.md` 作为上下文模板（`config.ai.enabled: true` 时含 `review-ai-architect.md`）
 
-### Step 2: Parallel Dispatch Expert Agents
+### Step 2: Select & Parallel Dispatch Expert Agents
 
-Launch 4 expert agents simultaneously:
+**Step 2.1 选专家**（按 `{skill_base}/helpers/expert-selector.md` Phase 02 矩阵）：
 
-| View          | Agent + Prompt                                       | Review Focus                                         |
-|---------------|------------------------------------------------------|------------------------------------------------------|
-| Architecture  | `Agent(general-purpose, prompt=review-architect.md)` | Cross-module consistency, flow completeness, API design, scalability |
-| Backend       | `Agent(general-purpose, prompt=review-backend.md)`   | Domain model, service layer, MyBatis patterns, error handling |
-| Frontend      | `Agent(general-purpose, prompt=review-frontend.md)`  | Component structure, API integration, permission directives, UX |
-| Database      | `Agent(general-purpose, prompt=review-database.md)`  | Table design, indexing, data integrity, migration safety |
+| 类别 | 专家 | 启用条件 |
+|------|------|----------|
+| 固定基底 | CTO + PM + architect + audit | 总是（quick preset 跳过本 phase） |
+| 技术域 | backend / frontend / database | 按设计文档涉及的层 |
+| AI 视角 | ai-architect | `config.ai.enabled: true` |
 
-Each expert receives:
-- Their review context template (from `prompts/review-{role}.md`)
-- The full design document content
-- Instructions to output findings in a structured format:
+preset 轮次：standard 1 轮；full 2 轮（第 1 轮全派 → 修复 → 第 2 轮交叉验证）。
+
+**Step 2.2 并行 dispatch**：为每个选中的专家起一个 Agent：
+
+```
+Agent(general-purpose, prompt=对应 prompts/review-{role}.md 内容 + 完整设计文档)
+```
+
+每个专家接收：
+- 对应的 review context template（`prompts/review-{role}.md`）
+- 完整设计文档内容
+- 结构化输出指令：
 
 ```
 ## {Expert} Review Findings
@@ -69,7 +77,7 @@ Each expert receives:
 
 ### Step 3: Aggregate Results
 
-Combine all 4 expert reports, grouping by severity:
+Combine all selected experts' reports, grouping by severity:
 
 **Critical** — Issues that would cause system failure, data corruption, or security breach.
 **Important** — Issues that would cause incorrect behavior or poor maintainability.
@@ -84,7 +92,7 @@ Append to the flow-state file:
 
 #### Review #1 — {timestamp}
 
-**Experts dispatched**: architect, backend, frontend, database
+**Experts dispatched**: {selector 选中的专家列表，如 cto, pm, architect, backend, database, audit}
 
 **Critical Issues**: {count}
 {list if any}
@@ -146,6 +154,6 @@ Format: `| {date} | {category} | {issue} | {rounds} | {prevention} |`
 - All Critical issues resolved (none remaining)
 - All Important issues either fixed or explicitly deferred by user
 - Design document updated with all fixes applied
-- All 4 experts have submitted their review (no missing reports)
+- All selected experts (per `helpers/expert-selector.md`) have submitted their review (no missing reports)
 
 

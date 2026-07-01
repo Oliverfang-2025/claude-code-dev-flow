@@ -105,7 +105,7 @@ dev-flow 适合封测项目中**低领域复杂度的 Web 模块**：
 
 1. **划定边界**：用本指南"适用/不适用边界"明确本次任务范围，超出边界的部分拆到专项
 2. **补领域 rules**：把 `references/governance/*.md` fallback 复制到 `.claude/rules/` 并按封测语义定制（如 `e2e-real-data-validation.md` 的角色矩阵改为 pe/ee/qe/operator）
-3. **插 PE/QE 评审**：standard 的 4 专家评审（架构/产品/后端/DB）外，封测任务在 Phase 02 额外插入工艺工程师(PE)/质量工程师(QE)人工评审（dev-flow 不自动派，需项目约定）
+3. **插 PE/QE 评审**：standard 的动态专家评审（基底 + 技术域）外，封测任务在 Phase 02 额外插入工艺工程师(PE)/质量工程师(QE)人工评审（dev-flow 不自动派，需项目约定）
 4. **另建合规层**：封测合规（ALCOA+/电子签名/审计）用 `patterns/semicon/data-integrity.md` 作骨架，在项目内单独建合规模块
 5. **config 模板化**：复制 `.dev-flow.config.example.md`，启用 `patterns_enabled: [semicon/*]` + 填 `complexity_factors` + `test_accounts`（封测域账号）
 6. **领域知识库分离**：工艺/设备/客户规范等领域知识不入 `learnings.md`（工程踩坑），放独立知识库（Wiki/Confluence），见 `references/learning-pipeline.md` 分离原则

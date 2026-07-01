@@ -215,7 +215,7 @@ Verdict: passed | auto-fixing | blocked
 ## 与 Phase 集成
 
 - Phase 06 implement 完成后自动触发（按 `config.patterns_enabled`）
-- Phase 07 code-review 5 专家 agent（含质量审计）各加载本文件作为检查依据
+- Phase 07 code-review 选中的专家 agent（含质量审计基底）各加载本文件作为检查依据
 - Phase 10 verify 触发 `权限三点 + 菜单幽灵`（如配置启用）
 
 ## 自动修复策略

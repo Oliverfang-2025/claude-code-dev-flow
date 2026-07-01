@@ -1,6 +1,6 @@
 ---
 name: dev-flow:code-review
-description: "5专家并行审查git diff（4技术域+1质量审计），Critical自动修复。Triggers: '/dev-flow:code-review', '审查代码', 'code review', 'review code'. 可在任意阶段手动触发。Merge: superpowers:requesting-code-review v5.1.0 + dispatching-parallel-agents v5.1.0 + receiving-code-review v5.1.0 + dev-flow phase 07."
+description: "动态专家并行审查git diff（基底 architect+audit + 技术域/devops/AI 按 diff），Critical自动修复。Triggers: '/dev-flow:code-review', '审查代码', 'code review', 'review code'. 可在任意阶段手动触发。Merge: superpowers:requesting-code-review v5.1.0 + dispatching-parallel-agents v5.1.0 + receiving-code-review v5.1.0 + dev-flow phase 07."
 version: "2.2.1"
 phase_index_ref: "phases/_index.yaml#07"
 ---
@@ -201,13 +201,13 @@ Read `.dev-flow/config.md`，缓存 config。
 
 （完整流程见 `dev-flow:review` Part I。此处为核心表。）
 
-5 专家按改动类型并行 dispatch（4 技术域 + 1 质量审计）：
+按 `{skill_base}/helpers/expert-selector.md` 动态选专家并行 dispatch：
 
 | Preset | Experts |
 |--------|---------|
-| quick | 1 view（按改动类型选最相关技术域） |
-| standard | audit + 2-3 技术域专家（按改动类型组合） |
-| full | 5 views（architect + backend + frontend + database + audit） |
+| quick | 1 view（按 diff 选最相关单一技术域，或 audit） |
+| standard | architect + audit + 技术域（按 diff）+ devops/AI（若相关） |
+| full | 全相关专家（基底 + 技术域 + devops + AI）+ Critical 修复后 1 轮抽查 |
 
 ### Agent Prompt 结构要求
 

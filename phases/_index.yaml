@@ -32,7 +32,7 @@ phases:
     skill: "dev-flow:review"
     skill_dir: "skills/dev-flow-review"
     file: "phases/02-review.md"
-    description: "4 专家并行评审设计文档"
+    description: "动态专家评审设计文档（基底 CTO+PM+架构师+审计 + 技术域 + AI）"
     prerequisites: ["01"]
     independent: false
 
@@ -91,7 +91,7 @@ phases:
     skill: "dev-flow:code-review"
     skill_dir: "skills/dev-flow-code-review"
     file: "phases/07-code-review.md"
-    description: "5 专家并行审查 git diff，Critical 自动修复"
+    description: "动态专家审查 git diff（基底 + 技术域/devops/AI），Critical 自动修复"
     prerequisites:
       orchestrated: ["06"]
       manual: []

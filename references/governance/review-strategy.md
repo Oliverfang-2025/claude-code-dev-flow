@@ -1,26 +1,32 @@
-# 审查策略：4 视角并行 + 4 档严重等级
+# 审查策略：动态专家 + 4 档严重等级
 
 > 通用规则 — 适用于所有使用 dev-flow 的项目。
 > 项目级真源：`.claude/rules/review-strategy.md`（缺失时降级读本文件）。
-> 由 Phase 02（review）加载。
+> 由 Phase 02（review）和 Phase 07（code-review）加载。
 
 ## 适用范围
 
 Phase 02（design review）和 Phase 07（code-review）的专家评审组织。
-核心方法：**4 视角并行 + 4 档严重等级 + 最多 3 轮修复循环**。
+核心方法：**动态专家选择 + 4 档严重等级 + 最多 3 轮修复循环**。
 
-## 4 视角并行（dispatch 4 specialist sub-agents）
+## 动态专家并行（dispatch selected specialist sub-agents）
 
-| 视角 | 关注 | 典型 finding |
-|------|------|-------------|
-| 架构师 | 分层/依赖/事务边界/可演进性 | 循环依赖、跨层调用、事务过大 |
-| 产品经理 | 场景完整/边界/异常/用户体验 | 漏异常分支、动线断裂、状态机死锁 |
-| 后端专家 | API 契约/数据模型/并发/性能 | N+1 查询、缺索引、并发竞态 |
-| DB/数据专家 | schema/约束/索引/迁移风险 | 缺约束、partial index 漏 WHERE、破坏性 ALTER |
+专家不固定全员上，按 **phase × preset × config × 改动面** 动态选子集。选择规则真源：`helpers/expert-selector.md`。
 
-4 个 sub-agent **并行** dispatch（独立 prompt + 独立输出），主审汇总去重。
+| 类别 | 角色 | 何时启用 |
+|------|------|----------|
+| 固定基底（02） | CTO + 产品经理 + 架构师 + 质量审计 | 设计评审总派 |
+| 固定基底（07） | 架构师 + 质量审计 | 代码审查总派 |
+| 技术域 | 后端 / 前端 / 数据库专家 | 按设计涉及层 / `git diff` |
+| 运维 | 部署运维专家 | diff 含部署 / 配置 / 迁移 |
+| AI 视角 | AI 架构师 / AI 应用 / AI 部署专家 | `config.ai.enabled: true` |
 
-> code-review（Phase 07）额外含第 5 视角"质量审计专家"（详见 `skills/dev-flow/SKILL.md`）。
+> 各角色详细 focus 见对应 `prompts/review-{role}.md`（产品经理关注场景/边界/动线；架构师关注分层/依赖/事务/可演进；后端关注 API 契约/并发/性能；DB 关注 schema/索引/迁移）。
+> quick preset：02 跳过、07 仅 1 视角；standard/full 按上表组合，full 额外多轮交叉验证。
+
+选中的 sub-agent **并行** dispatch（独立 prompt + 独立输出），主审汇总去重。
+
+> code-review（Phase 07）按 `git diff` 动态追加技术域 / devops / AI 专家；合并验证（Phase 08）追加轻量 devops 部署可达性核查（非完整 panel）。
 
 ## 4 档严重等级
 
@@ -36,7 +42,7 @@ Phase 02（design review）和 Phase 07（code-review）的专家评审组织。
 ## 最多 3 轮修复循环
 
 ```
-Round 1: 4 视角并行 → 汇总 Critical/Important
+Round 1: 动态专家并行 → 汇总 Critical/Important
    ↓ 修复
 Round 2: 复审 Critical/Important 是否解决 → 新发现？
    ↓ 修复
@@ -77,7 +83,7 @@ Next: 修复 → Round N+1 | approved → Phase 03
 
 | 反模式 | 正确做法 |
 |--------|---------|
-| 4 视角串行（慢） | 并行 dispatch |
+| 专家串行（慢） | 并行 dispatch |
 | 只有 Critical/Minor 两档 | 4 档（含 Important/Praise） |
 | 无限修复循环 | 最多 3 轮，第 3 轮 Critical 上报 |
 | finding 无证据 | 每条带 file:line 或 design 章节号 |
