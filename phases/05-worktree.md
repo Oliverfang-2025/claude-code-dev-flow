@@ -1,4 +1,4 @@
-﻿# Phase 05 — Worktree Setup
+# Phase 05 — Worktree Setup
 
 > Trigger: `/dev-flow:worktree` or automatic after implementation plan.
 
@@ -55,10 +55,23 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
    - Claude Code: 使用 `EnterWorktree` 工具
    - Codex: 使用 `git worktree add -b {branch} {path} && cd {path}`
 4. 如果创建失败 → 降级为当前目录开发 + 警告
+5. 创建成功后写双向指针：
+   ```bash
+   python scripts/dev_flow_state.py link-worktree \
+     --primary-repo-root {primary_repo_root} \
+     --worktree-root {worktree_path} \
+     --branch {branch_name} \
+     --flow-state {flow_state_abs_path}
+   ```
+   - 主仓库：`.worktrees/{branch}.flow-link` → flow-state 绝对路径
+   - worktree：`.dev-flow-session.link` → 主仓库绝对路径
+   - 后续在 worktree 内调用 `dev_flow_state.py update-phase` 时，会先读 `.dev-flow-session.link` 并写回主仓库 flow-state；旧 flow-state 无指针时继续走 `PLAN/` 兼容逻辑
 
 ### Step 3: Environment Setup
 
 **after worktree 创建成功后**：
+
+0. **Config preflight**：先运行 `scripts/dev_flow_doctor.py --config .dev-flow/config.md`。doctor 失败时停止；尤其要在执行 `config.build.*` 前确认所有 `cd <dir> && ...` 的目标目录存在。
 
 1. **Kill old build process**（清理可能锁定构建产物的进程）：
    ```bash
@@ -84,6 +97,7 @@ Update flow-state:
 - branch name
 - worktree directory path
 - environment setup status
+- `.worktrees/{branch}.flow-link` and `.dev-flow-session.link` paths
 
 ### Step 5: Update Flow State
 
@@ -114,5 +128,6 @@ Format: `| {date} | {learning} | {trigger} | {prevention} |`
 | Maven build fails | Do NOT proceed until fixed. **询问用户**：1) 修复后重试 2) 删除 worktree 并放弃 3) 保留破损 worktree 手动处理 |
 | EnterWorktree fails | Fall back to `git worktree add` |
 | npm/Maven 失败后 worktree 破损 | 用户选择删除时：`cd {主仓库} && git worktree remove {worktree路径} && git branch -d {分支名}`。确认删除成功后标记 Phase 05 = failed |
+| stale `in_progress` | 生成 `RESUME.md`，重新验证 worktree/link/env setup 后再继续；不要跳过环境初始化验证 |
 
 

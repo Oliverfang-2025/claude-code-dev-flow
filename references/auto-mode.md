@@ -29,7 +29,7 @@
 🔴 硬门（MUST PASS — 有一条不过就 BLOCKED，不能进下个 Phase）
 
 G1 任务覆盖      所有 Task Done + 无越界改动 + 需求全实现
-G2 编译+Lint     `{{config.build.backend_full}}` 0 error + lint 0 error
+G2 编译+Lint+安全扫描 `{{config.build.backend_full}}` 0 error + lint 0 error + 已配置安全工具通过
 G3 设计一致性    字段/API/权限三点 = design-doc（任一缺失 → BLOCKED）
 G4 浏览器验证    core path 走通 + console 0 新增 error
 G5 E2E 覆盖      standard: P0 100% + P1 100%（硬门禁）/ full 额外 P2 ≥ 80%
@@ -37,6 +37,13 @@ G5 E2E 覆盖      standard: P0 100% + P1 100%（硬门禁）/ full 额外 P2 �
 🟡 软门（SHOULD PASS — 不过可放行但记录风险）
 
 G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
+
+🔒 条件硬门（由启用的 `patterns/<domain>/gates.md` 动态注册；通用项目保持软门或不启用）
+
+G7 领域数据完整性    仅当启用的 domain gates 注册为 hard 时 MUST PASS
+   - gate 名称、触发条件、hard/soft 模式和 evidence 以 `patterns/<domain>/gates.md` 为准
+   - 可注册审计、追溯、合规留档、链式哈希、回滚/对账等领域证据
+   - 通用项目未启用 domain gates 时不额外阻断
 ```
 
 ### 判定逻辑
@@ -44,6 +51,7 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 - 5 硬门全部 ✅ → 🟢 放行
 - 任一硬门 ❌ → 🔴 BLOCKED，列出阻塞项
 - 软门 ❌ → 🟢 放行，但 flow-state 标记 "已知风险: {软门名}"
+- G7 条件硬门：对 `config.patterns_enabled` 中每个 `<domain>/<pattern>` 或 `<domain>/*`，若存在 `patterns/<domain>/gates.md` 且注册 G7 hard，则按硬门判定（❌ → BLOCKED）；未注册 hard 时按软门或跳过处理
 
 ### 各门检查清单
 
@@ -53,10 +61,11 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 - [ ] `git diff` 中每个变更文件可追溯到某个 Task
 - [ ] `design-doc` §1 每条需求在本 Phase 或之前 Phase 有对应实现
 
-#### G2 编译+Lint
+#### G2 编译+Lint+安全扫描
 
 - [ ] `{{config.build.backend_full}}` BUILD SUCCESS（后端变更时）
 - [ ] `{{config.build.frontend_lint}}` 零错误（前端变更时）
+- [ ] 如配置 `security.scan_tools`，`python scripts/dev_flow_security_gate.py --config .dev-flow/config.md` 返回 0；未配置时记录 WARN/SKIP
 
 #### G3 设计一致性
 
@@ -90,7 +99,9 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 > flow-state 模板已内置完整规则；本节为纲要。
 
 - **环境自检**：worktree / 进程 / 端口 / 编译 / 依赖 / 缓存 / DB（命令来自 `{{config.build.*}}` `{{config.platform.*}}`）
-- **每会话跑 1 个 Phase**：完成 → 验证 → 打分 → commit → 结束
+- **断点优先**：启动时先找 flow-state 中的 `in_progress`；没有时再找第一个非 `completed`
+- **每会话跑 1 个 Phase**：进入 Phase 先标 `in_progress`，完成 → 验证 → 打分 → commit → 结束
+- **中断 checkpoint**：每个 Task 的 `not_started` / `code_done` / `verified` 写入 `.dev-flow-checkpoint/{flow-id}.json`
 - **质量门控**：5 硬门全过才进入下个 Phase；任一不过 → 修复或暂停
 - **commit 前置**：硬门全过 才 commit；**不 push**，**不自动 merge**
 - **错误恢复**：编译/浏览器/权限问题自动修（3 轮上限），超限标记 BLOCKED 等用户决策
@@ -102,11 +113,14 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 
 - 首次 `design` 阶段用 `state/flow-state.md` 模板创建（dev-flow 安装目录内），产出物写入项目 `PLAN/` 目录，模板已含完整自驱规则
 - 后续每个 Phase 完成时更新 flow-state 中的阶段进度表
+- checkpoint 不写入 flow-state 主表，只写 `.dev-flow-checkpoint/{flow-id}.json`
+- 检测到 `in_progress` 且 heartbeat 超时，生成 `RESUME.md`：当前 Phase、`git diff --name-only`、失败日志末 20 行、checkpoint 和推荐恢复命令
 - 模板中的 TODO 占位符（如 `{worktree路径}`）在 worktree 阶段填充
 
 ## 错误处理（汇总）
 
 - 阶段执行失败 → flow-state 标记 `failed`，记录错误信息
+- stale `in_progress` → 生成 `RESUME.md`；恢复时重跑当前 Phase 验证，再继续未 `verified` Task
 - 环境自检不通过 → 自动修复（kill 进程 / 重编译 / 装依赖），修复不了标记 BLOCKED
 - 编译失败 → Stop-and-replan，不硬推（最多 3 轮自动修复）
 - Review 有 Critical → 自动修复最多 3 轮，仍失败则暂停等待用户决策
@@ -115,6 +129,7 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 - 设计文档与实现有偏差 → 以设计为准修正代码
 - API 返回结构与 plan 不一致 → 以实际后端代码为准改前端
 - 合并冲突 → 列出冲突文件，暂停等待手动解决
+- E2E 中断恢复 → 重跑整个 P0 套件，不按单条 case 跳过
 
 ## 阶段依赖关系图
 
@@ -122,10 +137,10 @@ G6 业务闭环      审计路径 + 用户动线 + 前后端对齐
 01-design ──→ 02-review ──→ 03-test-doc ──→ 04-plan ──→ 05-worktree
                                                                │
                                                                ▼
-12-submit-learnings (可选)
+13-submit-learnings (可选)
        ↑
-10-commit ←── 09-merge-verify ←── 08b-verify ←── 08-e2e ←── 07-code-review ←── 06-implement
-                  │    │              │             │
-                  │    └── review ──→ 修复 ──→ 重跑 ─┘
-                  └── e2e 失败 ──→ 修复 ──→ 重跑 ────┘
+11-commit ←── 10-verify ←── 09-e2e ←── 08-merge-verify ←── 07-code-review ←── 06-implement
+               │             │
+               │             └── e2e 失败 ──→ 修复 ──→ 重跑 ─┘
+               └── verify 不通过 ──→ 修复 ──→ 重跑 ────┘
 ```

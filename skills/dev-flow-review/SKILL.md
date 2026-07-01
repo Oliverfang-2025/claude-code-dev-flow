@@ -1,7 +1,8 @@
 ---
 name: dev-flow:review
 description: "4专家并行评审设计文档。Triggers: '/dev-flow:review', '评审设计', 'design review'. Merge: superpowers:dispatching-parallel-agents v5.1.0 + requesting-code-review v5.1.0 + dev-flow phase 02."
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#02"
 ---
 
 # Review: 设计文档评审

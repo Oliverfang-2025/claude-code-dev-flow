@@ -1,3 +1,15 @@
+---
+id: frontend/vue2-element
+domain: core
+classification: methodology
+scope: generic
+knowledge_boundary: methodology
+enabled_when:
+  patterns_enabled:
+    - frontend/vue2-element
+external_authority_required: false
+---
+
 # Vue 2 + Element UI Patterns
 
 > 启用条件：`{{config.stack.frontend}} == vue2-element`。来源：复刻自 JS-CIM `vue2-element-crud-page`。

@@ -1,0 +1,119 @@
+name: dev-flow gates
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "codex/**"
+
+permissions:
+  contents: read
+
+jobs:
+  self-gates:
+    name: dev-flow self gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: G2 Python unit tests
+        run: python -m unittest discover -s tests
+
+      - name: G2 Python compile
+        run: python -m py_compile scripts/dev_flow_state.py scripts/dev_flow_doctor.py scripts/dev_flow_security_gate.py
+
+      - name: G2 shell syntax
+        run: |
+          bash -n hooks/pre-commit
+          bash -n scripts/bump-version.sh
+          bash -n scripts/doctor.sh
+          bash -n scripts/install.sh
+
+      - name: G2 PowerShell syntax
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Get-ChildItem scripts -Filter "*.ps1" | ForEach-Object {
+            $errors = $null
+            $text = [System.IO.File]::ReadAllText($_.FullName, [System.Text.UTF8Encoding]::new($false, $true))
+            $null = [System.Management.Automation.PSParser]::Tokenize($text, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_ }
+              throw "PowerShell parse failed: $($_.FullName)"
+            }
+          }
+
+      - name: G3 doctor minimal config
+        run: |
+          mkdir -p .dev-flow PLAN
+          git config core.hooksPath hooks
+          cat > .dev-flow/config.md <<'EOF'
+          ---
+          project:
+            name: dev-flow
+            default_branch: main
+          stack:
+            language: python
+          build:
+            backend_full: "python -m unittest discover -s tests"
+          paths:
+            plan_dir: "PLAN/"
+          commit:
+            block_incomplete_phase_commit: true
+          ---
+          EOF
+          python scripts/dev_flow_doctor.py --config .dev-flow/config.md
+
+      - name: G3 version dry-run
+        run: bash scripts/bump-version.sh --dry-run
+
+      - name: Encoding integrity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bad = New-Object System.Collections.Generic.List[string]
+          $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
+          Get-ChildItem -Recurse -File |
+            Where-Object { $_.FullName -notmatch "[/\\]\.git[/\\]" } |
+            ForEach-Object {
+              try {
+                $text = [System.IO.File]::ReadAllText($_.FullName, $utf8)
+                if ($text.Contains([char]0xFFFD)) { $bad.Add($_.FullName) }
+              } catch [System.Text.DecoderFallbackException] {}
+            }
+          if ($bad.Count -gt 0) {
+            $bad | ForEach-Object { Write-Error $_ }
+            throw "U+FFFD scan failed"
+          }
+
+      - name: Optional project gate bridge
+        shell: bash
+        run: |
+          run_optional() {
+            local label="$1"
+            local command="$2"
+            if [ -z "$command" ]; then
+              echo "SKIP: $label is not configured"
+              return 0
+            fi
+            echo "RUN: $label"
+            bash -lc "$command"
+          }
+
+          run_optional "DEVFLOW_BACKEND_FULL" "${DEVFLOW_BACKEND_FULL:-}"
+          run_optional "DEVFLOW_FRONTEND_LINT" "${DEVFLOW_FRONTEND_LINT:-}"
+          run_optional "DEVFLOW_SECURITY_GATE" "${DEVFLOW_SECURITY_GATE:-}"
+          run_optional "DEVFLOW_SCHEMA_PREFLIGHT" "${DEVFLOW_SCHEMA_PREFLIGHT:-}"
+          run_optional "DEVFLOW_QUALITY_GATE" "${DEVFLOW_QUALITY_GATE:-}"
+          run_optional "DEVFLOW_BROWSER_VERIFY" "${DEVFLOW_BROWSER_VERIFY:-}"
+          run_optional "DEVFLOW_E2E_CMD" "${DEVFLOW_E2E_CMD:-}"
+          run_optional "DEVFLOW_G7_DATA_INTEGRITY" "${DEVFLOW_G7_DATA_INTEGRITY:-}"

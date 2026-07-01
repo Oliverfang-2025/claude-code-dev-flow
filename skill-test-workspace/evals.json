@@ -96,7 +96,7 @@
       "id": 14,
       "skill": "dev-flow:code-review",
       "prompt": "代码写完了，帮我做一轮代码审查",
-      "expected_output": "获取git diff，按preset确定专家数量，并行派发4专家审查，Critical自动修复循环",
+      "expected_output": "获取git diff，按preset确定专家数量，并行派发5专家审查（含质量审计），Critical自动修复循环",
       "files": []
     },
     {

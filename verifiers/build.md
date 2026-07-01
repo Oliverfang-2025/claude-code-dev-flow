@@ -9,10 +9,10 @@
 | 触发场景 | 说明 |
 |---------|------|
 | Phase 06 implement 编译验证 | 每个模块完成后自动执行 |
-| Phase 09 verify / 10 merge-verify | 合并前/合并后双重确认 |
+| Phase 08 merge-verify / 10 verify | 合并时与业务验证前的编译确认 |
 | 用户主动："验证构建" / "编译看看" | 手动触发 |
 
-## 工作流（4 步序列，必须按序执行）
+## 工作流（5 步硬门 + 可选前端产物审查，必须按序执行）
 
 ### Step 1: 清理环境（防止文件锁）
 
@@ -69,7 +69,7 @@
 
 **若编译成功**：继续 Step 4
 
-### Step 4: 测试编译验证
+### Step 4: 测试编译验证 + 前端 Type Check
 
 按 stack 启用：
 
@@ -83,7 +83,52 @@
 
 具体命令可在 `config.build` 增加 `test_compile` 字段（可选）。
 
-通过 → 构建验证完成 ✅
+前端 TypeScript 硬门：
+
+| frontend / API 扩展 | 必跑命令 | 说明 |
+|---------------------|----------|------|
+| `{{config.stack.frontend}} == vue3` | `{{config.build.frontend_typecheck}}`，未配置时用 `npx vue-tsc --noEmit` | Vue SFC + TS 类型检查 |
+| `{{config.stack.frontend}} == react` | `{{config.build.frontend_typecheck}}`，未配置时用 `npx tsc --noEmit` | React / TSX 类型检查 |
+| `{{config.stack.frontend_api_ext}}` 为 `.ts` / `.tsx` | `{{config.build.frontend_typecheck}}` 或项目等价命令 | API DTO / 组件 props 类型检查 |
+
+规则：
+- `stack.frontend` 为 `vue3` / `react`，或前端 API / 页面扩展名为 `.ts` / `.tsx` 时，必须执行前端类型检查。
+- 如果 `config.build.frontend_typecheck` 缺失且项目没有可推导默认命令，标记 BLOCKED，要求补配置。
+- `frontend_lint` 通过不等于类型检查通过；两者都需要 evidence。
+
+通过 → 继续 Step 5
+
+### Step 5: 单元测试 + 覆盖率
+
+优先使用项目自定义 `config.build.unit_test`；未配置时按 stack 使用默认命令：
+
+| stack | 默认命令 | 说明 |
+|-------|----------|------|
+| java + maven | `mvn test jacoco:report` | 跑单测并生成 JaCoCo 报告 |
+| java + gradle | `gradle test jacocoTestReport` | 跑单测并生成 JaCoCo 报告 |
+| python | `pytest --cov --cov-report=term-missing` | pytest + coverage |
+| go | `go test ./... -coverprofile=coverage.out` | Go 单测覆盖率 |
+| typescript/javascript | `npm test -- --coverage` | Jest/Vitest 覆盖率 |
+
+覆盖率门禁见 `verifiers/unit-coverage.md`，Service 核心方法默认行覆盖率阈值 >= 60%。
+
+通过 → 若本次涉及前端构建产物，继续 Step 6；否则构建验证完成 ✅
+
+### Step 6: 前端构建产物审查（可选）
+
+触发条件：本次变更涉及前端路由、页面、组件、样式、打包配置、依赖升级，或配置了 `config.build.frontend_build`。
+
+1. 执行 `{{config.build.frontend_build}}`，保留构建日志。
+2. 检查 chunk 体积：
+   - 若配置 `{{config.build.frontend_chunk_budget_kb}}`，单个 JS/CSS chunk 超过阈值需标记 WARN / BLOCK（按项目策略）。
+   - 若未配置阈值，记录最大 5 个 chunk 及其 gzip/br 体积，作为 baseline。
+3. 检查 sourcemap：
+   - `{{config.build.frontend_sourcemap_policy}} == hidden`：允许 hidden sourcemap 上传监控系统，不公开到静态资源目录。
+   - `disabled`：生产构建不得产出 `.map`。
+   - `public-dev-only`：仅开发环境允许公开 sourcemap。
+4. 若配置 bundle analyzer / stats 命令，归档报告到 `{{config.paths.reports_dir}}`。
+
+前端产物审查通过 → 构建验证完成 ✅
 
 ## 常见编译错误速查（按 stack）
 
@@ -110,6 +155,9 @@
 
 - [ ] Step 3 命令零报错
 - [ ] Step 4 测试编译零报错
+- [ ] Vue3 / React / TypeScript 前端已执行 `frontend_typecheck` 或等价命令且零报错
+- [ ] Step 5 单元测试通过，核心 Service 方法覆盖率达到阈值
+- [ ] 前端构建产物（如适用）满足 chunk 体积阈值与 sourcemap 策略
 - [ ] 无该 stack 通用 lint 警告
 
 ## 与项目级扩展的关系

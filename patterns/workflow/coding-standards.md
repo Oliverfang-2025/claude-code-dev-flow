@@ -65,6 +65,8 @@
 | Java + JDK 8 | `patterns/language/jdk8-compat.md` |
 | MyBatis | `patterns/orm/mybatis.md` |
 | Vue 2 + Element UI | `patterns/frontend/vue2-element.md` |
+| Vue 3 | `patterns/frontend/vue3.md` |
+| React | `patterns/frontend/react.md` |
 | RuoYi | `patterns/backend/ruoyi-error.md` |
 
 ## 反模式速查

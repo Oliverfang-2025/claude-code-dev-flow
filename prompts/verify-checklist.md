@@ -1,11 +1,14 @@
 # Verify Checklist (Business Closure)
 
-> 由 `phases/08b-verify.md` 加载。完整规则真源：`.claude/rules/verification-business-closure.md`。
+> 由 `phases/10-verify.md` 加载。完整规则真源：`.claude/rules/verification-business-closure.md`。
 > 来源：吸收 yx-flow `prompts/verify-checklist.md`。
 
 ## A. 审计演示路径
 
-- [ ] 设计文档"审计应答卡片"中每条演示路径已实际走通
+> 对应 `prompts/design-template.md §14 追溯与审计可演示`（§14.4 审计应答卡片 + §14.2/14.3 追溯链）。
+
+- [ ] 设计文档 §14.4 每张"审计应答卡片"的演示路径已实际走通
+- [ ] §14.2 向上追溯链 + §14.3 向下追溯链至少各 1 条可端到端走查
 - [ ] 演示过程系统响应正确（创建/查询/状态变更等）
 - [ ] 结果在 UI 可见，不依赖刷新
 - [ ] 异常路径（权限不足、数据不存在、状态不允许）有友好提示
@@ -44,7 +47,7 @@
 ## E. 验证报告模板
 
 ```
-## Phase 08b — Verify Report
+## Phase 10 — Verify Report
 
 | 类别 | 状态 | 备注 |
 |------|------|------|
@@ -54,5 +57,5 @@
 | D. 数据闭环 | ✅ / ❌ | {孤立数据 if any} |
 
 Verdict: passed / blocked
-Next: /dev-flow:merge-verify | fix → re-run Phase 08b
+Next: /dev-flow:merge-verify | fix → re-run Phase 10
 ```

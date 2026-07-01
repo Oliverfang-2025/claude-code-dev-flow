@@ -1,4 +1,4 @@
-﻿# Phase 04 — Implementation Plan
+# Phase 04 — Implementation Plan
 
 > Trigger: `/dev-flow:plan` or automatic after test document generation.
 
@@ -69,6 +69,19 @@ query_graph(pattern="callees_of", node="{ClassName.methodName}")
 
 **If any verification fails: Stop-and-replan.**
 
+**Step 1.5: 领域规则来源核实（强领域 gates 启用时）**
+
+> 当 `config.patterns_enabled` 含 `<domain>/<pattern>` 或 `<domain>/*`，且 `patterns/<domain>/gates.md` 要求外部权威源时执行；通用项目跳过本步。
+
+核实设计文档 §相关参考引用的外部权威源真实存在且引用准确（非凭记忆编造）：
+
+1. **存在性核实**：design 引用的每个外部文档（工艺规范/设备手册/客户规范/协议标准）是否真实存在（文件/系统/URL 可达）
+2. **章节准确性**：引用的章节号/页码与原文一致（打开文档核对，不假设）
+3. **内容一致性**：引用的内容摘要与原文语义一致（未篡改/未断章取义）
+4. **领域数值核实**：设计中的领域关键数值、协议编号、合规条款或阈值必须可追溯到权威源，禁止凭经验填
+
+**任一核实失败 → Stop-and-replan**：要求 design 补齐/修正引用后重新进入 plan，不允许带着虚构领域规则进 implement。
+
 ### Step 2: Generate Implementation Plan
 
 基于设计文档产出任务级实施计划：
@@ -78,7 +91,7 @@ query_graph(pattern="callees_of", node="{ClassName.methodName}")
 3. 任务粒度: 2-5 分钟可完成
 4. 按优先级分组: P0 → P1 → P2
 5. DDL 脚本单独列在第一组
-6. 后端顺序: Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
+6. 后端顺序: 按 `{{config.stack.layer_order}}` 定义的层次（默认 DDL → 后端 → 前端）。Java/MyBatis 参考顺序：Domain → Mapper XML → Mapper Java → Service → ServiceImpl → Controller
 7. 前端顺序: API 文件 → 列表页 → 弹窗组件 → 路由配置
 8. 每个任务标注涉及文件路径（已在上一步验证）
 9. 脚本路径: `{{config.paths.ddl_dir}}`（带 `{YYYYMMDD}` 模板替换为当日日期）
@@ -90,7 +103,7 @@ writing-plans 完成后，读取产出的实施计划，执行 dev-flow 专属�
 
 1. **文件路径已验证**：所有引用路径在上一步确认过
 2. **DDL 脚本幂等**：IF NOT EXISTS / ON CONFLICT
-3. **任务依赖顺序正确**：DDL → Domain → Mapper → Service → Controller → Vue
+3. **任务依赖顺序正确**：按 `{{config.stack.layer_order}}` 定义的层次（Java/MyBatis 参考：DDL → Domain → Mapper → Service → Controller → Vue）
 4. **粒度合理**：无超过 5 分钟的过大任务
 5. **种子数据完整**：`{{config.permissions.menu_table}}` / 字典表 INSERT 已包含（如适用）
 

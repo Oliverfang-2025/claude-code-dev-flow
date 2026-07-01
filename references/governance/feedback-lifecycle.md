@@ -68,6 +68,6 @@ memory/
 
 ## 与 dev-flow 的集成
 
-- **Phase 12 (submit-learnings)**：学习数据提交时，按本规则评估是否需要升级
+- **Phase 13 (submit-learnings)**：学习数据提交时，按本规则评估是否需要升级
 - **定期回顾**：配合项目 retro 流程，检查 feedback 生命周期
 - **归档路径**：产物归档遵循 `references/governance/output-paths.md` 路径规范

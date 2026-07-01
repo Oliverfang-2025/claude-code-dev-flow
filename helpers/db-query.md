@@ -79,8 +79,15 @@ WHERE confrelid='{{config.db.schema}}.<table>'::regclass;
 
 ## 反模式
 
+> **铁律**：凡涉及 DB 的操作，必须输出可直接执行的完整 SQL（见 `phases/_common.md §database-operations`）。
+> 生产业务流（前端触发的增删改）走 service / API，由业务校验与事务保护，不用裸 SQL 绕过；
+> 开发 / 测试 / 验证 / 清理场景必须给完整可执行 SQL，禁止描述性说明或半成品。
+
 | ❌ 禁止 | ✅ 正确 |
 |---------|--------|
-| `psql -c "DELETE ..."` 跳过状态机绕过业务 | 走 service 方法 |
-| 多语句 `psql -c "A; B; C"` | 拆开执行（任一失败全回滚问题）|
+| "删除相关数据"（只给描述，没 SQL）| `DELETE FROM {{config.db.schema}}.t_xxx WHERE create_by='E2E';`（完整可执行）|
+| 裸 SQL 绕过**生产**业务校验（如生产环境 DELETE 订单）| 生产业务流走 service / API；SQL 仅用于测试 / 验证 / 清理 |
+| 缺 schema 的 `SELECT * FROM t_xxx` | 带上 `{{config.db.schema}}.` 前缀 |
+| 多语句 `psql -c "A; B; C"` | 拆开逐条执行（任一失败全回滚问题）|
+| SQL heredoc 含中文注释（编码风险）| 纯英文注释或无注释 |
 | 硬编码连接字符串 | 用 `{{config.db.*}}` |

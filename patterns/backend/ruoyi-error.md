@@ -1,3 +1,15 @@
+---
+id: backend/ruoyi-error
+domain: core
+classification: methodology
+scope: generic
+knowledge_boundary: methodology
+enabled_when:
+  patterns_enabled:
+    - backend/ruoyi-error
+external_authority_required: false
+---
+
 # RuoYi Error Handling
 
 > 启用条件：`{{config.stack.backend_framework}} == ruoyi`。

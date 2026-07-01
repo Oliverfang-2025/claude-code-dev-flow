@@ -1,7 +1,7 @@
-﻿# Phase 12 — Submit Learnings（在本仓库提 learning 分支）
+# Phase 13 — Submit Learnings（在本仓库提 learning 分支）
 
-> Trigger: Phase 10 完成后自动提示，或手动执行 `/dev-flow:submit-learnings`
-> 这是一个独立命令，不在 10 步主流程中。
+> Trigger: Phase 11 完成后自动提示，或手动执行 `/dev-flow:submit-learnings`
+> 这是一个独立命令，不在 11 步主流程中。
 
 ## Objective
 
@@ -13,7 +13,7 @@
 
 ## Pre-conditions
 
-- Phase 10 (commit) completed
+- Phase 11 (commit) completed
 - 当前在主仓库 `{{project_root}}`
 - `.claude/skills/dev-flow/` 已纳入版本控制（`.gitignore` 例外规则已配置）
 
@@ -22,6 +22,19 @@
 1. `{{config.project_rules.feedback_lifecycle}}` — Feedback → Rules 升级路径与归档流程；如未配置则 Read `{skill_base}/references/governance/feedback-lifecycle.md`
 
 ## Step-by-Step Instructions
+
+### Step 0: Sensitive Scan + Archive Safety
+
+提交学习分支前先复扫学习库，确保旧数据也不会泄露敏感信息：
+
+```bash
+python scripts/dev_flow_state.py sanitize-learnings --learnings-file .dev-flow/learnings.md
+```
+
+规则：
+- 输出 `Sensitive values redacted: N` 且 `N > 0` 时，后续 diff/commit 摘要必须说明已脱敏。
+- 新增学习条目只能通过 `capture-learning` 写入；不要手工追加 `.dev-flow/learnings.md`。
+- 若 `.dev-flow/learnings.md` 已触发归档，learning 分支必须同时包含 `learnings.archive-{YYYYMM}.md` 与主文件中的 `## 归档索引`。
 
 ### Step 1: Detect Changes
 
@@ -132,6 +145,7 @@ git push -u origin learning/{YYYYMMDD}-{flow-id}
 | Push 失败（权限） | 提示检查 SSH key / token |
 | 分支已存在 | 追加 `-v2`, `-v3` 后缀 |
 | 用户拒绝 push | 保留本地分支，提示稍后手动 `git push` |
+| stale `in_progress` | 生成 `RESUME.md`，重新执行 `sanitize-learnings` 和 learning diff 后继续 |
 
 ## PR Review 建议
 

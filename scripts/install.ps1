@@ -10,6 +10,25 @@ $REPO = "https://gitee.com/oneHealer/claude-code-dev-flow.git"
 $TARGET = ".claude/skills/dev-flow"
 $CONFIG_DIR = ".dev-flow"
 $CONFIG_FILE = "$CONFIG_DIR/config.md"
+$Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+
+function Read-Utf8File($Path) {
+    return [System.IO.File]::ReadAllText((Resolve-Path $Path).Path, $Utf8NoBom)
+}
+
+function Append-Utf8File($Path, $Text) {
+    [System.IO.File]::AppendAllText((Resolve-Path $Path).Path, $Text, $Utf8NoBom)
+}
+
+function Write-Utf8File($Path, $Text) {
+    [System.IO.File]::WriteAllText($Path, $Text, $Utf8NoBom)
+}
+
+function Find-PosixShell {
+    if (Get-Command sh -ErrorAction SilentlyContinue) { return "sh" }
+    if (Get-Command bash -ErrorAction SilentlyContinue) { return "bash" }
+    return $null
+}
 
 Write-Host "=== Claude Code Dev-Flow Installer ===" -ForegroundColor Blue
 Write-Host ""
@@ -42,7 +61,7 @@ if (Test-Path $TARGET) {
     Write-Host "→ Cloning dev-flow to $TARGET ..." -ForegroundColor Blue
     New-Item -ItemType Directory -Force -Path (Split-Path $TARGET) | Out-Null
     git clone --depth 1 $REPO $TARGET
-    $VERSION = (Get-Content "$TARGET/package.json" | ConvertFrom-Json).version
+    $VERSION = (Read-Utf8File "$TARGET/package.json" | ConvertFrom-Json).version
     if (-not $VERSION) { $VERSION = "unknown" }
     Write-Host "✅ Cloned dev-flow v$VERSION" -ForegroundColor Green
 }
@@ -59,49 +78,84 @@ if (Test-Path $CONFIG_FILE) {
 
 # 4. .gitignore
 if (Test-Path ".gitignore") {
-    $gitignore = Get-Content ".gitignore" -Raw
+    $gitignore = Read-Utf8File ".gitignore"
     if ($gitignore -notmatch "# dev-flow runtime state") {
-        Add-Content ".gitignore" "`n# dev-flow runtime state"
-        Add-Content ".gitignore" ".dev-flow/learnings.md"
-        Add-Content ".gitignore" ".dev-flow/metrics.md"
-        Add-Content ".gitignore" ".dev-flow/flow-state/"
+        Append-Utf8File ".gitignore" "`n# dev-flow runtime state`n.dev-flow/learnings.md`n.dev-flow/metrics.md`n.dev-flow/flow-state/`n"
         Write-Host "✅ Added dev-flow runtime files to .gitignore" -ForegroundColor Green
     }
 }
 
 # 5. Deploy pre-commit hook
 $HOOK_TARGET = ".githooks"
+$HOOK_SHELL = Find-PosixShell
 if (-not (Test-Path $HOOK_TARGET)) {
     New-Item -ItemType Directory -Force -Path $HOOK_TARGET | Out-Null
 }
 if (Test-Path "$HOOK_TARGET/pre-commit") {
     Write-Host "   $HOOK_TARGET/pre-commit already exists. Checking for dev-flow checks." -ForegroundColor Yellow
-    $hookContent = Get-Content "$HOOK_TARGET/pre-commit" -Raw -ErrorAction SilentlyContinue
-    if ($hookContent -notmatch "dev-flow status check") {
-        Write-Host "   Appending dev-flow status check to existing hook..." -ForegroundColor Blue
-        Add-Content "$HOOK_TARGET/pre-commit" ""
-        Add-Content "$HOOK_TARGET/pre-commit" "# ============================================================================="
-        Add-Content "$HOOK_TARGET/pre-commit" "# dev-flow status check (appended by dev-flow installer)"
-        Add-Content "$HOOK_TARGET/pre-commit" "# ============================================================================="
-        Add-Content "$HOOK_TARGET/pre-commit" "FLOW_STATE_FILES=``git diff --cached --name-only --diff-filter=ACM | grep -E 'flow-state\.md$'```"
-        Add-Content "$HOOK_TARGET/pre-commit" 'if [ -n "$FLOW_STATE_FILES" ]; then'
-        Add-Content "$HOOK_TARGET/pre-commit" '    for fs in $FLOW_STATE_FILES; do'
-        Add-Content "$HOOK_TARGET/pre-commit" '        if grep -q "status:.*\(in_progress\|pending\|failed\)" "$fs" 2>/dev/null; then'
-        Add-Content "$HOOK_TARGET/pre-commit" '            echo "WARNING: flow-state file has incomplete phases: $fs"'
-        Add-Content "$HOOK_TARGET/pre-commit" '        fi'
-        Add-Content "$HOOK_TARGET/pre-commit" '    done'
-        Add-Content "$HOOK_TARGET/pre-commit" 'fi'
-        Write-Host "   Appended dev-flow status check to existing hook" -ForegroundColor Green
+    $hookContent = Read-Utf8File "$HOOK_TARGET/pre-commit"
+    if ($hookContent -notmatch "DEVFLOW_HOOK") {
+        if ($HOOK_SHELL) {
+            Write-Host "   Appending dev-flow commit gate to existing hook..." -ForegroundColor Blue
+            $appendBlock = @'
+
+# =============================================================================
+# dev-flow status check (appended by dev-flow installer)
+# =============================================================================
+DEVFLOW_HOOK=".claude/skills/dev-flow/hooks/pre-commit"
+if [ -f "$DEVFLOW_HOOK" ]; then
+    if command -v sh >/dev/null 2>&1; then
+        sh "$DEVFLOW_HOOK" || exit $?
+    elif command -v bash >/dev/null 2>&1; then
+        bash "$DEVFLOW_HOOK" || exit $?
+    else
+        echo "ERROR: dev-flow pre-commit gate requires Git Bash/sh on Windows."
+        echo "       Install Git Bash or rerun scripts/install.ps1 after sh/bash is available."
+        exit 1
+    fi
+else
+    echo "ERROR: dev-flow pre-commit hook missing: $DEVFLOW_HOOK"
+    exit 1
+fi
+'@
+            Append-Utf8File "$HOOK_TARGET/pre-commit" $appendBlock
+            Write-Host "   Appended dev-flow commit gate to existing hook" -ForegroundColor Green
+        } else {
+            Write-Host "WARN: existing pre-commit hook found, but sh/bash is not available." -ForegroundColor Yellow
+            Write-Host "      dev-flow gate was NOT appended. Install Git Bash and rerun scripts/install.ps1." -ForegroundColor Yellow
+        }
     }
 } else {
-    Copy-Item "$TARGET/hooks/pre-commit" "$HOOK_TARGET/pre-commit"
-    Write-Host "   Deployed pre-commit hook to $HOOK_TARGET/" -ForegroundColor Green
+    if ($HOOK_SHELL) {
+        Copy-Item "$TARGET/hooks/pre-commit" "$HOOK_TARGET/pre-commit"
+        Write-Host "   Deployed pre-commit hook to $HOOK_TARGET/ using $HOOK_SHELL" -ForegroundColor Green
+    } else {
+        $note = @'
+dev-flow pre-commit gate was not installed.
+
+Reason: scripts/install.ps1 could not find sh or bash in PATH.
+
+On Windows this gate requires Git Bash/sh because hooks/pre-commit is a POSIX shell hook.
+Install Git for Windows with Git Bash, then rerun:
+
+  .\.claude\skills\dev-flow\scripts\install.ps1
+
+No invalid bash hook was written.
+'@
+        Write-Utf8File "$HOOK_TARGET/dev-flow-pre-commit-requires-git-bash.txt" $note
+        Write-Host "WARN: sh/bash not available; dev-flow pre-commit gate was not installed." -ForegroundColor Yellow
+        Write-Host "      Install Git Bash and rerun scripts/install.ps1. No invalid bash hook was written." -ForegroundColor Yellow
+    }
 }
 # Set hooksPath
-$currentHooks = git config --get core.hooksPath 2>$null
-if ($currentHooks -ne $HOOK_TARGET) {
-    git config core.hooksPath $HOOK_TARGET
-    Write-Host "   Set git core.hooksPath to $HOOK_TARGET" -ForegroundColor Green
+if (Test-Path "$HOOK_TARGET/pre-commit") {
+    $currentHooks = git config --get core.hooksPath 2>$null
+    if ($currentHooks -ne $HOOK_TARGET) {
+        git config core.hooksPath $HOOK_TARGET
+        Write-Host "   Set git core.hooksPath to $HOOK_TARGET" -ForegroundColor Green
+    }
+} else {
+    Write-Host "WARN: core.hooksPath unchanged because no executable pre-commit hook was deployed." -ForegroundColor Yellow
 }
 
 # 6. Run doctor

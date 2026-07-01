@@ -1,12 +1,13 @@
 ---
 name: dev-flow:update
-description: "检查并安装dev-flow更新。Triggers: '/dev-flow:update', '更新 dev-flow', 'update dev-flow'. Merge: dev-flow phase 11."
-version: "2.1.2"
+description: "检查并安装dev-flow更新。Triggers: '/dev-flow:update', '更新 dev-flow', 'update dev-flow'. Merge: dev-flow phase 12."
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#12"
 ---
 
 # Update: dev-flow 版本更新
 
-> 合并自 dev-flow phase 11
+> 合并自 dev-flow phase 12
 
 ## 前置检查
 
@@ -68,7 +69,7 @@ v2.0.0 (2026-05-14)
 
 ## 执行步骤
 
-Read `{skill_base}/phases/11-update.md`，按指令执行：
+Read `{skill_base}/phases/12-update.md`，按指令执行：
 
 1. **Check Version** — 读取当前版本，拉取远程标签
 2. **Compare** — 判断是否有更新

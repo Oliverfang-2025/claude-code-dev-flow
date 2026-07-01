@@ -1,4 +1,4 @@
-﻿# Phase 10 — Git Commit
+# Phase 11 — Git Commit
 
 > Trigger: `/dev-flow:commit` or automatic after merge verification completes.
 
@@ -9,7 +9,7 @@ Create atomic git commits following the project commit strategy. Split changes i
 ## Pre-conditions
 
 - quick preset: Phase 7 (code-review) completed, working directory is the main workspace, and the user explicitly accepts skipping E2E/merge-verify
-- standard/full preset: Phase 9 (merge-verify) completed — code merged and verified in main workspace
+- standard/full preset: Phase 9 (e2e) completed — code merged and E2E passed in main workspace
 - standard/full preset: all E2E tests pass
 - No uncommitted compile errors or test failures
 - Working directory is the main workspace (not worktree)
@@ -43,8 +43,8 @@ Categorize files by type:
 按 CLAUDE.md §提交前强制门禁顺序确认四步，**第 4 步是本 phase 的硬性卡点**：
 
 1. **Lint** — 已在前序 phase 通过（implement / code-review）
-2. **审查** — 已在前序 phase 通过（07-code-review / 09-merge-verify）
-3. **功能验证** — 已在前序 phase 通过（08-e2e / 08b-verify）
+2. **审查** — 已在前序 phase 通过（07-code-review / 08-merge-verify）
+3. **功能验证** — 已在前序 phase 通过（09-e2e / 10-verify）
 4. **等待用户确认** ← 本步必做，缺失即视为违规（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）
 
 **执行**：展示给用户以下信息，等待用户明确回复"提交"后才执行 git commit（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出问题等待回复）：
@@ -54,6 +54,27 @@ Categorize files by type:
 - 选项：`提交` / `修改 message` / `中止`
 
 **硬性卡点**：未收到用户明确"提交"答复 → **不得**执行任何 `git commit` 命令；用户沉默 = 必须再次询问，禁止自主推进。
+
+### Step 1.6: pre-commit hook 硬门
+
+`scripts/install.sh` / `install.ps1` 会默认设置 `git config core.hooksPath .githooks` 并安装 dev-flow `pre-commit` hook。提交前必须确认 hook 仍启用：
+
+```bash
+git config --get core.hooksPath
+```
+
+Layer 3 的提交门槛：
+- quick preset：Phase 07 必须为 `completed`
+- standard/full preset：Phase 09 必须为 `completed`
+- `commit.block_incomplete_phase_commit` 默认 `true`；仅在 hook 误报、紧急热修且已记录负责人/原因时，才允许临时改为 `false`，提交后必须恢复
+
+紧急逃生口仅用于 hook 误报或生产紧急修复：
+
+```bash
+DEVFLOW_BYPASS=1 DEVFLOW_BYPASS_REASON="reason + approver" git commit ...
+```
+
+使用逃生口时 hook 会写入 `.dev-flow/pre-commit-bypass.log`。提交总结必须说明 bypass 原因，并在后续修复/复盘中消除根因。
 
 ### Step 2: Atomic Commit Splitting
 
@@ -78,7 +99,7 @@ EOF
 
 #### Commit 2: `feat({module}): new feature core`
 
-DDL scripts + Domain + Mapper + Service + Controller:
+按 `{{config.stack.layer_order}}` 定义的层次提交（Java/MyBatis 参考：DDL + Domain + Mapper + Service + Controller）:
 
 ```bash
 git add \
@@ -185,12 +206,12 @@ Every commit must include:
 ### Step 4: Update Flow State
 
 Update the flow-state file:
-- Phase 10 status: `completed`
+- Phase 11 status: `completed`
 - Record all commit SHAs
 - Record branch name for push
 
 ```
-### Phase 10: Commit
+### Phase 11: Commit
 - commits created: {N}
 - SHAs:
   - {sha1}: chore: .gitignore cleanup
@@ -260,6 +281,19 @@ Per CLAUDE.md, the following files must NOT be committed:
 - 设计文档缺失项
 
 #### 7.2 合并到 .dev-flow/learnings.md
+
+**唯一写入工具**：合并学习条目时必须调用 `scripts/dev_flow_state.py capture-learning`，不得手工编辑 `.dev-flow/learnings.md`：
+
+```bash
+python scripts/dev_flow_state.py capture-learning \
+  --learnings-file .dev-flow/learnings.md \
+  --phase {phase-NN} \
+  --experience "{learning}" \
+  --trigger "{trigger}" \
+  --prevention "{prevention}"
+```
+
+该命令会加文件锁、写入前脱敏，并在文件超过 500KB 或跨季度时自动归档到 `learnings.archive-{YYYYMM}.md`。若输出 `WARN: redacted ...`，提交摘要必须说明已脱敏。
 
 **增量去重规则**（严格执行）：
 

@@ -5,13 +5,12 @@
 
 ## 执行记录
 
-| flow-id | 功能名称 | 开始日期 | 完成日期 | Phase1 | Phase2 | Phase3 | Phase4 | Phase5 | Phase6 | Phase7 | Phase8 | Phase8b | Phase9 | Phase10 | Phase11 | Phase12 | Review轮次 | E2E轮次 | 状态 |
+| flow-id | 功能名称 | 开始日期 | 完成日期 | Phase1 | Phase2 | Phase3 | Phase4 | Phase5 | Phase6 | Phase7 | Phase8 | Phase9 | Phase10 | Phase11 | Phase12 | Phase13 | Review轮次 | E2E轮次 | 状态 |
 |---------|---------|---------|---------|--------|--------|--------|--------|--------|--------|--------|--------|---------|--------|---------|---------|---------|-----------|---------|------|
 
 <!--
 每列含义:
-- Phase1~12: 该阶段耗时（分钟）或标记 failed/skipped
-- Phase8b: 业务闭环验证耗时
+- Phase1~13: 该阶段耗时（分钟）或标记 failed/skipped
 - Review轮次: 总共执行了多少轮 review（含自动修复重审）
 - E2E轮次: 总共执行了多少轮 e2e（含修复重跑）
 - 状态: completed / partial / abandoned
@@ -29,12 +28,12 @@
 | 05-worktree | — | — | — | — |
 | 06-implement | — | — | — | — |
 | 07-code-review | — | — | — | — |
-| 08-e2e | — | — | — | — |
-| 08b-verify | — | — | — | — |
-| 09-merge-verify | — | — | — | — |
-| 10-commit | — | — | — | — |
-| 11-update | — | — | — | — |
-| 12-submit-learnings | — | — | — | — |
+| 08-merge-verify | — | — | — | — |
+| 09-e2e | — | — | — | — |
+| 10-verify | — | — | — | — |
+| 11-commit | — | — | — | — |
+| 12-update | — | — | — | — |
+| 13-submit-learnings | — | — | — | — |
 
 ### Review 问题分布
 | 问题类别 | 累计 Critical | 累计 Important | 累计 Minor |

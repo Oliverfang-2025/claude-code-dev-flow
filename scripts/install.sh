@@ -91,25 +91,23 @@ if [ ! -d "$HOOK_TARGET" ]; then
 fi
 if [ -f "$HOOK_TARGET/pre-commit" ]; then
     echo -e "${YELLOW}⚠️  $HOOK_TARGET/pre-commit already exists. Checking for dev-flow checks.${NC}"
-    if ! grep -q "# dev-flow status check" "$HOOK_TARGET/pre-commit" 2>/dev/null; then
-        echo -e "${BLUE}→ Appending dev-flow checks to existing pre-commit hook...${NC}"
+    if ! grep -q "DEVFLOW_HOOK" "$HOOK_TARGET/pre-commit" 2>/dev/null; then
+        echo -e "${BLUE}→ Appending dev-flow gate to existing pre-commit hook...${NC}"
         echo "" >> "$HOOK_TARGET/pre-commit"
         echo "# =============================================================================" >> "$HOOK_TARGET/pre-commit"
         echo "# dev-flow status check (appended by dev-flow installer)" >> "$HOOK_TARGET/pre-commit"
         echo "# =============================================================================" >> "$HOOK_TARGET/pre-commit"
-        # Append only the status check portion (Layer 3)
         cat >> "$HOOK_TARGET/pre-commit" << 'HOOK_EOF'
-FLOW_STATE_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E 'flow-state\.md$' || true)
-if [ -n "$FLOW_STATE_FILES" ]; then
-    for fs in $FLOW_STATE_FILES; do
-        if grep -q 'status:.*\(in_progress\|pending\|failed\)' "$fs" 2>/dev/null; then
-            echo "WARNING: flow-state file has incomplete phases: $fs"
-            echo "         Make sure you are not committing before all phases are completed."
-        fi
-    done
+DEVFLOW_HOOK=".claude/skills/dev-flow/hooks/pre-commit"
+if [ -f "$DEVFLOW_HOOK" ]; then
+    sh "$DEVFLOW_HOOK" || exit $?
+else
+    echo "ERROR: dev-flow pre-commit hook missing: $DEVFLOW_HOOK"
+    exit 1
 fi
 HOOK_EOF
-        echo -e "${GREEN}✅ Appended dev-flow status check to existing hook${NC}"
+        chmod +x "$HOOK_TARGET/pre-commit"
+        echo -e "${GREEN}✅ Appended dev-flow commit gate to existing hook${NC}"
     fi
 else
     cp "$TARGET/hooks/pre-commit" "$HOOK_TARGET/pre-commit"

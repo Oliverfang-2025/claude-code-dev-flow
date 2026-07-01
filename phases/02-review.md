@@ -1,4 +1,4 @@
-﻿# Phase 02 — Design Review
+# Phase 02 — Design Review
 
 > Trigger: `/dev-flow:review` or automatic after design phase.
 
@@ -6,8 +6,10 @@
 
 执行本 phase 前必须先 Read 项目级真源（避免内嵌弱版规则）：
 
-1. `.claude/rules/review-strategy.md` — 4 视角并行审查 + Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环
-2. `.claude/rules/design-plan-anti-hallucination.md` — 评审时核对引用清单是否真实
+1. `{{config.project_rules.review_strategy}}` — 4 视角并行审查 + Critical/Important/Minor/**Praise** 4 档严重等级 + 最多 3 轮修复循环；如未配置则 Read `{skill_base}/references/governance/review-strategy.md`
+2. `{{config.project_rules.anti_hallucination}}` — 评审时核对引用清单是否真实；如未配置则 Read `{skill_base}/references/governance/design-plan-anti-hallucination.md`
+
+> **缺失处理**：rule 未配置且 `.claude/rules/` 文件不存在时，WARN 并降级 Read `{skill_base}/references/governance/{同名}.md` fallback（不静默跳过）。详见 `phases/_common.md §required-reading`。
 
 ## Objective
 

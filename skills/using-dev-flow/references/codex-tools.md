@@ -48,7 +48,7 @@ Phase 文件中已内含此降级模式（"如果图谱工具不可用，跳过�
 
 ## Multi-Agent 配置
 
-4 专家并行审查需要 Codex multi-agent 支持。
+多专家并行审查需要 Codex multi-agent 支持。
 
 用户需在 `~/.codex/config.toml` 添加：
 
@@ -57,7 +57,7 @@ Phase 文件中已内含此降级模式（"如果图谱工具不可用，跳过�
 multi_agent = true
 ```
 
-**未配置时**：4 专家并行审查 → 降级为串行逐个执行（功能不丢，速度变慢）。
+**未配置时**：多专家并行审查 → 降级为串行逐个执行（功能不丢，速度变慢）。
 
 ## Codex App Finishing
 

@@ -19,7 +19,7 @@
 
 ## 限制
 
-- **无并行 Agent**：4 专家并行审查 → 串行逐个执行
+- **无并行 Agent**：多专家并行审查 → 串行逐个执行
 - **无原生 Skill 工具**：所有 skill 通过 Read 文件加载
 - **无 TodoWrite**：使用 markdown checklist 或注释追踪进度
 

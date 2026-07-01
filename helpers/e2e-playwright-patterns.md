@@ -1,6 +1,6 @@
 # E2E Playwright 模式速查
 
-> 10 个实战 Playwright 模式，供 E2E 测试编写时快速参考。
+> 12 个实战 Playwright 模式，供 E2E 测试编写时快速参考。
 > 完整方法论见 `skills/dev-flow-e2e/SKILL.md`。
 
 ## 1. Toast 竞态处理
@@ -53,10 +53,18 @@ await page.evaluate(el => el.click(), element);
 
 ```
 // setup: 登录并保存状态
+// localeMessages 来自项目 i18n 字典；单语言项目可只保留 fallback。
+const t = (key, fallback) => localeMessages?.[key] ?? fallback;
 await page.goto('/login');
-await page.fill('[placeholder*="用户名"]', username);
-await page.fill('[placeholder*="密码"]', password);
-await page.click('button:has-text("登录")');
+await page.getByTestId('login-username')
+  .or(page.getByLabel(t('auth.username', /username|email/i)))
+  .fill(username);
+await page.getByTestId('login-password')
+  .or(page.getByLabel(t('auth.password', /password/i)))
+  .fill(password);
+await page.getByTestId('login-submit')
+  .or(page.getByRole('button', { name: t('auth.login', /log in|sign in/i) }))
+  .click();
 await page.context().storageState({ path: 'auth.json' });
 
 // 后续测试复用
@@ -83,7 +91,9 @@ const context = await browser.newContext({ storageState: 'auth.json' });
 
 ```
 // 提交表单后等待所有 XHR 完成
-await page.click('button:has-text("提交")');
+const submitButton = page.getByTestId('form-submit')
+  .or(page.getByRole('button', { name: t('common.submit', /submit|save|confirm/i) }));
+await submitButton.click();
 await page.waitForLoadState('networkidle');
 ```
 
@@ -143,6 +153,84 @@ await newPage.waitForLoadState('domcontentloaded');
 // 在新页面操作
 await newPage.locator('.detail-title').waitFor();
 ```
+
+## 11. WebSocket 推送断言
+
+> 适用场景：实时监控、大屏或高频状态看板，断言 WS 推送驱动了 UI 更新。
+
+**思路**：拦截页面内 WS 消息 + `expect.poll` 轮询 DOM，在时间窗口内断言推送到达且 UI 反映。
+
+```javascript
+// 1. 注入 WS 拦截：在页面加载前 addInitScript 钩住 WebSocket.prototype
+await page.addInitScript(() => {
+  window.__wsMessages = [];
+  const OrigWS = window.WebSocket;
+  window.WebSocket = class extends OrigWS {
+    constructor(...args) { super(...args);
+      this.addEventListener('message', e => {
+        try { window.__wsMessages.push(JSON.parse(e.data)); } catch { window.__wsMessages.push(e.data); }
+      });
+    }
+  };
+});
+
+await page.goto('/dashboard');
+
+// 2. 轮询断言：N 秒内 WS 收到特定事件 + DOM 反映
+await expect.poll(async () => {
+  const msgs = await page.evaluate(() => window.__wsMessages);
+  return msgs.filter(m => m.type === 'LOT_HOLD').length;
+}, { timeout: 10000, intervals: [500] }).toBeGreaterThan(0);
+
+// 3. DOM 也应反映（告警高亮）
+await expect(page.locator('.alert-row.hold')).toBeVisible();
+```
+
+**陷阱**：WS 在 `page.goto` 后才建立，`addInitScript` 必须在 goto 前注入；跨域 WS 需处理 origin。
+
+## 12. 性能回归断言（performance 模式）
+
+> 适用场景：`config.e2e.mode: performance`，车间终端/大屏性能验收，断言动作耗时 P95 < 阈值。
+
+```javascript
+const { E2E } = require('./spec');  // 模式与阈值来自 config 注入
+
+test('lot list render P95 < threshold', async ({ page }) => {
+  const samples = [];
+  for (let i = 0; i < 20; i++) {           // 采样 20 次
+    const t0 = Date.now();
+    await page.goto('/lot/list');
+    await page.locator('.lot-row').first().waitFor();
+    samples.push(Date.now() - t0);
+  }
+  samples.sort((a, b) => a - b);
+  const p95 = samples[Math.floor(samples.length * 0.95)];
+  expect(p95).toBeLessThan(E2E.PERF.P95_MS);  // 默认 800ms
+});
+```
+
+**注意**：performance 模式必须 headless + slowMo=0（见 SKILL.md 门禁 #5），否则 slowMo 会污染耗时。采样数 ≥20 才有统计意义。
+
+## 13. 视觉回归（可选）
+
+> 适用场景：页面布局、design token、响应式断点、暗色/浅色主题、i18n 文案长度可能影响 UI 时。
+
+```javascript
+test('settings dialog visual baseline', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByTestId('open-settings').click();
+  await expect(page.getByRole('dialog')).toHaveScreenshot('settings-dialog.png', {
+    animations: 'disabled',
+    mask: [page.getByTestId('server-time')],
+  });
+});
+```
+
+**稳定性要求：**
+- 固定 viewport、locale、测试数据、时钟和随机数。
+- 动态时间、用户头像、图表动画、闪烁光标用 `mask` 或测试态隐藏。
+- 每个关键断点至少保留一张 baseline；多语言项目至少覆盖默认 locale 和最长文案 locale。
+- 视觉差异先归类为 intentional / regression / flaky，再决定是否更新 baseline。
 
 ## 通用原则
 

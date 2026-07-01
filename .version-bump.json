@@ -1,108 +1,118 @@
-﻿{
-  "currentVersion": "2.1.2",
-  "files": [
-    {
-      "path": "package.json",
-      "field": "version"
-    },
-    {
-      "path": ".claude-plugin/plugin.json",
-      "field": "version"
-    },
-    {
-      "path": ".codex-plugin/plugin.json",
-      "field": "version"
-    },
-    {
-      "path": ".cursor-plugin/plugin.json",
-      "field": "version"
-    },
-    {
-      "path": "gemini-extension.json",
-      "field": "version"
-    },
-    {
-      "path": "skills/dev-flow/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/using-dev-flow/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-design/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-review/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-test-doc/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-plan/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-worktree/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-implement/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-code-review/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-e2e/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-verify/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-merge-verify/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-commit/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-update/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    },
-    {
-      "path": "skills/dev-flow-submit-learnings/SKILL.md",
-      "field": "version",
-      "linePattern": "^version:"
-    }
-  ],
-  "audit": {
-    "exclude": [
-      ".git/",
-      "node_modules/",
-      "docs/",
-      "assets/"
-    ]
-  }
+{
+    "currentVersion":  "2.2.1",
+    "files":  [
+                  {
+                      "path":  "package.json",
+                      "field":  "version"
+                  },
+                  {
+                      "path":  ".claude-plugin/plugin.json",
+                      "field":  "version"
+                  },
+                  {
+                      "path":  ".codex-plugin/plugin.json",
+                      "field":  "version"
+                  },
+                  {
+                      "path":  ".cursor-plugin/plugin.json",
+                      "field":  "version"
+                  },
+                  {
+                      "path":  "gemini-extension.json",
+                      "field":  "version"
+                  },
+                  {
+                      "path":  "skills/dev-flow/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/using-dev-flow/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-design/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-review/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-test-doc/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-plan/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-worktree/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-implement/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-code-review/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-e2e/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-verify/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-merge-verify/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-commit/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-update/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-submit-learnings/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-user-walkthrough/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-plugin-contribution/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  }
+              ],
+    "audit":  {
+                  "exclude":  [
+                                  ".git/",
+                                  "node_modules/",
+                                  "docs/",
+                                  "assets/"
+                              ]
+              }
 }

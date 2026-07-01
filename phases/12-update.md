@@ -1,7 +1,7 @@
-# Phase 11 — Update（检查并安装更新）
+# Phase 12 — Update（检查并安装更新）
 
 > Trigger: `/dev-flow:update`
-> 这是一个独立命令，不在 10 步主流程中。
+> 这是一个独立命令，不在 11 步主流程中。
 
 ## Objective
 
@@ -112,3 +112,4 @@ bash {skill_base}/scripts/doctor.sh  # Windows 用 powershell -File {skill_base}
 | 网络不可达 | 提示检查网络，稍后重试 |
 | 合并冲突 | 提示用户手动解决: `cd {repo} && git pull` |
 | 更新后异常 | 使用更新前记录的 SHA 回滚: `git checkout {previous_sha}` |
+| stale `in_progress` | 生成 `RESUME.md`，重新核对版本/远程/回滚 SHA 后继续 |

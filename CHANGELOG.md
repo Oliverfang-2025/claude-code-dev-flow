@@ -18,6 +18,33 @@
 
 ---
 
+## [2.2.0] - 2026-06-26
+
+### 半导体封测（OSAT）行业适配 + 框架缺陷修复
+
+#### 框架缺陷修复（T1，通用）
+- 修复 verify 阶段依赖不存在"审计应答卡片"章节的断链：design-template 新增 §14 追溯与审计可演示
+- 补齐 .claude/rules/ fallback 机制：references/governance/ 新增 6 个默认规则，缺失时降级读取而非静默跳过
+- 清除 .dev-flow.config.example.md 的 OSAT 项目残留（ktg-mes/osat-x/yxjs-cim/com.ktg）；doctor.sh 强化残留检测（改 FAIL）
+
+#### 封测行业适配包（T2，可选插件）
+- 新增 patterns/semicon/ 插件包（15 个 pattern：secs-gem/stdf-parser/lot-state-machine/recipe-versioning/spc-control-chart/traceability-model/async-messaging/transaction/data-integrity/online-migration/workstation-terminal/dashboard/bigdata-table/lot-trace-tree/spc-chart）
+- design-template 新增封测章节（§2.5a/b 物料状态机+血缘、§2.2b 客户隔离、§4.5 追溯模型、§9b 异步接口）
+- config schema 扩展：storage 多存储/sites 多基地/complexity_factors 多维路由/visualization/realtime/theme
+- 新增 G7 数据完整性硬门（封测启用时）；review-audit 增数据完整性维度（第 11 维度）
+- E2E slowMo 从 Iron Law 降级为 observe 模式默认值，新增性能回归模式 + WebSocket 推送断言模式
+- 优先级模型增 P0-业务红线维度；防幻觉扩展至领域规则来源核实
+
+#### 治理文档（T3）
+- 新增 references/industry-osat.md（封测使用边界 + Iron Law 例外 + 落地路径）
+- 新增 references/integration.md（系统集成方法论）
+- learning-pipeline.md 增领域知识 vs 工程踩坑分离原则
+- config 提供 DCC/封测双账号矩阵示例
+
+> 详见 `.tmp/semicon-audit/` 审查三件套（已 gitignore，不入库）
+
+---
+
 ## [2.1.2] - 2026-06-11
 
 ### README 同步更新 + 全量编码修复

@@ -1,6 +1,6 @@
 {
   "name": "dev-flow",
-  "version": "2.1.2",
+  "version": "2.2.1",
   "description": "Multi-platform orchestrated dev workflow plugin — design to commit with built-in superpowers methodology. 13-phase. Supports Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode.",
   "author": {
     "name": "oneHealer",

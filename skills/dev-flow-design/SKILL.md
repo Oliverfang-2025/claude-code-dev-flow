@@ -1,7 +1,8 @@
 ---
 name: dev-flow:design
 description: "交互式需求梳理，产出13章设计文档。Triggers: '/dev-flow:design', '需求梳理', '设计', '从设计开始', 'design', '新功能', '新模块'. Merge: superpowers:brainstorming v5.1.0 + dev-flow phase 01."
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#01"
 ---
 
 # Design: 需求梳理与设计文档
@@ -159,8 +160,8 @@ Read `{skill_base}/phases/_common.md §capture-learning`
 
 接下来的阶段将自动按序执行：
   Phase 02 review → 03 test-doc → 04 plan → 05 worktree
-  → 06 implement → 07 code-review → 08 e2e → 08b verify
-  → 09 merge-verify → 10 commit
+  → 06 implement → 07 code-review → 08 merge-verify → 09 e2e
+  → 10 verify → 11 commit
 
 仅在以下情况暂停：
   • 阶段执行失败（BLOCKED）
@@ -171,4 +172,4 @@ Read `{skill_base}/phases/_common.md §capture-learning`
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-此后不得在 Phase 02~10 中主动询问用户意见或等待用户确认，除非遇到上述例外情况。
+此后不得在 Phase 02~11 中主动询问用户意见或等待用户确认，除非遇到上述例外情况。

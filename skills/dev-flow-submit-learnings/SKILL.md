@@ -1,16 +1,17 @@
 ---
 name: dev-flow:submit-learnings
 description: "经验数据去重、合并到 learnings 文件并提交（可选阶段）"
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#13"
 ---
 
 # Submit-Learnings: 学习数据提交
 
-> 合并自 dev-flow phase 12 + superpowers:writing-skills (精简版)
+> 合并自 dev-flow phase 13 + superpowers:writing-skills (精简版)
 
 ## 前置检查
 
-- Phase 10 (commit) 已完成（建议）
+- Phase 11 (commit) 已完成（建议）
 - 无前置也可手动触发
 
 ## 项目配置
@@ -51,7 +52,7 @@ Read `.dev-flow/config.md`，缓存 config。
 
 ### 执行步骤
 
-Read `{skill_base}/phases/12-submit-learnings.md`，按指令执行：
+Read `{skill_base}/phases/13-submit-learnings.md`，按指令执行：
 
 1. **Check for New Learnings** — 读取 flow-state 中的 Learnings 表
 2. **Deduplicate** — 按 Part I 的去重规则与 `.dev-flow/learnings.md` 比对

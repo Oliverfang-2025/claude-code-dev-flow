@@ -1,16 +1,17 @@
 ---
 name: dev-flow:e2e
 description: "测试文档→Playwright脚本→执行→报告"
-version: "2.1.2"
+version: "2.2.1"
+phase_index_ref: "phases/_index.yaml#09"
 ---
 
 # E2E: 端到端测试
 
-> Phase 08: 消费上游产物（design/test-doc/plan）→ 生成 Playwright 脚本 → 执行 → 报告
+> Phase 09: 消费上游产物（design/test-doc/plan）→ 生成 Playwright 脚本 → 执行 → 报告
 
 ## 前置检查
 
-- 验证 flow-state 中 Phase 07 (code-review) = completed
+- 验证 flow-state 中 Phase 08 (merge-verify) = completed
 - 前置不满足 → 提示先做 code-review / 用户确认跳过
 
 ## 项目配置
@@ -145,7 +146,9 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 
 - 用户要求有头测试时，必须使用 headed 模式执行并保留视频、截图、错误上下文
 - **全屏强制**：有头模式下浏览器必须全屏启动（viewport: null + deviceScaleFactor: undefined + --start-maximized），确保完整展示 UI 页面，不允许小窗口执行
-- **模拟人工操作节奏**：有头模式下所有交互动作（点击、输入、选择、导航）必须模拟真实人工操作速度，每个动作间必须插入可见停顿（建议 `slowMo: 300-500ms`），让用户能实时观察每一步操作过程。禁止瞬时批量执行导致操作无法被肉眼追踪
+- **模拟人工操作节奏（有头可观测模式默认值）**：有头模式（`config.e2e.mode: observe`，默认）下所有交互动作（点击、输入、选择、导航）必须模拟真实人工操作速度，每个动作间必须插入可见停顿。Playwright CLI 脚本必须配置 `slowMo ≥ {{config.e2e.slowmo_ms}}`（默认 500ms，下限 300ms），让用户能实时观察每一步操作过程。禁止瞬时批量执行导致操作无法被肉眼追踪
+- **性能回归模式（性能敏感场景）**：`config.e2e.mode: performance` 时，切换 headless + slowMo=0 + 断言关键动作耗时 P95 < `config.e2e.perf_p95_ms`（默认 800ms）。此模式用于终端/大屏/高频操作的性能验收，不做可观测性要求。详见 `helpers/e2e-playwright-patterns.md` 模式 12
+- **MCP 工具驱动强制停顿（Iron Law，仅 observe 模式）**：当使用 Playwright MCP 工具（`browser_navigate` / `browser_click` / `browser_type` / `browser_fill_form` / `browser_select_option` / `browser_press_key` / `browser_hover` 等）直接驱动浏览器时，**每个动作执行完成后必须调用 `browser_wait_for` 或 `browser_take_screenshot` 插入可见停顿 ≥ slowMo 下限**，再执行下一个动作。MCP 工具没有 slowMo 概念、点完即过，不显式停顿 = 用户完全看不清操作过程。违反此条 = 违反门禁 #5（performance 模式豁免，因 headless 不可观测）
 - 执行结束必须输出失败聚类：环境问题、脚本交互问题、业务门禁问题、数据落库问题
 - 报告必须明确"阻断根因"和"下一步修复入口"，不允许只给表象错误
 - 对上传/导入失败，必须额外记录真实请求 URL、HTTP 状态码、响应体摘要；禁止只记录页面 toast
@@ -171,9 +174,11 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 
 ### 9. 实际 UI 文案观测门禁
 
-- 列表行按钮、弹窗按钮、确认框文案不得凭业务语义猜测，必须以源码、DOM 快照或错误上下文为准
-- 同一动作在"列表行 / 弹窗页脚 / 二次确认框"中可能使用不同文案，脚本必须分别建模
-- 若真实文案与预期不同，优先修正定位策略，不得误判为业务阻断
+- 定位优先级：`data-testid` / role+accessible name > i18n key 解析后的真实文案 > DOM 快照临时文本；禁止凭业务语义猜测按钮文案
+- 列表行按钮、弹窗按钮、确认框文案必须以源码、i18n 字典、DOM 快照或错误上下文为准，并在脚本注释或操作手册中记录来源
+- 多语言项目（`config.i18n.locales` 超过 1 个，或 `config.i18n.enabled=true`）必须记录 `locale -> i18n key -> resolved text`；缺 key / 缺 locale 文案优先判定为定位或实现阻断，不得误判为业务阻断
+- 同一动作在"列表行 / 弹窗页脚 / 二次确认框"中可能使用不同 key 或文案，脚本必须分别建模
+- 若真实文案与预期不同，优先改为 `data-testid` 或修正 i18n 解析/定位策略，再判断是否为业务问题
 
 ### 10. 环境重启后可达性复检门禁（E2E 特定部分）
 
@@ -240,13 +245,13 @@ P0/P1/P2 分级模型和四要素 OK 判定模型由 `dev-flow:test-doc` 定义�
 
 | 场景 | 规则 |
 |------|------|
-| Dialog 提交按钮 | 用候选集合（确定/保存/提交/确认），不绑死单文案 |
+| Dialog 提交按钮 | 优先 `data-testid`；多语言项目用 i18n key 解析候选文案；不得绑死单语言文案 |
 | 二次弹框处理 | 保存后先处理潜在二次弹框，再确保主弹窗关闭 |
 | 只读字段 | readonly/disabled 禁止 fill，必须走选择器触发 |
 | 行操作按钮 | 先选中/定位行再操作 |
 | 选择控件 | 禁止只做展开动作；必须选择具体项 + 选中态断言 |
 | 查询输入框 | 禁止默认首个输入框；必须按业务字段精确定位 |
-| 列表行按钮 | 必须按真实 UI 文案执行 |
+| 列表行按钮 | 优先 `data-testid` 或 role；按文案定位时必须使用当前 locale 解析后的真实文案 |
 | 导入动作 | 必须执行下载模板 -> 回填数据 -> 上传导入 |
 
 ### 断言规则
@@ -394,7 +399,7 @@ FOR each TC:
 | 8 | localStorage 跨域 SecurityError | 先导航到前端页面再读取 |
 | 9 | API 创建绕过复杂弹窗 | 直接 API 创建，刷新后 UI 操作 |
 | 10 | DB 直插未补全校验字段 | DB 直插后补全所有业务校验字段 |
-| 11 | 全屏有头配置（强制） | viewport:null + deviceScaleFactor:undefined + --start-maximized + slowMo:300-500ms（见门禁 #5） |
+| 11 | 全屏有头配置（强制） | viewport:null + deviceScaleFactor:undefined + --start-maximized + slowMo:500ms（见门禁 #5） |
 | 12 | 串行前序失败全部跳过 | 修复前序后重跑整套 |
 
 ---
@@ -411,7 +416,7 @@ specs/ 业务断言 | helpers/ 复用逻辑 | fixtures/ 配置 | artifacts/ 证�
 
 ### 配置基线
 
-trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure | actionTimeout: 10000 | navigationTimeout: 30000 | CI: retries>=2, workers=1 | headed: slowMo=300-500ms + viewport=null + --start-maximized
+trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure | actionTimeout: 10000 | navigationTimeout: 30000 | CI: retries>=2, workers=1 | headed: slowMo=500ms + viewport=null + --start-maximized
 
 ### Flaky 治理
 
@@ -462,6 +467,8 @@ trace: on-first-retry | screenshot: only-on-failure | video: retain-on-failure |
 ---
 
 ## Part XI: Dev-Flow 集成
+
+被 `/dev-flow:e2e` 编排调用时，先 Read `phases/09-e2e.md` 确认前置条件、P0/P1 门禁和下一阶段路由；本文件负责具体 E2E 执行方法。
 
 ### 执行步骤
 

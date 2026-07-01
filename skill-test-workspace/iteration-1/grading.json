@@ -17,7 +17,7 @@
     {"eval_id": 11, "skill": "dev-flow:worktree", "prompt_summary": "已在worktree再创建", "passed": true, "evidence": "Step 0 detects existing linked worktree, skips creation, goes to environment init"},
     {"eval_id": 12, "skill": "dev-flow:implement", "prompt_summary": "TDD执行模式", "passed": true, "evidence": "Selects execution mode, follows TDD (red→green→refactor), executes in dependency order"},
     {"eval_id": 13, "skill": "dev-flow:implement", "prompt_summary": "违反TDD修复", "passed": true, "evidence": "Enforces TDD Iron Law: delete code, write failing test first, confirm failure, re-implement"},
-    {"eval_id": 14, "skill": "dev-flow:code-review", "prompt_summary": "4专家并行审查", "passed": true, "evidence": "Gets git diff, selects experts by preset, dispatches 4 parallel agents, runs Critical fix loop"},
+    {"eval_id": 14, "skill": "dev-flow:code-review", "prompt_summary": "5专家并行审查（含质量审计）", "passed": true, "evidence": "Gets git diff, selects experts by preset, dispatches 5 parallel agents (incl. audit), runs Critical fix loop"},
     {"eval_id": 15, "skill": "dev-flow:code-review", "prompt_summary": "YAGNI检查push back", "passed": true, "evidence": "Performs YAGNI check: greps codebase for actual usage, push back if unused"},
     {"eval_id": 16, "skill": "dev-flow:e2e", "prompt_summary": "E2E测试流程", "passed": true, "evidence": "Starts environment, analyzes test-doc for P0/P1/P2, generates Playwright scripts, executes, reports"},
     {"eval_id": 17, "skill": "dev-flow:e2e", "prompt_summary": "超时失败诊断", "passed": true, "evidence": "Follows 5-step diagnosis: screenshots+console→network→wait conditions→flaky check→fix→regression"},
