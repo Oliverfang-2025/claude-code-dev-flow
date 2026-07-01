@@ -1,6 +1,6 @@
 ---
 name: dev-flow-plugin-contribution
-version: "2.2.1"
+version: "2.3.0"
 description: "Use when improving the dev-flow plugin itself and preparing a contribution branch or merge request for an upstream repository. Covers separating project-local adaptations from generic plugin changes, finding the real plugin git clone, avoiding cache/user secrets, validating Claude/Codex plugin metadata, and preparing commit/MR evidence."
 ---
 

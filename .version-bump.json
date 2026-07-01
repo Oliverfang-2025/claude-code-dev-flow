@@ -1,5 +1,5 @@
 {
-    "currentVersion":  "2.2.1",
+    "currentVersion":  "2.3.0",
     "files":  [
                   {
                       "path":  "package.json",
@@ -103,6 +103,11 @@
                   },
                   {
                       "path":  "skills/dev-flow-plugin-contribution/SKILL.md",
+                      "field":  "version",
+                      "linePattern":  "^version:"
+                  },
+                  {
+                      "path":  "skills/dev-flow-debug/SKILL.md",
                       "field":  "version",
                       "linePattern":  "^version:"
                   }

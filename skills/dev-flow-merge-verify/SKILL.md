@@ -1,7 +1,7 @@
 ---
 name: dev-flow:merge-verify
 description: "worktree 合并回主工作区 + 编译验证（review/E2E 已移至合并后，由 Phase 09/10 承担）。Triggers: '/dev-flow:merge-verify', '合并验证', 'merge'. Merge: superpowers:finishing-a-development-branch v5.1.0 + dev-flow phase 08."
-version: "2.2.1"
+version: "2.3.0"
 phase_index_ref: "phases/_index.yaml#08"
 ---
 

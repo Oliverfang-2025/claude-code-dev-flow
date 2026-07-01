@@ -1,8 +1,26 @@
 # CHANGELOG
 
-## Unreleased
+## [2.3.0] - 2026-07-01
 
-### Codex marketplace + user walkthrough skill
+### v2.3.0 三大增强
+
+#### PR1: Phase 重编号 + merge-verify 提前（⚠️ BREAKING）
+- phase 08-13 重编号，让"编号 = 执行顺序"；commit 关卡仍卡 Phase 09（语义从 merge-verify 变 e2e）
+- merge-verify 从 09 移到 08：先合并 + 编译验证，再跑 E2E（避免 worktree / 主工作区双重跑）
+- merge-verify 瘦身：移除合并后二次 code-review 与二次 E2E（下沉到 Phase 09/10）
+
+#### PR2: 10 角色动态专家组 + AI 领域 patterns
+- 专家组 5 → 10 角色（+企业CTO / 产品经理 / devops / AI架构师 / AI应用 / AI部署）
+- 动态专家选择（phase × preset × config × 改动面），新增 `helpers/expert-selector.md`
+- 新增 `patterns/ai/` 4 文件（架构 / 应用 / 部署 / gates），AI 角色由 `config.ai.enabled` 控制，非 AI 项目零干扰
+- 08-merge-verify 加 devops 部署可达性轻量核查
+
+#### PR3: /dev-flow:debug 独立调试 skill
+- `references/debug-best-practices.md`：SRE 排查树 / Five Whys / git bisect / 橡皮鸭 + 决策表（整合 `_common.md §error-handling-pattern` 四阶段，不重复）
+- `references/debug-language-toolchain.md`：Java / Python / JS-TS / Go / Rust 工具速查
+- `skills/dev-flow-debug/SKILL.md`：独立入口（无需 flow-state，不在 preset chain，任意阶段触发）
+
+### Codex marketplace + user walkthrough skill（早期未发布改动）
 
 #### 新增
 - `.agents/plugins/marketplace.json`：支持 Codex 通过 marketplace 直接发现并安装 dev-flow
