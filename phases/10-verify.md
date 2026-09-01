@@ -55,7 +55,7 @@ Read `prompts/verify-checklist.md`，按其中的清单逐项核对。
 
 - [ ] 新增的后端 Service 方法都有前端操作入口
 - [ ] 新增配置项暴露为管理页面可编辑字段（非藏代码）
-- [ ] 权限三点一致（菜单 SQL = `@PreAuthorize` = `v-hasPermi`）
+- [ ] 权限三点一致（菜单 SQL = `{{config.permissions.backend_annotation}}` = `{{config.permissions.frontend_directive}}`）
 
 ### Step 5: D. 数据闭环验证
 

@@ -12,7 +12,7 @@ external_authority_required: false
 
 # Vue 2 + Element UI Patterns
 
-> 启用条件：`{{config.stack.frontend}} == vue2-element`。来源：复刻自 JS-CIM `vue2-element-crud-page`。
+> 启用条件：`{{config.stack.frontend}} == vue2-element`。来源：复刻自 OSAT-X `vue2-element-crud-page`。
 
 ## Vue 2 反应式陷阱
 

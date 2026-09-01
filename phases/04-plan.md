@@ -16,9 +16,9 @@ Generate a detailed implementation plan with task-level granularity, verified fi
 
 执行本 phase 前必须先 Read 项目级真源（M/L 级强制）：
 
-1. `.claude/rules/design-plan-anti-hallucination.md` — **完整 Phase 0**：引用清单 → 批量核实 → 输出差异表 → 硬性卡点；写 Task 前清单中所有 ⬜ 必须关闭
-2. `.claude/rules/schema-preflight.md` — DDL 任务前执行 Step 2 DIFF；Change Manifest 嵌入 plan
-3. `.claude/rules/agent-strategy.md` §实施前核实协议 — 计划中每个 Task 的"30 秒检查"要求
+1. `{{config.project_rules.anti_hallucination}}` — **完整 Phase 0**（如未配置则 Read `{skill_base}/references/governance/design-plan-anti-hallucination.md`）：引用清单 → 批量核实 → 输出差异表 → 硬性卡点；写 Task 前清单中所有 ⬜ 必须关闭
+2. `{{config.project_rules.schema_preflight}}` — DDL 任务前执行 Step 2 DIFF（如未配置则 Read `{skill_base}/references/governance/schema-preflight.md`）；Change Manifest 嵌入 plan
+3. `{{config.project_rules.agent_strategy}}` §实施前核实协议（如未配置则 Read `{skill_base}/references/governance/agent-strategy.md`） — 计划中每个 Task 的"30 秒检查"要求
 4. `{{config.project_rules.doc_lifecycle}}` — 文档命名/状态/归档规范；如未配置则 Read `{skill_base}/references/governance/doc-lifecycle.md`
 
 ## Step-by-Step Instructions
@@ -55,10 +55,10 @@ query_graph(pattern="callees_of", node="{ClassName.methodName}")
 
 1. **File existence** — `Glob` each file path（按 stack 启用对应行）:
    ```
-   Glob: {{config.paths.java_src}}**/*.{{config.stack.language_ext}}
-   Glob: {{config.paths.vue_src}}**/*.{{config.stack.frontend_ext}}
+   Glob: {{config.paths.backend_src}}**/*.{{config.stack.language_ext}}
+   Glob: {{config.paths.frontend_src}}**/*.{{config.stack.frontend_ext}}
    # 仅当 config.stack.orm == mybatis 时启用：
-   Glob: {{config.paths.java_mapper_xml}}**/*.xml
+   Glob: {{config.paths.orm_mapping}}**/*.xml
    ```
 
 2. **Import paths** — `Read` files to confirm actual package structure

@@ -104,12 +104,12 @@ EOF
 ```bash
 git add \
   {{config.paths.ddl_dir}}*.sql \
-  {{config.paths.java_src}}domain/*.{{config.stack.language_ext}} \
-  {{config.paths.java_mapper_xml}}*.xml \
-  {{config.paths.java_src}}mapper/*.{{config.stack.language_ext}} \
-  {{config.paths.java_src}}service/*.{{config.stack.language_ext}} \
-  {{config.paths.java_src}}service/impl/*.{{config.stack.language_ext}} \
-  {{config.paths.java_src}}controller/*.{{config.stack.language_ext}}
+  {{config.paths.backend_src}}domain/*.{{config.stack.language_ext}} \
+  {{config.paths.orm_mapping}}*.xml \
+  {{config.paths.backend_src}}mapper/*.{{config.stack.language_ext}} \
+  {{config.paths.backend_src}}service/*.{{config.stack.language_ext}} \
+  {{config.paths.backend_src}}service/impl/*.{{config.stack.language_ext}} \
+  {{config.paths.backend_src}}controller/*.{{config.stack.language_ext}}
 
 git commit -m "$(cat <<'EOF'
 feat({module}): {feature-description} — 核心功能实现
@@ -133,9 +133,9 @@ Vue components + API files + routes:
 
 ```bash
 git add \
-  {{config.paths.vue_api}}*.{{config.stack.frontend_api_ext}} \
-  {{config.paths.vue_src}}**/*.{{config.stack.frontend_ext}} \
-  {{config.paths.vue_router}}*.{{config.stack.frontend_api_ext}}
+  {{config.paths.frontend_api}}*.{{config.stack.frontend_api_ext}} \
+  {{config.paths.frontend_src}}**/*.{{config.stack.frontend_ext}} \
+  {{config.paths.frontend_router}}*.{{config.stack.frontend_api_ext}}
 
 git commit -m "$(cat <<'EOF'
 feat({module}): {feature-description} — 前端页面
@@ -219,7 +219,7 @@ Update the flow-state file:
   - {sha3}: feat({module}): frontend pages
   - {sha4}: feat({module}): integration
   - {sha5}: test(e2e): full test suite
-- branch: feature/{branch-name} or dev01
+- branch: feature/{branch-name}
 ```
 
 ### Step 5: Output Summary
@@ -237,10 +237,11 @@ Present the final dev-flow completion summary:
 
   Commits:   {sha1}..{shaN} ({N} commits)
 
-  待推送分支: {branch-name} → origin/dev01
+  待推送分支: {branch-name} → origin/{branch-name}
+  （若配置了 commit.push_target_pattern，则按该模式推送）
 
   确认推送? 请执行:
-    git push origin {branch-name}:dev01
+    git push origin {branch-name}
 
 ============================================================
 ```

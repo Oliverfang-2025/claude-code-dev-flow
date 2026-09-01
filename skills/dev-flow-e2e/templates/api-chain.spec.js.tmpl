@@ -99,13 +99,15 @@ async function apiDel(url) {
   return { resp, body };
 }
 
-/** DB 查询辅助（按 config.db.type 分支） */
+/** DB 查询辅助（按 config.db.type 分支；凭据走默认文件/环境变量，禁止拼明文密码） */
 async function dbQuery(sql) {
   const { execSync } = require('child_process');
   const dbType = '{{config.db.type}}';
   let cmd;
   if (dbType === 'mysql') {
-    cmd = 'mysql --defaults-extra-file=<credentials_file> -e "USE {{config.db.schema}}; ' + sql + ';"';
+    // 凭据来源：~/.my.cnf 或 MYSQL_DEFAULTS_FILE 指向的 defaults 文件（含 host/user/password）
+    const defaultsFile = process.env.MYSQL_DEFAULTS_FILE || '~/.my.cnf';
+    cmd = `mysql --defaults-extra-file=${defaultsFile} -N -B -e "USE {{config.db.schema}}; ${sql};"`;
   } else {
     cmd = 'psql "{{config.db.conn_string}}" -t -A -F "|" -c "SET search_path TO {{config.db.schema}}; ' + sql + '"';
   }
@@ -116,7 +118,7 @@ async function dbQuery(sql) {
   }
 }
 
-/** 从 dbQuery 结果提取数字（psql 输出含 SET\n 前缀） */
+/** 从 dbQuery 结果提取数字（跳过 SET/USE 等前缀输出行） */
 function extractId(dbResult) {
   const match = dbResult.match(/\d+/);
   return match ? parseInt(match[0]) : null;

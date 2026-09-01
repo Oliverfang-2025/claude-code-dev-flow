@@ -1,6 +1,6 @@
 # Quality Gate — 代码质量门禁（编排器）
 
-> 来源：复刻自 JS-CIM 项目级 `quality-gate` skill（Pattern: Domain-specific Intelligence）。
+> 来源：复刻自 OSAT-X 项目级 `quality-gate` skill（Pattern: Domain-specific Intelligence）。
 > 设计原则：通用检查项内嵌；项目特定规则委托给 `patterns/*` 子库。
 
 ## 用法
@@ -189,7 +189,7 @@ FROM {{config.db.schema}}.{{config.permissions.menu_table}}
 WHERE component IS NOT NULL AND menu_type = 'C';
 ```
 
-→ 对每个 component，Glob 验证 `{{config.paths.vue_src}}{component}.{{config.stack.frontend_ext}}` 是否真实存在
+→ 对每个 component，Glob 验证 `{{config.paths.frontend_src}}{component}.{{config.stack.frontend_ext}}` 是否真实存在
 → 不存在 → 幽灵菜单（用户点击 404）→ Critical
 
 ## 输出格式

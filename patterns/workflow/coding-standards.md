@@ -1,6 +1,6 @@
 # Coding Standards — 编码规范
 
-> 来源：复刻自 JS-CIM `coding-standards`。语言无关核心 + 按 stack 分支。
+> 来源：复刻自 OSAT-X `coding-standards`。语言无关核心 + 按 stack 分支。
 
 ## 核心原则（所有 stack）
 

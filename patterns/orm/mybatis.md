@@ -1,6 +1,6 @@
 # MyBatis CRUD Patterns
 
-> 启用条件：`{{config.stack.orm}} == mybatis`。来源：复刻自 JS-CIM `mybatis-crud-patterns`。
+> 启用条件：`{{config.stack.orm}} == mybatis`。来源：复刻自 OSAT-X `mybatis-crud-patterns`。
 
 ## 6 步规范（Mapper XML 完整性）
 

@@ -1,6 +1,6 @@
 # Schema Pre-flight — DB / Domain / ORM 三件套对齐
 
-> 来源：复刻自 JS-CIM 项目级 `schema-preflight` skill。
+> 来源：复刻自 OSAT-X 项目级 `schema-preflight` skill。
 > 命令通过 `{{config.db.*}}` / `{{config.paths.*}}` 注入。
 
 ## 触发条件
@@ -40,7 +40,7 @@
 #### 1.2 查 Domain 字段
 
 ```
-Glob: {{config.paths.java_src}}**/<CamelCase>.{{config.stack.language_ext}}
+Glob: {{config.paths.backend_src}}**/<CamelCase>.{{config.stack.language_ext}}
 ```
 
 提取所有字段定义与校验注解（按 stack 解析）：
@@ -56,7 +56,7 @@ Glob: {{config.paths.java_src}}**/<CamelCase>.{{config.stack.language_ext}}
 仅当 `{{config.stack.orm}}` 为 mybatis / jpa / sqlalchemy 等显式声明时执行：
 
 ```
-Glob: {{config.paths.java_mapper_xml}}<CamelCase>Mapper.xml  # mybatis
+Glob: {{config.paths.orm_mapping}}<CamelCase>Mapper.xml  # mybatis
 # 或对应 ORM 文件
 ```
 
