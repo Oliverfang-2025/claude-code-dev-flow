@@ -309,6 +309,16 @@ def _validate_gates(data: dict[str, Any], project_root: Path) -> list[Issue]:
         else:
             issues.append(Issue("FAIL", f"gates.checkers: checker script missing: {script}"))
 
+    if gates.get("verify_change") is True:
+        unit_test = ""
+        build = data.get("build")
+        if isinstance(build, dict):
+            unit_test = str(build.get("unit_test") or "")
+        if unit_test.strip():
+            issues.append(Issue("OK", "gates.verify_change: build.unit_test configured"))
+        else:
+            issues.append(Issue("WARN", "gates.verify_change: build.unit_test empty - delivery/push profiles will SKIP the unit-test gate"))
+
     custom_checks = gates.get("custom_checks")
     if custom_checks is not None:
         if not isinstance(custom_checks, list):

@@ -179,6 +179,47 @@ class EvidenceReportTests(TempRepo):
         self.assertTrue(any("BYPASS" in f["message"] for f in findings))
 
 
+class UnitTestsCheckerTests(TempRepo):
+    def write_config(self, unit=None, integration=None, coverage=None):
+        cfg = self.repo / ".dev-flow"
+        cfg.mkdir(exist_ok=True)
+        lines = ["---", "project:", "  name: demo-app", "build:"]
+        if unit is not None:
+            lines.append('  unit_test: "%s"' % unit)
+        if integration is not None:
+            lines.append('  integration_test: "%s"' % integration)
+        if coverage is not None:
+            lines.append('  coverage_check: "%s"' % coverage)
+        lines.append("---")
+        (cfg / "config.md").write_text(chr(10).join(lines) + chr(10), encoding="utf-8", newline="\n")
+
+    def test_skip_when_not_configured(self):
+        self.write_config()
+        code, findings = run_checker("unit-tests", self.repo)
+        self.assertEqual(code, 2)  # SKIP 语义：未配置 ≠ 通过
+        self.assertTrue(any("SKIP" in f["message"] or f["severity"] == "INFO" for f in findings))
+
+    def test_pass_on_success(self):
+        self.write_config(unit="exit 0")
+        code, findings = run_checker("unit-tests", self.repo)
+        self.assertEqual(code, 0)
+        self.assertTrue(any("单测 通过" in f["message"] for f in findings))
+
+    def test_fail_on_nonzero_exit(self):
+        self.write_config(unit="echo boom && exit 1")
+        code, findings = run_checker("unit-tests", self.repo)
+        self.assertEqual(code, 1)
+        fail = [f for f in findings if f["severity"] == "FAIL"][0]
+        self.assertIn("单测 失败", fail["message"])
+        self.assertIn("boom", fail["message"])  # 输出尾行进诊断
+
+    def test_coverage_check_fail_reported(self):
+        self.write_config(unit="exit 0", coverage="exit 3")
+        code, findings = run_checker("unit-tests", self.repo)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("覆盖率断言 失败" in f["message"] for f in findings))
+
+
 class WorktreeOwnershipTests(TempRepo):
     def test_code_change_on_main_fails(self):
         self.commit("init")

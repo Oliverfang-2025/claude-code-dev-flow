@@ -42,8 +42,8 @@ const BUILTIN_CHECKERS = [
 const PROFILES = {
   dev: { checkers: ['sensitive-output'], fullScan: false, custom: false, refGuard: false },
   commit: { checkers: BUILTIN_CHECKERS, fullScan: false, custom: false, refGuard: false },
-  delivery: { checkers: BUILTIN_CHECKERS, fullScan: true, custom: true, refGuard: false },
-  push: { checkers: BUILTIN_CHECKERS, fullScan: true, custom: true, refGuard: true },
+  delivery: { checkers: [...BUILTIN_CHECKERS, 'unit-tests'], fullScan: true, custom: true, refGuard: false },
+  push: { checkers: [...BUILTIN_CHECKERS, 'unit-tests'], fullScan: true, custom: true, refGuard: true },
 };
 
 function parseArgs(argv) {
@@ -113,21 +113,23 @@ function runBuiltinChecker(id, profileSpec) {
   if (!fs.existsSync(script)) {
     return { checker: id, status: 'SKIP', severity: 'WARN', message: `checker 脚本缺失：${script}` };
   }
+  const noInputCheckers = new Set(['config-drift', 'evidence-report', 'unit-tests']);
   const args = ['--staged'];
-  // staged 为空时回退为全量检查（config-drift/evidence-report 本就全量）
+  // staged 为空时回退为全量检查（config-drift/evidence-report/unit-tests 本就无输入参）
   const stagedEmpty = (() => {
     try { return git(['diff', '--cached', '--name-only']).length === 0; } catch { return true; }
   })();
-  if (stagedEmpty || id === 'config-drift' || id === 'evidence-report') args.shift();
+  if (stagedEmpty || noInputCheckers.has(id)) args.shift();
   if (profileSpec.fullScan && id === 'governance-link') return runRaw(id, ['--roots', 'docs,README.md']);
   return runRaw(id, args);
 }
 
 function runRaw(id, args) {
   const script = path.join(CHECKER_DIR, `${id}.cjs`);
+  const timeout = id === 'unit-tests' ? 660000 : 120000; // 单测套件慢，放宽
   try {
     const stdout = execFileSync('node', [script, '--json', ...args], {
-      cwd: ROOT, encoding: 'utf8', timeout: 120000, maxBuffer: 32 * 1024 * 1024,
+      cwd: ROOT, encoding: 'utf8', timeout, maxBuffer: 32 * 1024 * 1024,
     });
     const findings = JSON.parse(stdout || '[]');
     const status = findings.some((f) => f.severity === 'FAIL') ? 'FAIL' : 'PASS';
@@ -136,6 +138,9 @@ function runRaw(id, args) {
     if (e.status === 1 && e.stdout) {
       const findings = JSON.parse(e.stdout);
       return { checker: id, status: 'FAIL', findings };
+    }
+    if (e.status === 2) {
+      return { checker: id, status: 'SKIP', message: 'checker 前置不满足（配置缺失）' };
     }
     return { checker: id, status: 'ERROR', message: String(e.message || e) };
   }

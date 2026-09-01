@@ -143,6 +143,31 @@ class VerifyChangeTests(TempRepo):
         self.assertEqual(names, ["sensitive-output"])
         self.assertEqual(proc.returncode, 0)
 
+    def test_delivery_includes_unit_tests_skip(self):
+        # 未配置 build.unit_test → unit-tests checker SKIP，不判 FAIL
+        (self.repo / "README.md").write_text("x\n", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        proc = self.verify("delivery", "--no-cache")
+        run = json.loads(proc.stdout)
+        names = [r["checker"] for r in run["results"]]
+        self.assertIn("unit-tests", names)
+        ut = [r for r in run["results"] if r["checker"] == "unit-tests"][0]
+        self.assertEqual(ut["status"], "SKIP")
+
+    def test_delivery_unit_test_failure_fails(self):
+        self.write_config(
+            "---\nproject:\n  name: demo-app\n  default_branch: main\n"
+            "build:\n  unit_test: \"exit 1\"\n"
+            "gates:\n  edit_hooks: false\n---\n"
+        )
+        (self.repo / "README.md").write_text("x\n", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        proc = self.verify("delivery", "--no-cache")
+        self.assertEqual(proc.returncode, 1)
+        run = json.loads(proc.stdout)
+        ut = [r for r in run["results"] if r["checker"] == "unit-tests"][0]
+        self.assertEqual(ut["status"], "FAIL")
+
     def test_commit_profile_detects_secret(self):
         (self.repo / "app.py").write_text('password = "supersecret123"\n', encoding="utf-8")
         git(self.repo, "add", "-A")
