@@ -1,6 +1,6 @@
 {
   "name": "claude-code-dev-flow",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Multi-platform orchestrated dev workflow plugin — Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode. 13-phase with built-in superpowers methodology.",
   "scripts": {
     "install-skill": "bash scripts/install.sh",

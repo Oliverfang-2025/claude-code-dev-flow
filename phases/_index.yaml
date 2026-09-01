@@ -167,3 +167,14 @@ phases:
     prerequisites:
       recommended: ["11"]
     independent: true
+
+  - id: "14"
+    slug: "deploy"
+    title: "Deploy"
+    command: "/dev-flow:deploy"
+    skill: "dev-flow:deploy"
+    skill_dir: "skills/dev-flow-deploy"
+    file: "phases/14-deploy.md"
+    description: "部署发布编排：预检→门禁→回滚声明→部署→健康检查（config.deploy.enabled 时可用）"
+    prerequisites: []
+    independent: true

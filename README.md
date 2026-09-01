@@ -4,7 +4,7 @@
 
 dev-flow 通过项目根目录的 `.dev-flow/config.md` 注入技术栈、构建命令、路径和可选 pattern；核心目标是让 AI 改代码时始终有设计依据、验证证据和原子提交边界。
 
-[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
 
@@ -97,6 +97,7 @@ notepad .dev-flow\config.md
 /dev-flow:code-review       # 任意时刻审 git diff
 /dev-flow:e2e               # 运行 E2E 编排
 /dev-flow:commit            # 原子提交，不 push
+/dev-flow:deploy           # 部署发布编排（可选，config.deploy.enabled）
 ```
 
 新手建议先跑通 `quick`，再升级到 `standard`。`full` 会启用完整 Iron Law，适合已经跑通配置和验证链路后的大改动。
@@ -167,6 +168,7 @@ node  .claude/skills/dev-flow/modules/requirements/check-pool.cjs
 | 可观测性规范 | [references/observability.md](references/observability.md) |
 | 学习沉淀、度量、PR 流程 | [references/learning-pipeline.md](references/learning-pipeline.md) |
 | 执行保障层（编辑期拦截/checker/verify-change/push 门禁） | [references/gates.md](references/gates.md) |
+| 部署发布面（预检/门禁/回滚声明/健康检查） | [references/deploy.md](references/deploy.md) |
 | 系统集成方法论 | [references/integration.md](references/integration.md) |
 | 共享 phase 步骤 | [phases/_common.md](phases/_common.md) |
 
@@ -313,6 +315,7 @@ git checkout <previous-sha>
 
 ## 版本历史
 
+- **v3.1.0**（2026-09-01）测试金字塔补强（单测/集成/覆盖率可执行门）+ phase 14 部署发布编排
 - **v3.0.0**（2026-09-01）完整工程开发整套 skill：gates 执行保障层 + requirements 需求池 + 配置通用化（⚠️ BREAKING：paths 字段更名，见 [迁移指南](docs/migration-guide-v2-to-v3.md)）
 - **v2.3.0**（2026-07-01）phase 重编号 + 10 角色专家组 + debug skill
   - PR1: phase 08-13 重编号，merge-verify 提前到 08（⚠️ BREAKING）

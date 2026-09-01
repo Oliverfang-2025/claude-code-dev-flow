@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [3.1.0] - 2026-09-01
+
+### v3.1.0 测试金字塔 + 部署发布面
+
+#### PR5: 单测/集成/覆盖率可执行化
+- 新增执行型 checker `unit-tests`：执行 config.build.unit_test / integration_test / coverage_check，非 0 = FAIL；未配置 = SKIP（未配置 ≠ 通过）
+- verify-change delivery/push profile 接入（单测套件 660s 超时 + exit 2 SKIP 语义）
+- unit-coverage.md 可执行化：契约测试走 custom_checks 的路径说明 + 测试分层归属表（UNIT→unit_test、CHAIN→integration/E2E）
+- phase 03 用例分类处加执行归属；doctor：verify_change 开启且 unit_test 空 → WARN
+
+#### PR6: phase 14-deploy 部署发布编排（可选，config.deploy.enabled）
+- 五步编排：预检 → push 门禁（复用 verify-change --profile push）→ 回滚声明（先于部署）→ 部署 → 健康检查
+- 纪律边界：部署命令只经 /dev-flow:deploy 编排执行不可手写绕过；门禁跳过须 Waiver；生产目标显式确认
+- 独立 phase（同 12/13 模式，不进 preset 主链）；references/deploy.md + doctor deploy 体检
+- router 正文版本节补齐 v3.0.0 漏更
+
 ## [3.0.0] - 2026-09-01
 
 ### v3.0.0 完整工程开发整套 skill（⚠️ BREAKING：paths 字段更名，迁移见 docs/migration-guide-v2-to-v3.md）

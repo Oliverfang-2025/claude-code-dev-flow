@@ -168,6 +168,7 @@
 | 11 | 提交 | /dev-flow:commit | pending | commit SHA | — |
 | 12 | 更新 | /dev-flow:update | pending | 更新结果 | — |
 | 13 | 学习提交 | /dev-flow:submit-learnings | pending | PR 链接 | — |
+| 14 | 部署发布 | /dev-flow:deploy | pending | .reports/deploy/ 报告 | 独立（config.deploy.enabled） |
 
 ## Review 记录
 

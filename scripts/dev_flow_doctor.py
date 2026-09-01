@@ -241,7 +241,31 @@ def validate_config(data: dict[str, Any], *, config_path: Path, project_root: Pa
     issues.extend(_validate_git_hook(project_root))
     issues.extend(_validate_gates(data, project_root))
     issues.extend(_validate_requirements_pool(data, project_root))
+    issues.extend(_validate_deploy(data, project_root))
 
+    return issues
+
+
+def _validate_deploy(data: dict[str, Any], project_root: Path) -> list[Issue]:
+    del project_root
+    issues: list[Issue] = []
+    deploy = data.get("deploy")
+    if not isinstance(deploy, dict) or deploy.get("enabled") is not True:
+        return issues
+    for key in ("precheck", "run", "health_check"):
+        value = str(deploy.get(key) or "").strip()
+        if value:
+            issues.append(Issue("OK", f"deploy.{key} configured"))
+        else:
+            issues.append(Issue("FAIL", f"deploy.{key} missing (required when deploy.enabled=true)"))
+    if str(deploy.get("rollback") or "").strip():
+        issues.append(Issue("OK", "deploy.rollback declared"))
+    else:
+        issues.append(Issue("WARN", "deploy.rollback empty - must be declared before any deploy run"))
+    if str(deploy.get("env") or "").strip():
+        issues.append(Issue("OK", f"deploy.env = {deploy.get('env')}"))
+    else:
+        issues.append(Issue("WARN", "deploy.env empty - set a target identifier for reports/confirmation"))
     return issues
 
 

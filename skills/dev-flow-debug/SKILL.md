@@ -1,7 +1,7 @@
 ---
 name: dev-flow:debug
 description: "系统化调试任意 bug：根因调查 + SRE排查树/Five Whys/git bisect + 5语言工具链。独立触发，无需 flow-state，不在 preset chain。Triggers: '/dev-flow:debug', '调试', 'debug', '排错', '排查bug', '报错', '卡住了', '为什么报错'."
-version: "3.0.0"
+version: "3.1.0"
 ---
 
 # Debug: 系统化调试

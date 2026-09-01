@@ -1,7 +1,7 @@
 ---
 name: dev-flow:to-spec
 description: "Use when the user brings a requirement, feature idea, bug report, or external issue that should enter the project requirements pool instead of starting an implementation flow immediately. Publishes requirements into requirements/ with atomic ID assignment and structured PRD/STATUS. Triggers: '入池', '新需求', '记录需求', '需求池', '发布需求', 'to-spec', 'requirement pool'. Skip for: implementation requests for requirements already in the pool (go straight to the corresponding phase)."
-version: "3.0.0"
+version: "3.1.0"
 phase_index_ref: "phases/_index.yaml#01"
 ---
 
