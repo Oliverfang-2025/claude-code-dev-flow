@@ -3,7 +3,7 @@ owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
 description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Standard/full require test-doc-driven full P0 E2E and separate business closure verification; smoke tests are not enough. Triggers: '/dev-flow', '/dev-flow:*', 'Dev-flow:full', 'orchestrated dev workflow', '从设计开始', '完整流程', '完整E2E', '业务验证'. Skip for: single-line fixes, doc-only changes, exploration questions."
-version: "2.3.0"
+version: "3.0.0"
 phase_index: "phases/_index.yaml"
 ---
 
@@ -133,7 +133,7 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 | 代码审查 | 1 视角精简 | 1 轮动态专家（architect+audit+技术域/devops/AI） | 全相关专家 + Critical 自动修复后再 1 轮抽查 |
 | E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
 | merge-verify | 跳过 | 合并 + 编译验证 | 合并 + 编译验证 |
-| Phase 10 (verify) | 跳过 | 可选（非 gate）；领域 gates 注册为 hard gate 时必选 | 必选（gate） |
+| Phase 10 (verify) | 跳过 | 必跑（gate；领域 gates 注册 hard gate 时按其加严） | 必选（gate） |
 | Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-11 不暂停 |
 
 子 skill 读取 preset 的方式：`Read flow-state → 提取 preset 字段 → 按 preset 选择对应行为分支`。

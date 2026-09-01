@@ -1,6 +1,6 @@
 ---
 name: dev-flow-user-walkthrough
-version: "2.3.0"
+version: "3.0.0"
 description: "Use after implementation, before release, or when users report a feature is hard to use, to validate a web app from real user roles rather than developer assumptions. Runs role-based browser walkthroughs, journey closure checks, button coverage, UX heuristic review, screenshots/console/network evidence, and produces a remediation plan. Project-specific URLs, roles, auth, data setup, and cleanup rules must come from `.dev-flow/config.md` or explicit user context."
 ---
 

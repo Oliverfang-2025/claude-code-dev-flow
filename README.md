@@ -4,7 +4,7 @@
 
 dev-flow 通过项目根目录的 `.dev-flow/config.md` 注入技术栈、构建命令、路径和可选 pattern；核心目标是让 AI 改代码时始终有设计依据、验证证据和原子提交边界。
 
-[![Version](https://img.shields.io/badge/version-2.3.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
 
@@ -313,6 +313,7 @@ git checkout <previous-sha>
 
 ## 版本历史
 
+- **v3.0.0**（2026-09-01）完整工程开发整套 skill：gates 执行保障层 + requirements 需求池 + 配置通用化（⚠️ BREAKING：paths 字段更名，见 [迁移指南](docs/migration-guide-v2-to-v3.md)）
 - **v2.3.0**（2026-07-01）phase 重编号 + 10 角色专家组 + debug skill
   - PR1: phase 08-13 重编号，merge-verify 提前到 08（⚠️ BREAKING）
   - PR2: 10 角色动态专家组 + patterns/ai/（AI 角色由 config.ai.enabled 控制）

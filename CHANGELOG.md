@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [3.0.0] - 2026-09-01
+
+### v3.0.0 完整工程开发整套 skill（⚠️ BREAKING：paths 字段更名，迁移见 docs/migration-guide-v2-to-v3.md）
+
+#### PR1: 配置纯净化 + 品牌统一
+- `paths.java_src→backend_src`、`java_mapper_xml→orm_mapping`、`vue_src→frontend_src`、`vue_api→frontend_api`、`vue_router→frontend_router`（BREAKING）
+- 配置示例默认值中性化（spring-boot 默认框架、8080/8081 端口、app_db、push_target_pattern 不再默认）
+- phases/10/11 权限与推送目标占位符化；plan/implement Required Reading 改走 project_rules + 框架 fallback
+- api-chain 模板 mysql 分支凭据修复；9 处溯源标注对外品牌统一为 OSAT-X（插件名/命令前缀不变）
+
+#### PR2: gates 执行保障层（可选开启，默认零侵入）
+- 统一 checker 运行时 + 6 内置 checker（sensitive-output / integration-hygiene / worktree-ownership / governance-link / config-drift / evidence-report），泛化自 OSAT-X 主仓 checker 41/40/43/28/29/35
+- verify-change 内核：dev/commit/delivery/push 四 profile、指纹缓存、证据落盘、custom_checks 扩展点、ref-guard
+- hook-dispatcher 编辑期拦截（BOM/明文凭据/直推保护分支，fail-open）+ install `--with-gates`
+- push-verified 两步走 + pre-push 受保护分支拦截；doctor gates 体检；references/gates.md
+
+#### PR3: requirements 需求池模块（可选开启）
+- init-pool / new-requirement（目录锁原子 ID）/ check-pool 四项对账，泛化自 OSAT-X 主仓统一需求池 v2
+- `/dev-flow:to-spec` 入池发布器（AC 人工确认代录边界）
+- design 模板 / flow-state / phase 01/11 的 REQ-ID 全链衔接
+
+#### PR4: 一致性自审计修复 + CI 门禁
+- 修复 router 与 phases/10 的 Phase 10 必跑性矛盾；flow-state 模板专家数动态化
+- .version-bump.json 补录 dev-flow-to-spec
+- 新增 scripts/check-doc-consistency.py 并接入 CI（版本一致/清单覆盖/预设矛盾/模板相位行四项检查）
+
 ## [2.3.0] - 2026-07-01
 
 ### v2.3.0 三大增强

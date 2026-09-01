@@ -29,7 +29,10 @@ jobs:
         run: python -m unittest discover -s tests
 
       - name: G2 Python compile
-        run: python -m py_compile scripts/dev_flow_state.py scripts/dev_flow_doctor.py scripts/dev_flow_security_gate.py
+        run: python -m py_compile scripts/dev_flow_state.py scripts/dev_flow_doctor.py scripts/dev_flow_security_gate.py scripts/check-doc-consistency.py
+
+      - name: G3 doc consistency (version manifest / router / state template)
+        run: python scripts/check-doc-consistency.py
 
       - name: G2 shell syntax
         run: |

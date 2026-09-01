@@ -1,7 +1,7 @@
 ---
 name: dev-flow:verify
 description: "业务闭环验证（审计/动线/对齐/数据）。Triggers: '/dev-flow:verify', '验证', '业务验证', 'verify'. Merge: superpowers:verification-before-completion v5.1.0 (实例化) + dev-flow phase 10."
-version: "2.3.0"
+version: "3.0.0"
 phase_index_ref: "phases/_index.yaml#10"
 ---
 
