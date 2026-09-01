@@ -230,6 +230,8 @@ def validate_config(data: dict[str, Any], *, config_path: Path, project_root: Pa
         project_root / ".claude" / "skills" / "dev-flow" / "SKILL.md",
         project_root / ".codex" / "skills" / "dev-flow" / "SKILL.md",
         project_root / "skills" / "dev-flow" / "SKILL.md",
+        # 整仓克隆安装形态：skill 根 = 仓库克隆目录，主 skill 在其 skills/ 子目录
+        _skill_base_dir() / "skills" / "dev-flow" / "SKILL.md",
     ]
     if any(path.exists() for path in skill_candidates):
         issues.append(Issue("OK", "SKILL.md present"))

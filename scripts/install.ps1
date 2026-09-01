@@ -53,9 +53,13 @@ if (Test-Path $TARGET) {
     $confirm = Read-Host "Update via git pull? [Y/n]"
     if ($confirm -ne "n") {
         Push-Location $TARGET
-        git pull origin main
+        git pull origin main 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "WARN: git pull failed (local clone / no origin). Keeping existing version." -ForegroundColor Yellow
+        } else {
+            Write-Host "✅ Updated dev-flow" -ForegroundColor Green
+        }
         Pop-Location
-        Write-Host "✅ Updated dev-flow" -ForegroundColor Green
     }
 } else {
     Write-Host "→ Cloning dev-flow to $TARGET ..." -ForegroundColor Blue

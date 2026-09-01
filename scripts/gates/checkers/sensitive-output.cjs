@@ -11,7 +11,8 @@ const { parseArgs, collectFiles, readFileSafe, emit } = require('../lib/runtime.
 
 const { options } = parseArgs(process.argv.slice(2));
 
-const SKIP_PATH_RE = /(?:^|\/)(?:\.git|node_modules|target|dist|coverage)(?:\/|$)/i;
+// 跳过 dev-flow 自身安装目录（含安全规则正则文本，会自指误报；上游内容不属项目产物）
+const SKIP_PATH_RE = /(?:^|\/)(?:\.git|node_modules|target|dist|coverage|\.claude\/skills\/dev-flow)(?:\/|$)/i;
 const TEXT_RE = /\.(cjs|conf|css|env|html|java|js|json|jsonl|log|md|mjs|pem|properties|ps1|py|sh|sql|ts|tsx|txt|vue|xml|ya?ml)$/i;
 
 // 规则：[类别, 正则]。命中行只报类别与行号，不回显内容。

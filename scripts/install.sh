@@ -64,8 +64,11 @@ if [ -d "$TARGET" ]; then
     read -p "Update via git pull? [Y/n] " confirm
   fi
   if [ "$confirm" != "n" ]; then
-    (cd "$TARGET" && git pull origin main)
-    echo -e "${GREEN}✅ Updated dev-flow${NC}"
+    if (cd "$TARGET" && git pull origin main 2>/dev/null); then
+      echo -e "${GREEN}✅ Updated dev-flow${NC}"
+    else
+      echo -e "${YELLOW}⚠️  git pull 失败（本地克隆/无 origin remote）：跳过更新，沿用现有版本${NC}"
+    fi
   fi
 else
   echo -e "${BLUE}→ Cloning dev-flow to $TARGET ...${NC}"
