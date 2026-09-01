@@ -10,6 +10,7 @@
 > flow_state_abs_path: {flow_state_abs_path}
 > skill_base: {skill_base}
 > preset: {quick|standard|full}
+> requirement_id: {REQ-NNN 或 无}
 
 ## Phase Status
 

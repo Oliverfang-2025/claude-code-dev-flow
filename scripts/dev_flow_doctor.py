@@ -238,7 +238,25 @@ def validate_config(data: dict[str, Any], *, config_path: Path, project_root: Pa
 
     issues.extend(_validate_git_hook(project_root))
     issues.extend(_validate_gates(data, project_root))
+    issues.extend(_validate_requirements_pool(data, project_root))
 
+    return issues
+
+
+def _validate_requirements_pool(data: dict[str, Any], project_root: Path) -> list[Issue]:
+    issues: list[Issue] = []
+    if data.get("requirements_pool") is not True:
+        return issues
+    pool = project_root / "requirements"
+    if not pool.is_dir():
+        issues.append(Issue("FAIL", "requirements_pool enabled but requirements/ missing - run modules/requirements/init-pool.sh"))
+        return issues
+    if not (pool / "_meta" / "next-id.txt").exists():
+        issues.append(Issue("FAIL", "requirements/_meta/next-id.txt missing - pool not initialized by init-pool.sh"))
+    else:
+        issues.append(Issue("OK", "requirements pool initialized"))
+    if not (pool / "README.md").exists():
+        issues.append(Issue("FAIL", "requirements/README.md (board mirror) missing"))
     return issues
 
 

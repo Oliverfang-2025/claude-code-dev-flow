@@ -222,6 +222,17 @@ Update the flow-state file:
 - branch: feature/{branch-name}
 ```
 
+### Step 4b: 需求池回写建议（启用 requirements_pool 时）
+
+向用户输出以下建议命令（人工确认后执行，agent 不代写）：
+
+```text
+向 requirements/{REQ-NNN}/STATUS.md 追加事件：
+| {seq} | {时间+TZ} | state | {当前交付状态} | 待验收 | user:{用户} | FLOW_COMPLETED | 0 | {flow-id} |
+```
+
+注意：交付状态流转（如 `待验收 → 已修复`）必须人工验收后由人确认登记。
+
 ### Step 5: Output Summary
 
 Present the final dev-flow completion summary:

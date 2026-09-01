@@ -136,6 +136,24 @@ bash .claude/skills/dev-flow/scripts/install.sh --with-gates
 
 内置 checker：`sensitive-output`（凭据）、`integration-hygiene`（默认套件禁真实外部端点）、`worktree-ownership`（保护分支直改）、`governance-link`（文档死链）、`config-drift`（配置健康）、`evidence-report`（完成报告证据表）。完整说明与配置见 [references/gates.md](references/gates.md)。
 
+## 需求池模块（可选，默认关闭）
+
+跨 flow 的需求/AC 追溯，泛化自 OSAT-X 主仓统一需求池 v2：REQ 条目（EPIC/FEATURE/TASK/BUG）、
+规格状态与交付状态双轨独立、STATUS 追加式事件日志、原子 ID 分配（目录锁）、看板镜像对账。
+
+```bash
+# 初始化池（项目根，幂等）
+bash .claude/skills/dev-flow/modules/requirements/init-pool.sh
+# config.md 开启：requirements_pool: true
+# 入池 / 对账
+bash .claude/skills/dev-flow/modules/requirements/new-requirement.sh "标题" FEATURE P1
+node  .claude/skills/dev-flow/modules/requirements/check-pool.cjs
+```
+
+- `/dev-flow:to-spec`：需求入池发布器（agent 只能写 AC 建议，正式 AC 人工确认后逐字代录）
+- phase 01 design 从池拾取 READY 条目，AC 只读自 PRD「验收标准（已确认）」章节
+- phase 11 commit 输出 STATUS 回写建议（交付状态流转由人工确认登记）
+
 ## 进阶索引
 
 | 主题 | 文件 |
