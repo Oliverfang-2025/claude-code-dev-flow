@@ -28,6 +28,8 @@
 
 Read `.dev-flow/learnings.md`，提取本 phase 历史踩坑经验作为额外上下文。
 
+> Gates 接线：业务闭环走查前，若项目启用 gates（config `gates.verify_change: true`），先跑 `node {skill_base}/scripts/gates/verify-change.cjs --profile delivery`，FAIL 项纳入本 phase 整改清单。
+
 ### Step 1: 加载验证清单
 
 Read `prompts/verify-checklist.md`，按其中的清单逐项核对。

@@ -237,7 +237,72 @@ def validate_config(data: dict[str, Any], *, config_path: Path, project_root: Pa
         issues.append(Issue("FAIL", "SKILL.md missing - dev-flow not properly installed"))
 
     issues.extend(_validate_git_hook(project_root))
+    issues.extend(_validate_gates(data, project_root))
 
+    return issues
+
+
+BUILTIN_GATE_CHECKERS = (
+    "sensitive-output",
+    "integration-hygiene",
+    "worktree-ownership",
+    "governance-link",
+    "config-drift",
+    "evidence-report",
+)
+
+
+def _skill_base_dir() -> Path:
+    # doctor.py 位于 <skill>/scripts/（安装后）或仓库 scripts/（本仓 CI），两者 parents[1] 均为 skill/仓库根
+    return Path(__file__).resolve().parents[1]
+
+
+def _validate_gates(data: dict[str, Any], project_root: Path) -> list[Issue]:
+    del project_root
+    issues: list[Issue] = []
+    gates = data.get("gates")
+    if not isinstance(gates, dict) or not gates:
+        return issues  # 未启用 gates：零侵入，不产生任何 issue
+
+    enabled = [key for key, value in gates.items()
+               if key in {"edit_hooks", "verify_change", "push_gate"} and value is True]
+    if not enabled:
+        return issues
+
+    import shutil
+    if shutil.which("node"):
+        issues.append(Issue("OK", "gates: node available"))
+    else:
+        issues.append(Issue("FAIL", "gates: node not found on PATH (verify-change/hook-dispatcher require Node >= 16)"))
+
+    checker_dir = _skill_base_dir() / "scripts" / "gates" / "checkers"
+    requested = gates.get("checkers")
+    if requested is None:
+        requested = list(BUILTIN_GATE_CHECKERS)
+    if not isinstance(requested, list):
+        issues.append(Issue("FAIL", "gates.checkers must be a list of checker ids"))
+        requested = []
+    for item in requested:
+        script = checker_dir / f"{item}.cjs"
+        if script.exists():
+            issues.append(Issue("OK", f"gates.checkers: {item} present"))
+        else:
+            issues.append(Issue("FAIL", f"gates.checkers: checker script missing: {script}"))
+
+    custom_checks = gates.get("custom_checks")
+    if custom_checks is not None:
+        if not isinstance(custom_checks, list):
+            issues.append(Issue("FAIL", "gates.custom_checks must be a list of {id, command, profile}"))
+            custom_checks = []
+        for item in custom_checks:
+            if not isinstance(item, dict) or not item.get("id") or not item.get("command"):
+                issues.append(Issue("FAIL", "gates.custom_checks: each item needs non-empty id and command"))
+            else:
+                profile = item.get("profile", "delivery")
+                if profile not in {"dev", "commit", "delivery", "push", "all"}:
+                    issues.append(Issue("FAIL", f"gates.custom_checks[{item.get('id')}]: invalid profile '{profile}'"))
+                else:
+                    issues.append(Issue("OK", f"gates.custom_checks: {item['id']} ({profile}) configured"))
     return issues
 
 

@@ -115,6 +115,27 @@ notepad .dev-flow\config.md
 
 完整规则见 [references/auto-mode.md](references/auto-mode.md)，术语解释见 [references/glossary.md](references/glossary.md)。
 
+## 执行保障层（可选，默认关闭）
+
+`gates` 是工具层强制门禁，与 13-phase 的提示词自律互补：流程管方向，门禁管底线。
+来源为 OSAT-X 主仓四层门禁体系的泛化移植：
+
+| 层 | 时机 | 组件 | 失败行为 |
+|----|------|------|---------|
+| L1 编辑期 | PreToolUse（Edit/Write/Bash） | `scripts/gates/hook-dispatcher.cjs` | deny 该次调用 |
+| L2 静态检查 | 手动/内核调度 | `scripts/gates/checkers/`（6 个内置） | FAIL 退出码 1 |
+| L3 验证内核 | commit/delivery/push 前 | `verify-change.cjs --profile dev\|commit\|delivery\|push` | FAIL 退出码 1 |
+| L4 推送 | git push | `push-verified.sh` + `hooks/pre-push` | 阻断直推受保护分支 |
+
+```bash
+# 安装时一并注册
+bash <(curl -s https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.sh) --with-gates
+# 已安装项目补装
+bash .claude/skills/dev-flow/scripts/install.sh --with-gates
+```
+
+内置 checker：`sensitive-output`（凭据）、`integration-hygiene`（默认套件禁真实外部端点）、`worktree-ownership`（保护分支直改）、`governance-link`（文档死链）、`config-drift`（配置健康）、`evidence-report`（完成报告证据表）。完整说明与配置见 [references/gates.md](references/gates.md)。
+
 ## 进阶索引
 
 | 主题 | 文件 |
@@ -127,6 +148,7 @@ notepad .dev-flow\config.md
 | 安全扫描桥接 | [references/security.md](references/security.md) |
 | 可观测性规范 | [references/observability.md](references/observability.md) |
 | 学习沉淀、度量、PR 流程 | [references/learning-pipeline.md](references/learning-pipeline.md) |
+| 执行保障层（编辑期拦截/checker/verify-change/push 门禁） | [references/gates.md](references/gates.md) |
 | 系统集成方法论 | [references/integration.md](references/integration.md) |
 | 共享 phase 步骤 | [phases/_common.md](phases/_common.md) |
 

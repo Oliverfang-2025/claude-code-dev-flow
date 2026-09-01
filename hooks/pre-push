@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# gates pre-push：受保护分支直推拦截（push 门禁的最后一道，防绕过 push-verified）
+# 输入（git 标准）：<local ref> <local sha> <remote ref> <remote sha> 每行一组
+# 规则：远程 ref 指向受保护分支（main/master + config project.default_branch）即拒绝，
+#       例外：本地 sha 全零（删远程分支）时仅警告。
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+PROTECTED="main master"
+if [ -f "${REPO_ROOT}/.dev-flow/config.md" ]; then
+  # 轻量读取 default_branch（frontmatter 内第一个 default_branch 赋值）
+  DB="$(sed -n 's/^[[:space:]]*default_branch:[[:space:]]*"\{0,1\}\([^"[:space:]]*\)"\{0,1\}.*/\1/p' "${REPO_ROOT}/.dev-flow/config.md" | head -1)"
+  [ -n "${DB}" ] && PROTECTED="${PROTECTED} ${DB}"
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "${remote_ref:-}" ] && continue
+  branch="${remote_ref#refs/heads/}"
+  for p in ${PROTECTED}; do
+    if [ "${branch}" = "${p}" ]; then
+      if [ "${local_sha}" = "0000000000000000000000000000000000000000" ] \
+         || [ "${local_sha}" = "$(git hash-object --stdin </dev/null 2>/dev/null || echo 0)" ]; then
+        echo "[dev-flow gates] WARN: 正在删除远程受保护分支 ${branch}，请确认已获授权。" >&2
+        continue 2
+      fi
+      echo "[dev-flow gates] BLOCK: 拒绝直推受保护分支 ${branch}。" >&2
+      echo "  请走 PR 合入；或用 bash scripts/gates/push-verified.sh（先离线门禁后推送，仍需 PR 目标分支策略）。" >&2
+      exit 1
+    fi
+  done
+done
+
+exit 0

@@ -246,6 +246,8 @@ Present the final dev-flow completion summary:
 ============================================================
 ```
 
+> Gates 接线：若项目启用 gates.push_gate，推送统一走 `bash {skill_base}/scripts/gates/push-verified.sh origin {branch-name}`（先离线门禁后推送）；pre-push hook 兜底拦截受保护分支直推。
+
 ### Step 6: 等用户确认 push（不自动执行）
 
 `git push` 是对外可见的 shared-state 动作，禁止在未经用户明确许可的情况下执行。

@@ -40,6 +40,8 @@ Execute all code changes from the implementation plan in the correct order, with
 
 Read `.dev-flow/learnings.md`，提取本 phase 相关经验。
 
+> Gates 接线：若项目启用 gates.edit_hooks（config + install --with-gates），编辑期拦截（BOM/明文凭据/直推保护分支）实时生效；被 deny 时按提示修正后重试，不得绕过。
+
 ### Step 1: Execute Tasks from Plan
 
 按 plan-doc 任务清单逐项执行：
