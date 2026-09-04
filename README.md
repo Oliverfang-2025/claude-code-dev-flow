@@ -6,7 +6,7 @@ dev-flow 通过项目根目录的 `.dev-flow/config.md` 注入技术栈、构建
 
 [![Version](https://img.shields.io/badge/version-3.2.0-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
+[![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)  [![CI](https://github.com/Oliverfang-2025/claude-code-dev-flow/actions/workflows/dev-flow-gates.yml/badge.svg)](https://github.com/Oliverfang-2025/claude-code-dev-flow/actions/workflows/dev-flow-gates.yml)
 
 ## 3 步跑通
 
