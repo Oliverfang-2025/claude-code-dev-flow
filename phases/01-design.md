@@ -30,6 +30,8 @@ Read `.dev-flow/learnings.md` from the project root. Extract learnings relevant 
 
 If learnings.md has relevant entries for this phase, acknowledge them before proceeding.
 
+> 需求池衔接：若项目启用 requirements_pool（config）且本 flow 对应某个 REQ-NNN（规格状态 READY），AC 只读自其 PRD「验收标准（已确认）」章节；design doc 头部 Requirement 行与 flow-state 的 requirement_id 必须回写该 ID。无池项目跳过本条。
+
 ### Step 1: Initialize Flow State
 
 Create a flow-state tracking file:

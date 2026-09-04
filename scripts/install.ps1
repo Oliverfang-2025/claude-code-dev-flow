@@ -53,9 +53,13 @@ if (Test-Path $TARGET) {
     $confirm = Read-Host "Update via git pull? [Y/n]"
     if ($confirm -ne "n") {
         Push-Location $TARGET
-        git pull origin main
+        git pull origin main 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "WARN: git pull failed (local clone / no origin). Keeping existing version." -ForegroundColor Yellow
+        } else {
+            Write-Host "✅ Updated dev-flow" -ForegroundColor Green
+        }
         Pop-Location
-        Write-Host "✅ Updated dev-flow" -ForegroundColor Green
     }
 } else {
     Write-Host "→ Cloning dev-flow to $TARGET ..." -ForegroundColor Blue
@@ -156,6 +160,42 @@ if (Test-Path "$HOOK_TARGET/pre-commit") {
     }
 } else {
     Write-Host "WARN: core.hooksPath unchanged because no executable pre-commit hook was deployed." -ForegroundColor Yellow
+}
+
+# 5b. (--with-gates) Deploy pre-push gate + register edit hooks
+$WithGates = ($args -contains "--with-gates")
+if ($WithGates) {
+    if (Test-Path "$HOOK_TARGET/pre-push") {
+        $pushContent = Read-Utf8File "$HOOK_TARGET/pre-push"
+        if ($pushContent -notmatch "DEVFLOW_GATE_PREPUSH") {
+            $pushBlock = @'
+
+# DEVFLOW_GATE_PREPUSH (appended by dev-flow installer)
+DEVFLOW_PREPUSH=".claude/skills/dev-flow/hooks/pre-push"
+if [ -f "$DEVFLOW_PREPUSH" ]; then
+    bash "$DEVFLOW_PREPUSH" || exit $?
+fi
+'@
+            Append-Utf8File "$HOOK_TARGET/pre-push" $pushBlock
+            Write-Host "   Appended dev-flow pre-push gate to existing hook" -ForegroundColor Green
+        }
+    } else {
+        Copy-Item "$TARGET/hooks/pre-push" "$HOOK_TARGET/pre-push"
+        Write-Host "   Deployed pre-push gate hook to $HOOK_TARGET/" -ForegroundColor Green
+    }
+
+    if (Get-Command node -ErrorAction SilentlyContinue) {
+        $settingsAbs = Join-Path (Get-Location) ".claude\settings.json"
+        $skillAbs = (Resolve-Path $TARGET).Path
+        & node "$TARGET/scripts/gates/register-hooks.cjs" "$settingsAbs" "$skillAbs"
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "   Registered PreToolUse edit hooks in .claude/settings.json" -ForegroundColor Green
+        } else {
+            Write-Host "WARN: edit hooks registration failed (see message above)" -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "WARN: node not found: edit hooks not registered (gates verify/push still usable)" -ForegroundColor Yellow
+    }
 }
 
 # 6. Run doctor

@@ -1,6 +1,6 @@
 # Module Navigator
 
-> 来源：复刻自 JS-CIM `module-nav`。
+> 来源：复刻自 OSAT-X `module-nav`。
 > dev-flow 不再硬编码模块导航；项目可在 `.dev-flow/modules.md` 提供自定义导航表。
 
 ## 工作模式
@@ -10,7 +10,7 @@ dev-flow 启动时检查项目根 `.dev-flow/modules.md`：
 | 文件存在 | 行为 |
 |---------|------|
 | ✅ | Read 该文件作为模块导航来源 |
-| ❌ | 按 `{{config.paths.java_src}}` / `{{config.paths.vue_src}}` 自动推断（看子目录） |
+| ❌ | 按 `{{config.paths.backend_src}}` / `{{config.paths.frontend_src}}` 自动推断（看子目录） |
 
 ## `.dev-flow/modules.md` 模板
 
@@ -54,10 +54,10 @@ md ─→ pro ─→ wm
 
 ```bash
 # 后端模块（如适用）
-ls -d {{config.paths.java_src}}*/  # 列出顶级业务模块
+ls -d {{config.paths.backend_src}}*/  # 列出顶级业务模块
 
 # 前端模块
-ls -d {{config.paths.vue_src}}*/
+ls -d {{config.paths.frontend_src}}*/
 ```
 
 ## 维护建议

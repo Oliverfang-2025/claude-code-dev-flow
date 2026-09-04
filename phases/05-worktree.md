@@ -44,7 +44,7 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
 1. Read the implementation plan to extract feature description
 2. Generate branch name: `feature/{YYYYMMDD}-{short-description}`
    - kebab-case, max 40 characters
-   - Example: `feature/20260424-wafer-warehouse-receipt`
+   - Example: `feature/20260424-inventory-report-export`
 
 
 ### Step 2: Create Worktree

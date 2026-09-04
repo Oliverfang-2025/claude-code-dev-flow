@@ -2,6 +2,27 @@
 
 > 目标：核心 Service / domain 方法必须有可复跑单元测试。覆盖率不是质量的全部，但没有覆盖率证据不能声称核心逻辑已验证。
 
+## 可执行化（v3.1 起）
+
+本门禁已接入 gates 执行保障层，不再只是文档约定：
+
+| config.build 键 | 作用 | 未配置时 |
+|---|---|---|
+| `unit_test` | 单测命令，`verify-change --profile delivery/push` 自动执行，非 0 = FAIL | SKIP |
+| `integration_test` | 集成测试命令，随 unit_test 一并执行 | 跳过该项 |
+| `coverage_check` | 覆盖率断言命令（如 `mvn jacoco:check`），非 0 = FAIL | 跳过该项 |
+
+```bash
+node scripts/gates/checkers/unit-tests.cjs          # 单跑（--timeout 秒 可覆盖默认 600s）
+node scripts/gates/verify-change.cjs --profile delivery  # 编排执行
+```
+
+**契约测试**：跨服务/前后端契约（schema diff、OpenAPI 对比等）属项目专属命令，
+经 config `gates.custom_checks` 挂载（profile 建议 delivery），不在内置 checker 展开。
+
+**测试分层归属**：phase 03 产出的用例分类中，UNIT → `unit_test` 命令；CHAIN/集成 →
+`integration_test` 或 E2E（phase 09）；P0/P1 E2E → phase 09 observe 模式。
+
 ## 默认阈值
 
 | 对象 | 默认阈值 |

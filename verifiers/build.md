@@ -1,6 +1,6 @@
 # Build Verify — 通用构建验证序列
 
-> 来源：复刻自 JS-CIM 项目级 `build-verify` skill（Pattern: Sequential Workflow）。
+> 来源：复刻自 OSAT-X 项目级 `build-verify` skill（Pattern: Sequential Workflow）。
 > 命令通过 `.dev-flow/config.md` 注入，不绑定具体技术栈。
 > 适用范围：多文件编辑后的标准化编译检查，预防"批量改完一编译大量错误"。
 

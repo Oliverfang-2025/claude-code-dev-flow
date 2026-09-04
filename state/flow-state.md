@@ -10,6 +10,7 @@
 > flow_state_abs_path: {flow_state_abs_path}
 > skill_base: {skill_base}
 > preset: {quick|standard|full}
+> requirement_id: {REQ-NNN 或 无}
 
 ## Phase Status
 
@@ -118,7 +119,7 @@
 
 ### 代码审查
 - 不走 codex，走 `quality-gate` + 专家 agent 并行
-- 后端 → backend+database / 前端 → backend+frontend / 全栈 → 三专家
+- 专家面板按 `helpers/expert-selector.md` 动态选择（基底 CTO/PM/架构师/审计 + 按 diff 的技术域 + AI 按 config.ai.enabled），数量不固定
 
 ## 质量门控
 
@@ -167,18 +168,19 @@
 | 11 | 提交 | /dev-flow:commit | pending | commit SHA | — |
 | 12 | 更新 | /dev-flow:update | pending | 更新结果 | — |
 | 13 | 学习提交 | /dev-flow:submit-learnings | pending | PR 链接 | — |
+| 14 | 部署发布 | /dev-flow:deploy | pending | .reports/deploy/ 报告 | 独立（config.deploy.enabled） |
 
 ## Review 记录
 
 ### Review #1: 设计文档评审
 - 时间: —
-- 参与专家: 4 (architect/backend/frontend/database)
+- 参与专家: {按 expert-selector 实际选择填写，如 architect/backend/database}
 - Critical: — / Important: — / Minor: —
 - 结果: —
 
 ### Review #2: 代码评审（worktree 内）
 - 时间: —
-- 参与专家: 3 (backend/frontend/database)
+- 参与专家: {按 expert-selector 实际选择填写，如 backend/frontend}
 - Critical: — / Important: — / Minor: —
 - 结果: —
 

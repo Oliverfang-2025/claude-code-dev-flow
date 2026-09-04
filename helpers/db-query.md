@@ -1,6 +1,6 @@
 # DB Query Helper
 
-> 来源：复刻自 JS-CIM `db-query`。
+> 来源：复刻自 OSAT-X `db-query`。
 > 命令完全来自 `{{config.db.*}}`，按 `{{config.db.type}}` 分支。
 
 ## 用法

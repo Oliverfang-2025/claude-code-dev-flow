@@ -7,7 +7,7 @@
 | 条件 | 行为 |
 |------|------|
 | `config.frontend_audit.enabled == true` | 必跑本 verifier |
-| 变更包含 `{{config.paths.vue_src}}`、路由、样式、组件库、设计 token | 建议启用，至少记录人工检查结果 |
+| 变更包含 `{{config.paths.frontend_src}}`、路由、样式、组件库、设计 token | 建议启用，至少记录人工检查结果 |
 | 纯后端 / DB / 文档任务 | 可跳过，记录 `N/A` |
 
 ## 推荐工具

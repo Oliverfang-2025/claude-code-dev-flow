@@ -87,6 +87,8 @@ For each scenario from Chapter 2, generate test cases:
 - Data flows from one scenario output to the next scenario input
 - **领域 gates 启用时 CHAIN 升级**：除顺序跑 P0 场景外，读取已启用 `patterns/<domain>/gates.md` 的 `Route Rules` / `Redline Tests`，补充该领域要求的追溯、数量守恒、审计、合规或协议链路用例。
 
+> 用例执行归属（v3.1）：UNIT → `config.build.unit_test`（gates unit-tests checker，delivery/push 自动执行）；CHAIN/集成 → `config.build.integration_test` 或 E2E（phase 09）；N/E/B → E2E（phase 09）。
+
 **Unit (UNIT)** — Service / domain 核心方法:
 - 新增或修改的核心 Service/domain/use-case 方法至少 1 个 happy path 单测
 - 状态流转、权限、参数校验、并发冲突、异常分支至少 1 个 exception/boundary 单测

@@ -4,7 +4,7 @@
 
 dev-flow 通过项目根目录的 `.dev-flow/config.md` 注入技术栈、构建命令、路径和可选 pattern；核心目标是让 AI 改代码时始终有设计依据、验证证据和原子提交边界。
 
-[![Version](https://img.shields.io/badge/version-2.3.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Source](https://img.shields.io/badge/gitee-claude--code--dev--flow-orange.svg)](https://gitee.com/oneHealer/claude-code-dev-flow)
 
@@ -97,6 +97,7 @@ notepad .dev-flow\config.md
 /dev-flow:code-review       # 任意时刻审 git diff
 /dev-flow:e2e               # 运行 E2E 编排
 /dev-flow:commit            # 原子提交，不 push
+/dev-flow:deploy           # 部署发布编排（可选，config.deploy.enabled）
 ```
 
 新手建议先跑通 `quick`，再升级到 `standard`。`full` 会启用完整 Iron Law，适合已经跑通配置和验证链路后的大改动。
@@ -115,6 +116,45 @@ notepad .dev-flow\config.md
 
 完整规则见 [references/auto-mode.md](references/auto-mode.md)，术语解释见 [references/glossary.md](references/glossary.md)。
 
+## 执行保障层（可选，默认关闭）
+
+`gates` 是工具层强制门禁，与 13-phase 的提示词自律互补：流程管方向，门禁管底线。
+来源为 OSAT-X 主仓四层门禁体系的泛化移植：
+
+| 层 | 时机 | 组件 | 失败行为 |
+|----|------|------|---------|
+| L1 编辑期 | PreToolUse（Edit/Write/Bash） | `scripts/gates/hook-dispatcher.cjs` | deny 该次调用 |
+| L2 静态检查 | 手动/内核调度 | `scripts/gates/checkers/`（6 个内置） | FAIL 退出码 1 |
+| L3 验证内核 | commit/delivery/push 前 | `verify-change.cjs --profile dev\|commit\|delivery\|push` | FAIL 退出码 1 |
+| L4 推送 | git push | `push-verified.sh` + `hooks/pre-push` | 阻断直推受保护分支 |
+
+```bash
+# 安装时一并注册
+bash <(curl -s https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts/install.sh) --with-gates
+# 已安装项目补装
+bash .claude/skills/dev-flow/scripts/install.sh --with-gates
+```
+
+内置 checker：`sensitive-output`（凭据）、`integration-hygiene`（默认套件禁真实外部端点）、`worktree-ownership`（保护分支直改）、`governance-link`（文档死链）、`config-drift`（配置健康）、`evidence-report`（完成报告证据表）。完整说明与配置见 [references/gates.md](references/gates.md)。
+
+## 需求池模块（可选，默认关闭）
+
+跨 flow 的需求/AC 追溯，泛化自 OSAT-X 主仓统一需求池 v2：REQ 条目（EPIC/FEATURE/TASK/BUG）、
+规格状态与交付状态双轨独立、STATUS 追加式事件日志、原子 ID 分配（目录锁）、看板镜像对账。
+
+```bash
+# 初始化池（项目根，幂等）
+bash .claude/skills/dev-flow/modules/requirements/init-pool.sh
+# config.md 开启：requirements_pool: true
+# 入池 / 对账
+bash .claude/skills/dev-flow/modules/requirements/new-requirement.sh "标题" FEATURE P1
+node  .claude/skills/dev-flow/modules/requirements/check-pool.cjs
+```
+
+- `/dev-flow:to-spec`：需求入池发布器（agent 只能写 AC 建议，正式 AC 人工确认后逐字代录）
+- phase 01 design 从池拾取 READY 条目，AC 只读自 PRD「验收标准（已确认）」章节
+- phase 11 commit 输出 STATUS 回写建议（交付状态流转由人工确认登记）
+
 ## 进阶索引
 
 | 主题 | 文件 |
@@ -127,6 +167,8 @@ notepad .dev-flow\config.md
 | 安全扫描桥接 | [references/security.md](references/security.md) |
 | 可观测性规范 | [references/observability.md](references/observability.md) |
 | 学习沉淀、度量、PR 流程 | [references/learning-pipeline.md](references/learning-pipeline.md) |
+| 执行保障层（编辑期拦截/checker/verify-change/push 门禁） | [references/gates.md](references/gates.md) |
+| 部署发布面（预检/门禁/回滚声明/健康检查） | [references/deploy.md](references/deploy.md) |
 | 系统集成方法论 | [references/integration.md](references/integration.md) |
 | 共享 phase 步骤 | [phases/_common.md](phases/_common.md) |
 
@@ -273,6 +315,8 @@ git checkout <previous-sha>
 
 ## 版本历史
 
+- **v3.1.0**（2026-09-01）测试金字塔补强（单测/集成/覆盖率可执行门）+ phase 14 部署发布编排
+- **v3.0.0**（2026-09-01）完整工程开发整套 skill：gates 执行保障层 + requirements 需求池 + 配置通用化（⚠️ BREAKING：paths 字段更名，见 [迁移指南](docs/migration-guide-v2-to-v3.md)）
 - **v2.3.0**（2026-07-01）phase 重编号 + 10 角色专家组 + debug skill
   - PR1: phase 08-13 重编号，merge-verify 提前到 08（⚠️ BREAKING）
   - PR2: 10 角色动态专家组 + patterns/ai/（AI 角色由 config.ai.enabled 控制）

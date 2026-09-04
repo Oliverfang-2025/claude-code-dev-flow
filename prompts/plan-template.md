@@ -21,31 +21,31 @@
 - [ ] DB 验证：`information_schema` 确认列存在
 
 ### Task 2: Domain 实体 (P0)
-- **文件**: `{{config.paths.java_src}}domain/<Class>.{{config.stack.language_ext}}`
+- **文件**: `{{config.paths.backend_src}}domain/<Class>.{{config.stack.language_ext}}`
 - [ ] 字段对齐 DB 列 — 类型正确（BigDecimal/Date）
 - [ ] `toString()` 同步所有字段
 
 ### Task 3: ORM 映射 (P0，仅当 stack.orm == mybatis)
-- **文件**: `{{config.paths.java_mapper_xml}}<Class>Mapper.xml`
+- **文件**: `{{config.paths.orm_mapping}}<Class>Mapper.xml`
 - [ ] 6 步规范（resultMap / baseColumns / insert / update / selectById / selectList）
 - [ ] INSERT keyColumn 正确
 
 ### Task 4: Mapper 接口 (P0)
-- **文件**: `{{config.paths.java_src}}mapper/<Class>Mapper.{{config.stack.language_ext}}`
+- **文件**: `{{config.paths.backend_src}}mapper/<Class>Mapper.{{config.stack.language_ext}}`
 - [ ] 方法签名与 XML id 对齐
 
 ### Task 5: Service 接口 (P0)
-- **文件**: `{{config.paths.java_src}}service/I<Class>Service.{{config.stack.language_ext}}`
+- **文件**: `{{config.paths.backend_src}}service/I<Class>Service.{{config.stack.language_ext}}`
 - [ ] 业务方法签名完整
 
 ### Task 6: Service 实现 (P0)
-- **文件**: `{{config.paths.java_src}}service/impl/<Class>ServiceImpl.{{config.stack.language_ext}}`
+- **文件**: `{{config.paths.backend_src}}service/impl/<Class>ServiceImpl.{{config.stack.language_ext}}`
 - [ ] `@Transactional(rollbackFor = Exception.class)`
 - [ ] 业务异常用 `ServiceException`
 - [ ] 跨模块调用走 Event 解耦
 
 ### Task 7: Controller (P0)
-- **文件**: `{{config.paths.java_src}}controller/<Class>Controller.{{config.stack.language_ext}}`
+- **文件**: `{{config.paths.backend_src}}controller/<Class>Controller.{{config.stack.language_ext}}`
 - [ ] RESTful 路径 + 权限注解（与菜单 SQL perms 一致）
 - [ ] 入参用 VO，不用 Domain 直接接收 POST
 - [ ] 列表用 `startPage()` + `getDataTable()`
@@ -58,24 +58,24 @@
 - [ ] 幂等（ON CONFLICT / ON DUPLICATE KEY）
 
 ### Task 9: 前端 API 文件 (P0)
-- **文件**: `{{config.paths.vue_api}}<module>.{{config.stack.frontend_api_ext}}`
+- **文件**: `{{config.paths.frontend_api}}<module>.{{config.stack.frontend_api_ext}}`
 - [ ] 5 个标准方法：list / getOne / add / update / del
 - [ ] 路径与 Controller `@RequestMapping` 对齐
 - [ ] GET 用 query / POST 用 body / PUT 用 body / DELETE 用 path
 
 ### Task 10: Vue 列表页 (P0)
-- **文件**: `{{config.paths.vue_src}}<module>/index.{{config.stack.frontend_ext}}`
+- **文件**: `{{config.paths.frontend_src}}<module>/index.{{config.stack.frontend_ext}}`
 - [ ] 查询条件 + 表格 + 弹窗
 - [ ] 弹窗 `<el-dialog>` + `:visible.sync`，关闭时 `reset()`
-- [ ] 权限指令 `v-hasPermi` 与菜单 SQL 一致
+- [ ] 权限指令 `{{config.permissions.frontend_directive}}` 与菜单 SQL 一致
 
 ### Task 11: Vue 弹窗组件 (P1)
-- **文件**: `{{config.paths.vue_src}}<module>/components/EditDialog.{{config.stack.frontend_ext}}`
+- **文件**: `{{config.paths.frontend_src}}<module>/components/EditDialog.{{config.stack.frontend_ext}}`
 - [ ] 表单校验规则完整
 - [ ] 提交成功后 `$emit('done')` + 关闭弹窗
 
 ### Task 12: 路由配置 (P1)
-- **文件**: `{{config.paths.vue_router}}*.{{config.stack.frontend_api_ext}}`
+- **文件**: `{{config.paths.frontend_router}}*.{{config.stack.frontend_api_ext}}`
 - [ ] 路由路径与菜单 SQL `path` 一致
 
 ### Task 13: 集成联动 (P1)

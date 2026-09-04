@@ -1,7 +1,7 @@
 ---
 name: dev-flow:e2e
 description: "测试文档→Playwright脚本→执行→报告"
-version: "2.3.0"
+version: "3.1.0"
 phase_index_ref: "phases/_index.yaml#09"
 ---
 

@@ -104,12 +104,12 @@ EOF
 ```bash
 git add \
   {{config.paths.ddl_dir}}*.sql \
-  {{config.paths.java_src}}domain/*.{{config.stack.language_ext}} \
-  {{config.paths.java_mapper_xml}}*.xml \
-  {{config.paths.java_src}}mapper/*.{{config.stack.language_ext}} \
-  {{config.paths.java_src}}service/*.{{config.stack.language_ext}} \
-  {{config.paths.java_src}}service/impl/*.{{config.stack.language_ext}} \
-  {{config.paths.java_src}}controller/*.{{config.stack.language_ext}}
+  {{config.paths.backend_src}}domain/*.{{config.stack.language_ext}} \
+  {{config.paths.orm_mapping}}*.xml \
+  {{config.paths.backend_src}}mapper/*.{{config.stack.language_ext}} \
+  {{config.paths.backend_src}}service/*.{{config.stack.language_ext}} \
+  {{config.paths.backend_src}}service/impl/*.{{config.stack.language_ext}} \
+  {{config.paths.backend_src}}controller/*.{{config.stack.language_ext}}
 
 git commit -m "$(cat <<'EOF'
 feat({module}): {feature-description} — 核心功能实现
@@ -133,9 +133,9 @@ Vue components + API files + routes:
 
 ```bash
 git add \
-  {{config.paths.vue_api}}*.{{config.stack.frontend_api_ext}} \
-  {{config.paths.vue_src}}**/*.{{config.stack.frontend_ext}} \
-  {{config.paths.vue_router}}*.{{config.stack.frontend_api_ext}}
+  {{config.paths.frontend_api}}*.{{config.stack.frontend_api_ext}} \
+  {{config.paths.frontend_src}}**/*.{{config.stack.frontend_ext}} \
+  {{config.paths.frontend_router}}*.{{config.stack.frontend_api_ext}}
 
 git commit -m "$(cat <<'EOF'
 feat({module}): {feature-description} — 前端页面
@@ -219,8 +219,19 @@ Update the flow-state file:
   - {sha3}: feat({module}): frontend pages
   - {sha4}: feat({module}): integration
   - {sha5}: test(e2e): full test suite
-- branch: feature/{branch-name} or dev01
+- branch: feature/{branch-name}
 ```
+
+### Step 4b: 需求池回写建议（启用 requirements_pool 时）
+
+向用户输出以下建议命令（人工确认后执行，agent 不代写）：
+
+```text
+向 requirements/{REQ-NNN}/STATUS.md 追加事件：
+| {seq} | {时间+TZ} | state | {当前交付状态} | 待验收 | user:{用户} | FLOW_COMPLETED | 0 | {flow-id} |
+```
+
+注意：交付状态流转（如 `待验收 → 已修复`）必须人工验收后由人确认登记。
 
 ### Step 5: Output Summary
 
@@ -237,13 +248,16 @@ Present the final dev-flow completion summary:
 
   Commits:   {sha1}..{shaN} ({N} commits)
 
-  待推送分支: {branch-name} → origin/dev01
+  待推送分支: {branch-name} → origin/{branch-name}
+  （若配置了 commit.push_target_pattern，则按该模式推送）
 
   确认推送? 请执行:
-    git push origin {branch-name}:dev01
+    git push origin {branch-name}
 
 ============================================================
 ```
+
+> Gates 接线：若项目启用 gates.push_gate，推送统一走 `bash {skill_base}/scripts/gates/push-verified.sh origin {branch-name}`（先离线门禁后推送）；pre-push hook 兜底拦截受保护分支直推。
 
 ### Step 6: 等用户确认 push（不自动执行）
 

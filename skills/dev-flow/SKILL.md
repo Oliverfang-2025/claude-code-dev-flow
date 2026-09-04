@@ -3,7 +3,7 @@ owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
 description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Standard/full require test-doc-driven full P0 E2E and separate business closure verification; smoke tests are not enough. Triggers: '/dev-flow', '/dev-flow:*', 'Dev-flow:full', 'orchestrated dev workflow', '从设计开始', '完整流程', '完整E2E', '业务验证'. Skip for: single-line fixes, doc-only changes, exploration questions."
-version: "2.3.0"
+version: "3.1.0"
 phase_index: "phases/_index.yaml"
 ---
 
@@ -94,6 +94,7 @@ Dev-flow is the orchestration layer. It must record concrete evidence instead of
 | 11 | `/dev-flow:commit` | 原子提交拆分，不自动 push | quick 需 07；standard/full 需 09 |
 | 12 | `/dev-flow:update` | 检查并安装 dev-flow 更新 | 独立 |
 | 13 | `/dev-flow:submit-learnings` | 经验数据去重，合并到 learnings 并提交 | Phase 11 后推荐 |
+| 14 | `/dev-flow:deploy` | 部署发布编排：预检→门禁→回滚声明→部署→健康检查（config.deploy.enabled 时可用） | 独立 |
 
 ## 内置能力库
 
@@ -133,7 +134,7 @@ standard 和 full 走相同的阶段链，但 **gate 严格度不同**。各子 
 | 代码审查 | 1 视角精简 | 1 轮动态专家（architect+audit+技术域/devops/AI） | 全相关专家 + Critical 自动修复后再 1 轮抽查 |
 | E2E 门禁 | 跳过 | P0 100% + P1 100% | P0 100% + P1 100% + P2 ≥ 80% |
 | merge-verify | 跳过 | 合并 + 编译验证 | 合并 + 编译验证 |
-| Phase 10 (verify) | 跳过 | 可选（非 gate）；领域 gates 注册为 hard gate 时必选 | 必选（gate） |
+| Phase 10 (verify) | 跳过 | 必跑（gate；领域 gates 注册 hard gate 时按其加严） | 必选（gate） |
 | Iron Law | 无 | 无 | Phase 01 确认后无人值守，02-11 不暂停 |
 
 子 skill 读取 preset 的方式：`Read flow-state → 提取 preset 字段 → 按 preset 选择对应行为分支`。
@@ -285,7 +286,10 @@ These scripts are record-keeping helpers, not substitutes for engineering judgme
 
 ## 版本
 
-当前：2.3.0（2026-07-01 phase 重编号 + 10 角色专家组 + debug skill）
+当前：3.1.0（2026-09-01 测试金字塔补强 + phase 14 部署发布编排）
+- v3.0.0 → v3.1.0：① unit-tests 执行型 checker（单测/集成/覆盖率门，delivery/push 自动执行）；② phase 14 /dev-flow:deploy 部署发布编排（预检→门禁→回滚声明→部署→健康检查，config.deploy.enabled）
+- v3.0.0（2026-09-01 完整工程开发整套 skill：gates 执行保障层 + requirements 需求池 + 配置通用化）
+- v2.3.0 → v3.0.0：① gates 执行保障层（6 checker + verify-change 四 profile + push 门禁 + 编辑期拦截，默认关）；② requirements 需求池模块 + /dev-flow:to-spec；③ 配置纯净化（paths 字段更名 BREAKING + OSAT-X 品牌统一）+ 文档一致性 CI 门禁
 - v2.2.1 → v2.3.0：① phase 重编号 + merge-verify 提前到 08；② 10 角色动态专家组 + AI 领域 patterns（config.ai.enabled 控制）；③ /dev-flow:debug 独立调试 skill（SRE排查树 / Five Whys / git bisect + 5 语言工具链）
 - v1.0.0 → v1.1.0：phase 自包含化（解外部 skill 调用）
 - v1.1.0 → v1.2.0：通用插件化（71 处硬编码 → 占位符；13 个 L1 skill 复刻）

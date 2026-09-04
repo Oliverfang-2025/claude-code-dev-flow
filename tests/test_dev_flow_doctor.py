@@ -237,5 +237,46 @@ environments:
             dev_flow_doctor.resolve_config_environments(data, "prod")
 
 
+DEPLOY_CONFIG = """---
+project:
+  name: demo-app
+  default_branch: main
+stack:
+  language: java
+build:
+  backend_full: "mvn clean install -DskipTests"
+paths:
+  plan_dir: "PLAN/"
+deploy:
+  enabled: true
+  env: staging
+  precheck: "bash scripts/precheck.sh"
+  run: "bash scripts/deploy.sh"
+  health_check: "curl -sf http://localhost:8080/actuator/health"
+  rollback: "bash scripts/rollback.sh"
+---
+"""
+
+
+class DeploySectionTests(unittest.TestCase):
+    def test_deploy_enabled_requires_core_commands(self):
+        data = dev_flow_doctor.parse_config_text(DEPLOY_CONFIG)
+        issues = dev_flow_doctor._validate_deploy(data, Path("."))
+        messages = " ".join(i.message for i in issues)
+        self.assertNotIn("FAIL", [i.severity for i in issues])
+        self.assertIn("deploy.precheck configured", messages)
+        self.assertIn("deploy.rollback declared", messages)
+
+    def test_deploy_disabled_is_silent(self):
+        data = dev_flow_doctor.parse_config_text(DEPLOY_CONFIG.replace("enabled: true", "enabled: false"))
+        self.assertEqual(dev_flow_doctor._validate_deploy(data, Path(".")), [])
+
+    def test_deploy_missing_run_fails(self):
+        broken = DEPLOY_CONFIG.replace('  run: "bash scripts/deploy.sh"\n', "")
+        data = dev_flow_doctor.parse_config_text(broken)
+        issues = dev_flow_doctor._validate_deploy(data, Path("."))
+        self.assertTrue(any(i.severity == "FAIL" and "deploy.run" in i.message for i in issues))
+
+
 if __name__ == "__main__":
     unittest.main()

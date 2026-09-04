@@ -230,6 +230,8 @@ def validate_config(data: dict[str, Any], *, config_path: Path, project_root: Pa
         project_root / ".claude" / "skills" / "dev-flow" / "SKILL.md",
         project_root / ".codex" / "skills" / "dev-flow" / "SKILL.md",
         project_root / "skills" / "dev-flow" / "SKILL.md",
+        # 整仓克隆安装形态：skill 根 = 仓库克隆目录，主 skill 在其 skills/ 子目录
+        _skill_base_dir() / "skills" / "dev-flow" / "SKILL.md",
     ]
     if any(path.exists() for path in skill_candidates):
         issues.append(Issue("OK", "SKILL.md present"))
@@ -237,7 +239,124 @@ def validate_config(data: dict[str, Any], *, config_path: Path, project_root: Pa
         issues.append(Issue("FAIL", "SKILL.md missing - dev-flow not properly installed"))
 
     issues.extend(_validate_git_hook(project_root))
+    issues.extend(_validate_gates(data, project_root))
+    issues.extend(_validate_requirements_pool(data, project_root))
+    issues.extend(_validate_deploy(data, project_root))
 
+    return issues
+
+
+def _validate_deploy(data: dict[str, Any], project_root: Path) -> list[Issue]:
+    del project_root
+    issues: list[Issue] = []
+    deploy = data.get("deploy")
+    if not isinstance(deploy, dict) or deploy.get("enabled") is not True:
+        return issues
+    for key in ("precheck", "run", "health_check"):
+        value = str(deploy.get(key) or "").strip()
+        if value:
+            issues.append(Issue("OK", f"deploy.{key} configured"))
+        else:
+            issues.append(Issue("FAIL", f"deploy.{key} missing (required when deploy.enabled=true)"))
+    if str(deploy.get("rollback") or "").strip():
+        issues.append(Issue("OK", "deploy.rollback declared"))
+    else:
+        issues.append(Issue("WARN", "deploy.rollback empty - must be declared before any deploy run"))
+    if str(deploy.get("env") or "").strip():
+        issues.append(Issue("OK", f"deploy.env = {deploy.get('env')}"))
+    else:
+        issues.append(Issue("WARN", "deploy.env empty - set a target identifier for reports/confirmation"))
+    return issues
+
+
+def _validate_requirements_pool(data: dict[str, Any], project_root: Path) -> list[Issue]:
+    issues: list[Issue] = []
+    if data.get("requirements_pool") is not True:
+        return issues
+    pool = project_root / "requirements"
+    if not pool.is_dir():
+        issues.append(Issue("FAIL", "requirements_pool enabled but requirements/ missing - run modules/requirements/init-pool.sh"))
+        return issues
+    if not (pool / "_meta" / "next-id.txt").exists():
+        issues.append(Issue("FAIL", "requirements/_meta/next-id.txt missing - pool not initialized by init-pool.sh"))
+    else:
+        issues.append(Issue("OK", "requirements pool initialized"))
+    if not (pool / "README.md").exists():
+        issues.append(Issue("FAIL", "requirements/README.md (board mirror) missing"))
+    return issues
+
+
+BUILTIN_GATE_CHECKERS = (
+    "sensitive-output",
+    "integration-hygiene",
+    "worktree-ownership",
+    "governance-link",
+    "config-drift",
+    "evidence-report",
+)
+
+
+def _skill_base_dir() -> Path:
+    # doctor.py 位于 <skill>/scripts/（安装后）或仓库 scripts/（本仓 CI），两者 parents[1] 均为 skill/仓库根
+    return Path(__file__).resolve().parents[1]
+
+
+def _validate_gates(data: dict[str, Any], project_root: Path) -> list[Issue]:
+    del project_root
+    issues: list[Issue] = []
+    gates = data.get("gates")
+    if not isinstance(gates, dict) or not gates:
+        return issues  # 未启用 gates：零侵入，不产生任何 issue
+
+    enabled = [key for key, value in gates.items()
+               if key in {"edit_hooks", "verify_change", "push_gate"} and value is True]
+    if not enabled:
+        return issues
+
+    import shutil
+    if shutil.which("node"):
+        issues.append(Issue("OK", "gates: node available"))
+    else:
+        issues.append(Issue("FAIL", "gates: node not found on PATH (verify-change/hook-dispatcher require Node >= 16)"))
+
+    checker_dir = _skill_base_dir() / "scripts" / "gates" / "checkers"
+    requested = gates.get("checkers")
+    if requested is None:
+        requested = list(BUILTIN_GATE_CHECKERS)
+    if not isinstance(requested, list):
+        issues.append(Issue("FAIL", "gates.checkers must be a list of checker ids"))
+        requested = []
+    for item in requested:
+        script = checker_dir / f"{item}.cjs"
+        if script.exists():
+            issues.append(Issue("OK", f"gates.checkers: {item} present"))
+        else:
+            issues.append(Issue("FAIL", f"gates.checkers: checker script missing: {script}"))
+
+    if gates.get("verify_change") is True:
+        unit_test = ""
+        build = data.get("build")
+        if isinstance(build, dict):
+            unit_test = str(build.get("unit_test") or "")
+        if unit_test.strip():
+            issues.append(Issue("OK", "gates.verify_change: build.unit_test configured"))
+        else:
+            issues.append(Issue("WARN", "gates.verify_change: build.unit_test empty - delivery/push profiles will SKIP the unit-test gate"))
+
+    custom_checks = gates.get("custom_checks")
+    if custom_checks is not None:
+        if not isinstance(custom_checks, list):
+            issues.append(Issue("FAIL", "gates.custom_checks must be a list of {id, command, profile}"))
+            custom_checks = []
+        for item in custom_checks:
+            if not isinstance(item, dict) or not item.get("id") or not item.get("command"):
+                issues.append(Issue("FAIL", "gates.custom_checks: each item needs non-empty id and command"))
+            else:
+                profile = item.get("profile", "delivery")
+                if profile not in {"dev", "commit", "delivery", "push", "all"}:
+                    issues.append(Issue("FAIL", f"gates.custom_checks[{item.get('id')}]: invalid profile '{profile}'"))
+                else:
+                    issues.append(Issue("OK", f"gates.custom_checks: {item['id']} ({profile}) configured"))
     return issues
 
 

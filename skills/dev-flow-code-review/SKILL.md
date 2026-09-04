@@ -1,7 +1,7 @@
 ---
 name: dev-flow:code-review
 description: "动态专家并行审查git diff（基底 architect+audit + 技术域/devops/AI 按 diff），Critical自动修复。Triggers: '/dev-flow:code-review', '审查代码', 'code review', 'review code'. 可在任意阶段手动触发。Merge: superpowers:requesting-code-review v5.1.0 + dispatching-parallel-agents v5.1.0 + receiving-code-review v5.1.0 + dev-flow phase 07."
-version: "2.3.0"
+version: "3.1.0"
 phase_index_ref: "phases/_index.yaml#07"
 ---
 

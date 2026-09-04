@@ -1,6 +1,6 @@
 {
   "name": "dev-flow",
   "description": "Multi-platform orchestrated dev workflow plugin — design to commit with built-in superpowers methodology. 13-phase. Supports Claude Code / Codex / Cursor / Gemini CLI / Copilot CLI / OpenCode.",
-  "version": "2.3.0",
+  "version": "3.1.0",
   "contextFileName": "GEMINI.md"
 }
