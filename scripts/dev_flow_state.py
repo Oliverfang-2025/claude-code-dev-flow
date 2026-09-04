@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from dataclasses import dataclass
@@ -284,6 +285,21 @@ def update_text_locked(
         atomic_write_text(state_file, updated, backup=True)
 
 
+_THREAD_LOCKS_GUARD = threading.Lock()
+_THREAD_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _thread_lock_for(path: Path) -> threading.Lock:
+    """按规范化路径返回进程内互斥锁（同路径的并发线程串行化）。"""
+    key = str(path.resolve()).replace("\\", "/").lower()
+    with _THREAD_LOCKS_GUARD:
+        lock = _THREAD_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _THREAD_LOCKS[key] = lock
+        return lock
+
+
 def _with_lock_retry(
     path: os.PathLike[str] | str,
     operation: Callable[[], LearningCaptureResult | int],
@@ -294,14 +310,18 @@ def _with_lock_retry(
 ) -> LearningCaptureResult | int:
     target = Path(path)
     deadline = time.time() + timeout_seconds
-    while True:
-        try:
-            with StateFileLock(target, session_id=session_id):
-                return operation()
-        except (LockBusyError, PermissionError):
-            if time.time() >= deadline:
-                raise
-            time.sleep(poll_seconds)
+    # 同进程多线程先过线程锁：flock 的跨线程语义存在平台边缘案例
+    # （CI ubuntu 实测并发丢行），进程内互斥交给 threading.Lock 根治，
+    # 跨进程互斥仍由 StateFileLock 的文件锁承担。
+    with _thread_lock_for(target):
+        while True:
+            try:
+                with StateFileLock(target, session_id=session_id):
+                    return operation()
+            except (LockBusyError, PermissionError):
+                if time.time() >= deadline:
+                    raise
+                time.sleep(poll_seconds)
 
 
 def redact_sensitive_text(text: str) -> tuple[str, int]:
