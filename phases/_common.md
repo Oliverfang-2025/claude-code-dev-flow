@@ -233,6 +233,29 @@ python scripts/dev_flow_state.py capture-learning \
 
 任一答 No → 不准说完成。
 
+## §rulings
+
+> 来源：泛化自 superpowers v6.3 Subagent-Driven Development 的 rulings-not-stalls 机制（源自一次因 controller 卡在可自裁问题上停摆近 9 小时的事故）。
+
+### 什么时候裁、什么时候停
+
+运行中的 flow **不等人**：遇到冲突、歧义、计划缺陷、想超的预算——自己裁，记入 flow-state 的 Rulings Log，继续跑。**只有 4 类事必须停下问用户**：
+
+1. 不可逆 / 破坏性操作（删数据、force push、丢弃工作）
+2. 安全敏感（凭据、权限、生产写入）
+3. worktree 外的副作用（merge 到共享分支、push、发布）
+4. 计划烂到每条路都是猜（真的一点点依据都没有）
+
+### 裁决格式（Rulings Log 每行）
+
+```
+| {#} | {时间} | {裁了什么} | {为什么——依据是什么} | {错了的代价——如果这个裁决是错的，谁受伤、多疼} |
+```
+
+- "错了的代价"是必填项：写不出来的裁决说明你自己也不确定后果 → 归入第 4 类，停下来问
+- 静默裁决被禁止：任何影响后续任务/文件的决策都必须出现在 Rulings Log，"死在表格里的裁决就是悄悄做的决定"
+- Phase 11 commit 完成摘要必须全量呈报 Rulings Log（按序，每条带代价），用户有机会当场否决任何一条
+
 ## §clarification-threshold
 
 开工前必须澄清的场景。命中任一即必须向用户提问确认。

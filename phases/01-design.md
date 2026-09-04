@@ -51,6 +51,28 @@ Read `prompts/design-template.md` to get the output skeleton structure. This tem
 
 按照 `prompts/design-template.md` 的 13 章结构，通过交互式问答梳理需求，产出设计文档。
 
+**提问协议（frontier 批量式，v3.2 起）**：
+
+把决策空间看作设计树，按「轮次」提问而不是一次一问：
+
+1. **计算 frontier**：前置已定、现在就能问的所有问题构成本轮 frontier（依赖本轮未定答案的问题属于后续轮次，不提前问）
+2. **一轮批量抛出整个 frontier**：每个问题编号、可多段多选、**必须附自己的推荐答案**（用户可以只回"全部同意"）
+3. **事实归 agent、决策归用户**：frontier 中需要环境事实的问题（文件是否存在、现有字段名、依赖版本）自己 Read/Grep 查证，不问用户；查证中的探索视为未定前置，只挡它的下游问题，其余照问
+4. 用户答复后重算 frontier，进入下一轮；**frontier 为空（每条分支都有明确答案，无静默假设）才算澄清完成**
+5. 与 `_common.md §clarification-threshold` 的 5 必问场景叠加生效：必问场景必须出现在 frontier 中，不得以推荐答案替代用户确认
+
+**领域副产物（澄清即落盘，见 `helpers/domain-glossary.md`）**：
+
+- 用户敲定 canonical 术语 → 追加进根 `CONTEXT.md`（惰性创建），近义词列入 `_Avoid_`
+- 用户拍板满足 ADR 三条件（难逆转/无上下文会困惑/真实权衡）的取舍 → 落 `docs/adr/ADR-NNN`
+- 两者都是 design 的正式产物，review/test-doc/code-review 全程用统一语言
+
+**低成本验证可选通道（疑点不宜靠问答收敛时）**：
+
+- **逻辑/状态模型疑点**（状态机分支、计算口径）：写单 HTML 文件原型（免费按钮 + 分步引导），给业务用户实际按一遍验证流转——原型标记 throwaway，不进主干
+- **UI 形态疑点**（布局/信息密度）：在既有页面同一路由挂 `?variant=` 参数切 3 个（上限 5）radical 不同的变体对比
+- 原型规则：一条命令可跑、默认无持久化、无测试无抽象；**验证过的决策折入设计文档，原型本体丢弃或进 throwaway 分支——main 只留被验证的决策**
+
 **产出要求**：
 - 保存到 `PLAN/YYYYMMDD_NN_xxx-design.md`
 - 13 章全部填充实质内容，无空白占位

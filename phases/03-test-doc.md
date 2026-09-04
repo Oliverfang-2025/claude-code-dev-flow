@@ -112,6 +112,12 @@ For each scenario from Chapter 2, generate test cases:
 
 Each test case must include:
 
+**可证伪性三问（v3.2 起，每个用例写完自检；答不上来的用例不算数）**：
+
+1. **哪个生产变更会让这个用例失败？**——说不出来的用例是"常量断言"（可能失败却什么都不保护），删掉重写
+2. **期望值独立推导了吗？**——期望值必须来自独立真值（已知字面量/手算例子/spec 原文），禁止用与实现相同的逻辑重算一遍（tautological：构造性通过，测了个寂寞）
+3. **断言的是行为还是文本？**——可观察对象永远是行为（API 响应字段/DB 行/状态流转），不是响应里的某段字符串恰好出现（string-presence 会伪造可证伪性）
+
 ```markdown
 ### TC-S{scenario_nn}-{type}-{nnn}: {title}
 

@@ -10,9 +10,19 @@
 ## 架构概览
 <!-- 技术选型、核心依赖 -->
 
+## Global Constraints（全局约束，全任务 verbatim 下传）
+<!-- 精确值逐字列出（不是描述）：表名/列名/枚举值/端口/错误码/魔法数字。
+     实现者只看得到自己任务的上下文——这里就是精确值到达每个任务的唯一通道。 -->
+- 表名: `<table>`（schema `{{config.db.schema}}`）
+- 状态枚举: `<如 PENDING_IQC / PASS / FAIL——逐字>`
+- 关键口径: `<如 数量单位=颗（整数）；金额=分（BigDecimal, scale=2）>`
+- <其他精确值...>
+
 ## 任务清单
 
 > 每个 Task 粒度 2-5 分钟。涉及文件按 `{{config.paths.*}}` 前缀展开。
+> 任务右尺寸判据：一个任务 = 配得起自己一轮测试和一个 code-review 关卡的最小单元。
+> 每任务必填 **Interfaces 块**（Consumes/Produces 精确签名）——跨任务契约靠它传递，不靠自然语言。
 
 ### Task 1: DDL & 基础数据 (P0)
 - **文件**: `{{config.paths.ddl_dir}}{YYYYMMDD}_NN_create_<table>.sql`
@@ -22,6 +32,9 @@
 
 ### Task 2: Domain 实体 (P0)
 - **文件**: `{{config.paths.backend_src}}domain/<Class>.{{config.stack.language_ext}}`
+- **Interfaces**:
+  - Consumes: Task 1 的 `<table>` 列（逐列列出，类型注明）
+  - Produces: `public class <Class>` 字段集 `<field:type, ...>` — Task 3/5/6 按此签名映射与调用
 - [ ] 字段对齐 DB 列 — 类型正确（BigDecimal/Date）
 - [ ] `toString()` 同步所有字段
 

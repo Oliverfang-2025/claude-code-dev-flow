@@ -42,11 +42,24 @@ If learnings.md has relevant entries for this phase, acknowledge them before pro
 
 ### Step 1: Merge
 
+> 收尾硬规则（v3.2 起，先于一切清理动作声明）：
+> 1. **路径先捕获**：worktree 路径在任何变更目录的操作**之前**用 `git rev-parse --show-toplevel` 记录，事后重算可能已经失配，导致溯源清理静默失效
+> 2. **先合并 → 在合并结果上编译/测试全绿 → 才允许删 worktree 和分支**（顺序不可倒置；合并结果红了 → 保留现场调查，未 push 前本地都可恢复）
+> 3. **worktree remove 被拒绝时绝不 `--force`**：说明树里有 modified/untracked 内容，`git status --porcelain -uall` 列出只存在于该 worktree 的文件，三选一（commit 进分支 / 挪到主仓 / 明确放弃）
+> 4. **discard 只走显式请求**：需用户明说并逐字输入 `discard` 才执行破坏性清理；菜单里不摆"丢弃"选项（在 Merge 旁边推销销毁是诱导）
+> 5. **只清 dev-flow 自建的** `.worktrees/`/`worktrees/` 目录；其他 worktree 归宿主环境，不动
+
 #### 1.1 本地合并
 
 1. 确认 merge base: `git merge-base feature/branch main`
 2. 合并 worktree 分支到目标分支: `git merge feature/branch`
-3. 合并冲突时暂停等待手动解决
+3. **合并冲突 → 按五步法解决（v3.2 起，替换"暂停转人工"）**：
+   - ① 读 `git status` 确认冲突文件集
+   - ② **为每个冲突找一手意图**：读双方的 commit message / PR 描述 / 需求池 REQ，理解每方变更原本要干什么（不看意图就改 = 猜）
+   - ③ 逐 hunk 解决：**尽量保留双方意图**；确实不可兼容时按本次 merge 声明的目标选边，并把 trade-off 记进 flow-state 裁决段；**禁止发明双方都没有的新行为**
+   - ④ 发现并运行项目自动检查（编译 → 测试 → lint 顺序）修复合并破坏
+   - ⑤ 完成合并；**永不 `git merge --abort`**（abort 会把已完成的理解全部丢掉；真走投无路 → 停下问用户）
+   - 五步失败（同一冲突第 3 轮仍无法判定意图）→ 停下转人工，附上已查到的一手意图摘要
 
 #### 1.2 Compile Verify
 
@@ -117,7 +130,7 @@ Format: `| {date} | {category} | {issue} | {round} | {prevention} |`
 ## Error Handling Flow
 
 ```
-Merge conflict → pause for manual resolution
+Merge conflict → five-step resolution (see Step 1.1)；3 轮失败才转人工
 Compile failure → Stop-and-replan（修复后重试合并/编译）
 stale in_progress → generate RESUME.md, rerun merge + compile evidence for the current Phase
 ```

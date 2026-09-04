@@ -246,6 +246,10 @@ Present the final dev-flow completion summary:
   测试文档:  PLAN/{YYYYMMDD}_NN_xxx-test-plan.md
   实施计划:  PLAN/{YYYYMMDD}_NN_xxx-plan.md
 
+  本 flow 裁决账本（Rulings Log，{N} 条）:
+    1. {裁了什么} — 代价: {错了的代价}
+    2. ...（无裁决则显示"无"）
+
   Commits:   {sha1}..{shaN} ({N} commits)
 
   待推送分支: {branch-name} → origin/{branch-name}

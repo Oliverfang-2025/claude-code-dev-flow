@@ -129,6 +129,16 @@ Combine all expert reports by severity: Critical / Important / Minor
 
 **Critical escalation** (after 3 rounds): Present to user, wait for decision（向用户提问：Claude Code: AskUserQuestion；其他: 直接输出等待回复）。
 
+**接收评审意见的反应链（v3.2 起，auto-fix 与人工反馈同构）**：
+
+意见进入修复动作前逐条过六步——READ → 复述（用自己的话）→ **对照代码库验证**（finding 描述的现状真实存在吗）→ 评估（对本代码库技术正确吗）→ 响应 → 实施（一次一条、每条验证）：
+
+- **禁表演式认同**："You're absolutely right! / 好观点！/ 任何感谢"全部省略；正确姿势是直接 `Fixed. <改了什么>`
+- **部分理解 = 全停**：多条意见只懂一部分时，先澄清再动（部分理解的条目可能相关，照样会做错）
+- **YAGNI 反问**：意见要求"implement properly / 补完整"时，先 grep 实际调用方——没人用就反问"删掉它？"
+- **多专家意见冲突时不当和事佬**：先各自对照代码验证，再用技术理由裁决；与既有 ADR 冲突的先停下问人
+- **push back 有据**：破坏功能/缺上下文/技术栈不符/架构冲突 → 一句话技术理由顶回，不道歉不长篇
+
 ### Step 6: Write Results to Flow-State
 
 Record: scope, experts, rounds, issues found/resolved, final verdict.
