@@ -178,3 +178,14 @@ phases:
     description: "部署发布编排：预检→门禁→回滚声明→部署→健康检查（config.deploy.enabled 时可用）"
     prerequisites: []
     independent: true
+
+  - id: "15"
+    slug: "arch-scan"
+    title: "Arch Scan"
+    command: "/dev-flow:arch-scan"
+    skill: "dev-flow:arch-scan"
+    skill_dir: "skills/dev-flow-arch-scan"
+    file: "phases/15-arch-scan.md"
+    description: "架构体检与重构立项：热点定位→五类摩擦→删除测试→报告→立项或 ADR（只读）"
+    prerequisites: []
+    independent: true

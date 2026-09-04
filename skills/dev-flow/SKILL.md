@@ -3,7 +3,7 @@ owner: "oneHealer"
 source: "claude-code-dev-flow"
 name: dev-flow
 description: "Use when user starts a non-trivial development task (new module, refactor, multi-file change) and wants orchestrated workflow from design to commit. Routes by complexity: quick (S, 1-3 files) / standard (M, 4-15 files) / full (L, 16+ files). Standard/full require test-doc-driven full P0 E2E and separate business closure verification; smoke tests are not enough. Triggers: '/dev-flow', '/dev-flow:*', 'Dev-flow:full', 'orchestrated dev workflow', '从设计开始', '完整流程', '完整E2E', '业务验证'. Skip for: single-line fixes, doc-only changes, exploration questions."
-version: "3.1.0"
+version: "3.2.0"
 phase_index: "phases/_index.yaml"
 ---
 
@@ -52,6 +52,18 @@ Dev-flow is the orchestration layer. It must record concrete evidence instead of
 - Phase 09 must consume Phase 03 test-doc and execute every listed P0 case; smoke/auth/route checks are environment gates only.
 - Phase 10 must map E2E/API/SQL evidence to business closure claims: user journey, workflow/state transition, history/version stability, permissions, and data pollution/isolation.
 
+## 任务分类（v3.2 起，先于预设路由；来源 superpowers v6.3 brainstorming 仪式分级）
+
+收到任务后**第一个动作是把分类说出口**（"这看起来是 bounded，我会给个聊天内短设计"），用户可当场改判。
+
+| 分类 | 判据 | 走法 |
+|------|------|------|
+| **spike**（可行性问题） | 问题是"能不能/可不可行"，产出是**答案不是代码** | 不进 flow：2-3 句呈现问题+探针计划 → 点头 → 以最廉价方式调查 → 报告建议。任何写出的代码**永久标记 throwaway**（"spike 能跑所以留下"是红旗——留代码是新请求，重新分类） |
+| **bounded**（既有流程小改） | 改的是**本仓库已存在流程**（衡量的是仓库，不是你的熟悉度——"我懂这类 app"不算）；1-3 文件、无新接口、无状态机 | 聊天内短设计（几句到几段，含边界与风险）→ **停下等明确 yes（硬门，与 architectural 同级不缩放）** → 跳过文档工件与 worktree：feature 分支直接 `/dev-flow:implement`（消费聊天内设计）→ `/dev-flow:code-review` → `/dev-flow:commit`；flow-state 仍创建（进度与裁决可追溯），design/plan 字段填"(bounded) 聊天内设计" |
+| **architectural**（默认） | 新项目 / 新子系统 / 改公共接口 / 跨模块 / 涉状态机或数据迁移 | 走下方三档预设路由（quick/standard/full），产出正式 design/plan 文档 |
+
+**棘轮规则**：mid-task 发现隐藏复杂度只能**升档**（bounded → architectural：停下说明，补文档流程），永不降档；两可之间**取重的**。"贴个标签跳过工作"本身就是疑心信号。
+
 ## 三档预设路由
 
 | 预设 | 适用 | 跑哪些 Phase | 入口 |
@@ -95,6 +107,7 @@ Dev-flow is the orchestration layer. It must record concrete evidence instead of
 | 12 | `/dev-flow:update` | 检查并安装 dev-flow 更新 | 独立 |
 | 13 | `/dev-flow:submit-learnings` | 经验数据去重，合并到 learnings 并提交 | Phase 11 后推荐 |
 | 14 | `/dev-flow:deploy` | 部署发布编排：预检→门禁→回滚声明→部署→健康检查（config.deploy.enabled 时可用） | 独立 |
+| 15 | `/dev-flow:arch-scan` | 架构体检与重构立项：热点定位→五类摩擦→删除测试→报告→立项或 ADR（只读） | 独立 |
 
 ## 内置能力库
 
@@ -286,7 +299,9 @@ These scripts are record-keeping helpers, not substitutes for engineering judgme
 
 ## 版本
 
-当前：3.1.0（2026-09-01 测试金字塔补强 + phase 14 部署发布编排）
+当前：3.2.0（2026-09-01 上游方法论融合）
+- v3.1.0 → v3.2.0：① 八项注入（frontier 提问/plan 双块/可证伪三问/receiving 反应链/merge 五步法+收尾硬规则/rulings 账本/debug 回路体系）；② 任务分类三级分流 + /dev-flow:arch-scan；③ writing-for-agents 文档标准 + session-start compact 重注入
+- v3.1.0（2026-09-01 测试金字塔补强 + phase 14 部署发布编排）
 - v3.0.0 → v3.1.0：① unit-tests 执行型 checker（单测/集成/覆盖率门，delivery/push 自动执行）；② phase 14 /dev-flow:deploy 部署发布编排（预检→门禁→回滚声明→部署→健康检查，config.deploy.enabled）
 - v3.0.0（2026-09-01 完整工程开发整套 skill：gates 执行保障层 + requirements 需求池 + 配置通用化）
 - v2.3.0 → v3.0.0：① gates 执行保障层（6 checker + verify-change 四 profile + push 门禁 + 编辑期拦截，默认关）；② requirements 需求池模块 + /dev-flow:to-spec；③ 配置纯净化（paths 字段更名 BREAKING + OSAT-X 品牌统一）+ 文档一致性 CI 门禁

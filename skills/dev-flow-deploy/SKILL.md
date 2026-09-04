@@ -1,7 +1,7 @@
 ---
 name: dev-flow:deploy
 description: "Use when the user asks to deploy, publish, release, roll out, or verify a deployment for a project with config.deploy.enabled=true. Orchestrates precheck -> push gate -> rollback declaration -> deploy -> health check with evidence. Triggers: '部署', '发布', '上线', '发版', 'deploy', 'release', 'rollout'. Skip for: projects without deploy config, or CI/CD fully owned by external pipelines (only reference this skill)."
-version: "3.1.0"
+version: "3.2.0"
 phase_index_ref: "phases/_index.yaml#14"
 ---
 

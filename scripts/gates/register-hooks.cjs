@@ -27,6 +27,7 @@ if (!fs.existsSync(dispatcher)) {
 }
 
 const command = `node "${dispatcher}" pre-tool`;
+const sessionStart = `bash "${path.resolve(skillDirRaw, 'hooks', 'session-start')}"`;
 
 let settings = {};
 if (fs.existsSync(settingsPath)) {
@@ -48,6 +49,19 @@ for (const matcher of matchers) {
   entries.push({
     matcher,
     hooks: [{ type: 'command', command, timeout: 10 }],
+  });
+  added += 1;
+}
+
+// SessionStart bootstrap 重注入（startup|clear|compact——compact 后流程状态丢失的钩子点）
+const ssEntries = (settings.hooks.SessionStart = settings.hooks.SessionStart || []);
+const ssExists = ssEntries.some((e) => e.matcher === 'startup|clear|compact'
+  && Array.isArray(e.hooks)
+  && e.hooks.some((h) => h.command === sessionStart));
+if (!ssExists) {
+  ssEntries.push({
+    matcher: 'startup|clear|compact',
+    hooks: [{ type: 'command', command: sessionStart, timeout: 10 }],
   });
   added += 1;
 }

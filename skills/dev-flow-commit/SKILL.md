@@ -1,7 +1,7 @@
 ---
 name: dev-flow:commit
 description: "原子提交拆分（不自动push）。Triggers: '/dev-flow:commit', '提交', 'commit'. Merge: dev-flow phase 11 + atomic commit strategy."
-version: "3.1.0"
+version: "3.2.0"
 phase_index_ref: "phases/_index.yaml#11"
 ---
 

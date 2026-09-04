@@ -1,7 +1,7 @@
 ---
 name: using-dev-flow
 description: "Use when starting any conversation involving development tasks. Establishes how to find and use dev-flow skills, requiring Skill tool invocation before ANY response. Triggers: '/dev-flow', 'dev-flow', '从设计开始', '完整流程', '新功能', '新模块', '修 bug', 'code review', '跑测试', '提交代码'. Skip for: single-line fixes, doc-only changes, exploration questions with no intent to implement."
-version: "3.1.0"
+version: "3.2.0"
 phase_index: "phases/_index.yaml"
 ---
 

@@ -169,6 +169,7 @@
 | 12 | 更新 | /dev-flow:update | pending | 更新结果 | — |
 | 13 | 学习提交 | /dev-flow:submit-learnings | pending | PR 链接 | — |
 | 14 | 部署发布 | /dev-flow:deploy | pending | .reports/deploy/ 报告 | 独立（config.deploy.enabled） |
+| 15 | 架构体检 | /dev-flow:arch-scan | pending | .reports/arch-scan/ 报告 | 独立（只读） |
 
 ## Review 记录
 

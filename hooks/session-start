@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# dev-flow SessionStart bootstrap 重注入（含 compact 后）
+# 来源：泛化自 superpowers v6.x hooks 机制——上下文压缩后流程状态会丢失，
+# SessionStart 的 compact matcher 是重注入 bootstrap 的钩子点。
+#
+# 注册（install --with-gates 或手动加进 .claude/settings.json）：
+#   "SessionStart": [{ "matcher": "startup|clear|compact",
+#                      "hooks": [{ "type": "command", "command": "bash <skill>/hooks/session-start", "timeout": 10 }] }]
+#
+# 输出：additionalContext 注入 dev-flow 精简 bootstrap（指针式，不灌全文）
+
+set -euo pipefail
+
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+PLAN_DIR="${DEVFLOW_PLAN_DIR:-PLAN}"
+
+# 探测活跃 flow-state（有则注入进度指针，无则注入入口指针）
+FLOW_STATE="$(ls "${PROJECT_ROOT}/${PLAN_DIR}"/*-flow-state.md 2>/dev/null | head -1 || true)"
+
+if [ -n "$FLOW_STATE" ]; then
+  CONTEXT="dev-flow 活跃 flow: ${FLOW_STATE#$PROJECT_ROOT/}
+  - 恢复进度: Read 该文件，从第一个非 completed 的 Phase 继续（含断点续跑规则）
+  - 若正处于某 Phase 中途且上下文刚被压缩: 先 Read flow-state 与该 Phase 的 phases/NN-*.md 再继续，不要凭记忆"
+else
+  CONTEXT="dev-flow 未激活。开发任务（新功能/修 bug/重构）先考虑 /dev-flow（元入口）或 skills/dev-flow/SKILL.md 的任务分类与预设路由；纯问答/单行修改跳过。"
+fi
+
+python - "$CONTEXT" <<'PY' 2>/dev/null || printf '%s' "$CONTEXT"
+import json, sys
+print(json.dumps({
+    "hookSpecificOutput": {
+        "hookEventName": "SessionStart",
+        "additionalContext": "[dev-flow bootstrap]\n" + sys.argv[1],
+    }
+}))
+PY

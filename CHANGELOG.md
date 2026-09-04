@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [3.2.0] - 2026-09-01
+
+### v3.2.0 上游方法论融合（superpowers v6.3 + mattpocock skills）
+
+#### 第一批：八项直接注入（phase/模板增强）
+- phase 01：frontier 批量提问协议（每轮全量就绪问题+推荐答案，事实归 agent 决策归用户，frontier 空才算澄清完）；领域副产物「澄清即落盘」（CONTEXT.md 术语表 + ADR 三条件门禁，helpers/domain-glossary.md）；原型可选通道（逻辑疑点单 HTML / UI 疑点 ?variant=，main 只留被验证的决策）
+- plan-template：Global Constraints 块（精确值 verbatim 下传）+ 每任务 Interfaces 块（Consumes/Produces 签名）+ 任务右尺寸判据
+- phase 03：可证伪三问（哪个生产变更会让它失败/期望值独立推导/断言行为不断言文本）
+- phase 07：接收评审六步反应链（复述→对照代码验证→评估→实施）；禁表演式认同；部分理解=全停；YAGNI 反问；意见冲突不当和事佬
+- phase 08：merge 冲突五步法（查一手意图/保留双方意图/不发明行为/永不 abort，替换"暂停转人工"）+ 收尾五条硬规则（路径先捕获/先测后删/untracked 保护/typed discard/只清自建目录）
+- flow-state + _common + phase 11：Rulings 裁决账本（只有 4 类事停；每条带"错了的代价"；commit 前全量呈报）
+- dev-flow-debug：Step 0 反馈回路体系（10 级回路阶梯 + 四项完成判据 + 复现率提升 + 最小化 + 3-5 个排序可证伪假设 + [DEBUG-xx] 插桩前缀 + seam 判定），五步改六步
+
+#### 第二批：新能力
+- router：任务分类（spike/bounded/architectural 三级分流，棘轮只升不降、分类说出口；bounded 走聊天内短设计+批准门+精简链）
+- phase 15 /dev-flow:arch-scan：架构体检与重构立项（git 热点定范围→五类摩擦→删除测试→报告→立项 to-spec 或拒绝+ADR；只读不改码）
+
+#### 第三批：元层
+- references/writing-for-agents.md：文档/提示词写作标准（pointer 措辞/双负载预算/禁否定式/no-op 猎杀/失败类型选形式/micro-test 措辞微测）
+- hooks/session-start：SessionStart bootstrap 重注入（startup|clear|compact——上下文压缩后流程状态恢复的钩子点）；register-hooks 同步注册
+
 ## [3.1.0] - 2026-09-01
 
 ### v3.1.0 测试金字塔 + 部署发布面
