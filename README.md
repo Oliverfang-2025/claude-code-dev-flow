@@ -136,6 +136,8 @@ bash <(curl -s https://gitee.com/oneHealer/claude-code-dev-flow/raw/main/scripts
 bash .claude/skills/dev-flow/scripts/install.sh --with-gates
 ```
 
+**多平台边界（诚实声明）**：gates 的工具层拦截（hook-dispatcher 编辑期拦截、SessionStart 重注入）当前为 **Claude Code hooks 协议**；Codex/Cursor/Gemini/Copilot 平台上 13-phase 文档路由与脚本型门禁（checker / verify-change / push-verified，均为 Node/Python CLI）**全部可用**，仅"编辑期实时拦截"与"会话注入"两点降级为无。装在非 Claude Code 平台时 doctor 会对 edit_hooks 给出降级提示。
+
 内置 checker：`sensitive-output`（凭据）、`integration-hygiene`（默认套件禁真实外部端点）、`worktree-ownership`（保护分支直改）、`governance-link`（文档死链）、`config-drift`（配置健康）、`evidence-report`（完成报告证据表）。完整说明与配置见 [references/gates.md](references/gates.md)。
 
 ## 需求池模块（可选，默认关闭）

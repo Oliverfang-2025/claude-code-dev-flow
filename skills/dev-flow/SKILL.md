@@ -241,7 +241,9 @@ full:     01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 
 用户输入 `/dev-flow` 不带阶段参数时：
 
 1. **扫描活跃 flow-state**：`Glob {{config.paths.plan_dir}}*-flow-state.md`
-2. 有活跃 flow-state → **验证完整性**（见下方 flow-state 容错）→ 输出进度概览（已完成 / 进行中 / 待办 phase）
+2. 有活跃 flow-state →
+   - **只有一个**：验证完整性（见下方 flow-state 容错）→ 输出进度概览（已完成 / 进行中 / 待办 phase）
+   - **有多个（并发 flow）**：列出全部活跃 flow（flow-id + 当前 Phase + 最近更新时间），**必须由用户点名 flow-id 再继续**——不做自动选择（选错 flow 会把进度写进别人的状态文件）；此为硬规则
 3. 无活跃 → 输出可用操作清单
 4. **询问用户意图**
 

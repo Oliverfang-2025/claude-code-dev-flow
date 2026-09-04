@@ -12,6 +12,8 @@
 | `integration_test` | 集成测试命令，随 unit_test 一并执行 | 跳过该项 |
 | `coverage_check` | 覆盖率断言命令（如 `mvn jacoco:check`），非 0 = FAIL | 跳过该项 |
 
+**零测试语义**：测试命令以退出码 5 结束（python unittest/pytest "没有收集到测试"的约定码）时，checker 判 **WARN 而非 FAIL**——冷启动项目/纯非代码变更不被硬卡；WARN 提示本次交付若含代码变更须先补测试。真正 FAIL 留给"收集到了测试且有失败"。
+
 ```bash
 node scripts/gates/checkers/unit-tests.cjs          # 单跑（--timeout 秒 可覆盖默认 600s）
 node scripts/gates/verify-change.cjs --profile delivery  # 编排执行

@@ -36,6 +36,17 @@ function runCommand(label, command, findings) {
     findings.push({ severity: 'INFO', file: '', line: 0, message: `${label} 通过（${command}）` });
     return true;
   } catch (e) {
+    // exit 5 = "没有收集到测试"的跨工具约定码（python unittest/pytest 同为 5）：
+    // 区分"测试挂了"（FAIL）与"没有测试"（WARN——冷启动/纯非代码变更场景）
+    if (e.status === 5) {
+      findings.push({
+        severity: 'WARN',
+        file: '',
+        line: 0,
+        message: `${label} 未收集到任何测试（exit=5，unittest/pytest 的"零测试"约定码）：本次交付若含代码变更须先补测试再重跑`,
+      });
+      return true;
+    }
     const tail = String(e.stdout || e.stderr || e.message || '').split(/\r?\n/).filter(Boolean).slice(-TAIL_LINES);
     findings.push({
       severity: 'FAIL',

@@ -219,6 +219,13 @@ class UnitTestsCheckerTests(TempRepo):
         self.assertEqual(code, 1)
         self.assertTrue(any("覆盖率断言 失败" in f["message"] for f in findings))
 
+    def test_zero_tests_exit5_warns_not_fails(self):
+        # exit 5 = unittest/pytest "没有收集到测试" 约定码 → WARN（冷启动不硬卡），非 FAIL
+        self.write_config(unit="exit 5")
+        code, findings = run_checker("unit-tests", self.repo)
+        self.assertEqual(code, 0)
+        self.assertTrue(any(f["severity"] == "WARN" and "未收集到任何测试" in f["message"] for f in findings))
+
 
 class WorktreeOwnershipTests(TempRepo):
     def test_code_change_on_main_fails(self):
